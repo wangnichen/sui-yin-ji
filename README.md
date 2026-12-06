@@ -40,7 +40,8 @@
 - **统计可视化**：饼图、趋势、分类排行、时光轴、星图、万花筒、月度 AI 报告、记账人格测试
 - **预算管家**：月末日均外推预测、今日安全可花额度、三色超支预警，与 AI 报告上下文联动
 - **快捷记账条**：把「吹头发 ¥30」「午饭 ¥15」这类固定开销做成「记一笔」上方的宽卡双列，一眼可见、点一下就记一笔（带按压缩放 + 高亮反馈）；右上角「管理」可逐条增删，不再藏在折叠面板里
-- **本地自动快照**：每天自动留一份含账本/预算/资料的完整快照，滚动保留 7 天；恢复前再存一份「恢复前快照」，误删或换机都能一键回滚，数据全程不出设备
+- **本地自动快照**：每天自动留一份含账本/预算/资料的完整快照，保留份数随账目量自动收紧（7/5/3 天）；恢复前再存一份「恢复前快照」，误删都能一键回滚
+- **文件备份（可带走 · 可分享）**：账本可导出成 JSON 存进手机「下载」目录，或直接调系统分享发微信 / QQ / 邮件；换机时选文件即可恢复。备份含账本、预算、资料与心愿 / 借还 / 订阅 / 常记项 / 自定义分类 / 时间胶囊 / 商户记忆七类扩展数据，导入前先预览记录数与日期范围，确认才覆盖。文件落在存储卡上，不占应用空间，数据全程不出设备
 - **液态玻璃 UI**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；v5 再加背景纵深（固定渐变 + 天光 + 收敛层）、`lg-lite` 低配档（模糊 14→9px、砍两层常驻玻璃）、极光动画前后台暂停；v6 把全站圆角提升到「卡片 26px / 弹层 30px / Dock 32px」的大 R 角体系，并在 ≥700×640 的桌面/大平板上呈现 44px 圆角的悬浮屏。启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/glass.md)、[设备适配与性能说明](docs/performance.md)
 - **分类图标圆盘**：记账页分类图标落在分类色半透明圆盘上，与账单行图标同一视觉语言；选中加主题色描边，整页分类一眼可辨
 - **iOS 式视觉**：靛紫主色 `#6259D6` + `#F2F2F7` 分组背景 + 实心白卡 + 淡紫描边；深色用冷黑底 `#0C0C12` / 紫调卡片 `#1A1A21` / 提亮主色 `#8B82F0`
@@ -57,7 +58,7 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 57，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 58，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -111,7 +112,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-nationa
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='57'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='58'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
