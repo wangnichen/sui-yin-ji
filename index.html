@@ -934,7 +934,7 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .capsule-create{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .capsule-create textarea{width:100%;min-height:80px;padding:10px 12px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:14px;font-size:14px;color:var(--text);resize:vertical;font-family:inherit;line-height:1.6}
 .capsule-create textarea:focus{border-color:var(--p);outline:none}
-.capsule-create select{padding:10px 12px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:14px;font-size:14px;color:var(--text)}
+.capsule-create .seg-pick button{height:38px;font-size:12.5px}
 
 /* ===== Toast ===== */
 .toast-container{position:fixed;top:60px;left:0;right:0;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;padding:0 20px}
@@ -1442,6 +1442,22 @@ body.dk .qs-add{background:rgba(255,255,255,.04)}
 .qf-cats{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
 .qf-cats button{font-family:inherit;font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text)}
 .qf-cats button.active{background:var(--p);color:#fff;border-color:var(--p)}
+/* ===== 分段选择器：替代原生 select =====
+   系统下拉框又窄又白、圆角为零，展开还要盖住下面的按钮，和表单完全脱节。
+   固定选项（3/7/14/30 天这类）直接平铺成一排，选中项用主题渐变，一眼看全、一指可点 */
+.qf-row.qf-col{display:block}
+.qf-row.qf-col>label{display:block;width:auto;margin:0 0 8px;font-size:12px}
+.seg-pick{display:flex;gap:8px}
+.seg-pick button{flex:1;min-width:0;height:42px;border-radius:14px;border:1px solid var(--border);background:var(--card2);color:var(--t2);font-family:inherit;font-size:13px;font-weight:600;line-height:1.1;transition:background .2s,color .2s,border-color .2s,box-shadow .22s,transform .22s var(--spring-bounce)}
+.seg-pick button.on{background:var(--g1);color:#fff;border-color:transparent;box-shadow:0 5px 14px rgba(98,89,214,.28)}
+.seg-pick button:active{transform:scale(.95)}
+.seg-pick button .seg-sub{display:block;font-size:9px;font-weight:500;opacity:.75;margin-top:2px}
+/* 原生 select 统一外观（分类这种十几项、不适合平铺的场景）：去系统箭头，换内联 SVG，与输入框同圆角 */
+.sel-clean{-webkit-appearance:none;appearance:none;height:42px;border-radius:14px;border:1px solid var(--border);
+  background-color:var(--card2);color:var(--text);font-family:inherit;font-size:14px;padding:0 32px 0 12px;outline:none;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%2386868B' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;transition:border-color .2s}
+.sel-clean:focus{border-color:var(--p)}
 .qf-save{width:100%;height:44px;border-radius:18px;background:var(--p);color:#fff;font-family:inherit;font-size:14px;font-weight:600;border:none}
 .qf-save:active{opacity:.85}
 /* 微信/支付宝账单导入 */
@@ -1522,6 +1538,23 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 .bak-day{font-size:14px;font-weight:600;color:var(--text)}
 .bak-sub{font-size:11px;color:var(--t2);margin-top:3px}
 .bak-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--p);background:transparent;color:var(--p);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+/* 文件备份区：三个入口平铺，图标 + 主标题 + 副说明，和整站的玻璃卡片同一语言 */
+.bak-lead{font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 12px}
+.bak-file-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.bak-file-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px 11px;border-radius:16px;
+  border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text);font-family:inherit;
+  font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;
+  transition:transform .22s var(--spring-bounce),border-color .2s,background .2s}
+.bak-file-btn:active{transform:scale(.96);border-color:var(--p)}
+.bak-file-btn .bfb-ico{font-size:19px;line-height:1}
+.bak-file-btn .bfb-sub{font-size:9.5px;font-weight:500;color:var(--t3);margin-top:1px}
+.bak-sect{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.4px;margin:16px 0 2px;padding-top:14px;border-top:1px solid var(--glass-border)}
+.bak-preview{border:1px solid var(--glass-border);background:var(--glass-bg);border-radius:16px;padding:6px 14px;margin:4px 0 10px}
+.bp-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:13px;border-bottom:1px solid var(--glass-border)}
+.bp-row:last-child{border-bottom:none}
+.bp-row span{color:var(--t2)}
+.bp-row b{font-weight:600;color:var(--text)}
+.bak-warn{font-size:11.5px;color:var(--orange);line-height:1.6;margin:2px 0 0}
 /* ===== 订阅管家：每月固定扣款清单 ===== */
 .sub-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .sub-main{flex:1;min-width:0}
@@ -2072,7 +2105,7 @@ const App={
       if(!localStorage.getItem(key)){
         // 今天还没有快照：立刻存一份，保证「今天之前的数据」至少有一份兜底
         localStorage.setItem(key,JSON.stringify({day,t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()}));
-        this._pruneSnapshots(7);
+        this._pruneSnapshots(this._snapKeep());
         return;
       }
       // 当天已有快照：3 秒防抖后覆盖为最新状态，让「昨天的快照」= 昨天完整的账本。
@@ -2122,10 +2155,216 @@ const App={
     if(pre)rows+='<div class="bak-row"><div style="flex:1"><div class="bak-day">⏪ 恢复前快照</div><div class="bak-sub">'+pre.count+' 笔记录</div></div><button class="bak-btn" onclick="App.confirmRestore(\'pre\')">回滚</button></div>';
     rows+=list.map(s=>'<div class="bak-row"><div style="flex:1"><div class="bak-day">'+s.day+(s.day===today?' · 今天':'')+'</div><div class="bak-sub">'+s.count+' 笔记录 · 预算 '+(s.budget?('¥'+s.budget):'未设置')+'</div></div><button class="bak-btn" onclick="App.confirmRestore(\''+s.day+'\')">恢复</button></div>').join('');
     const html='<h3>数据备份与恢复</h3>'+
-      '<p style="font-size:12px;color:var(--t2);line-height:1.6;margin:0 0 4px">碎银记每天自动在本机留一份完整快照，最多保留 7 天。换机或误删后可在这里回滚，数据始终不出设备。</p>'+
+      '<p class="bak-lead">账本可以导出成文件，存到手机文件夹、发给朋友或换机带走；文件不占应用空间。本机每天还会自动留一份快照兜底（保留 '+this._snapKeep()+' 天 · 当前占用 '+this._fmtBytes(this._snapBytes())+'）。</p>'+
+      '<div class="bak-file-grid">'+
+        '<button type="button" class="bak-file-btn" onclick="App.exportBackupFile()"><span class="bfb-ico">⬇️</span><span>导出到文件夹</span><span class="bfb-sub">手机「下载」目录</span></button>'+
+        '<button type="button" class="bak-file-btn" onclick="App.shareBackupFile()"><span class="bfb-ico">📤</span><span>分享备份</span><span class="bfb-sub">微信 / QQ / 邮件</span></button>'+
+        '<button type="button" class="bak-file-btn" onclick="App.importBackupFile()"><span class="bfb-ico">📥</span><span>从文件恢复</span><span class="bfb-sub">选 .json 备份</span></button>'+
+      '</div>'+
+      '<div class="bak-sect">本机自动快照</div>'+
       (rows||'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有快照，记一笔账就会自动生成</p>')+
       '<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.manualSnapshot()">＋ 立即备份当前数据</button>';
     this.showModal(html);
+  },
+  // 快照保留份数：账目越多单份越大，自动收紧，避免把 localStorage 配额吃满
+  _snapKeep(){
+    const n=this.getRecords().length;
+    if(n>3000)return 3;
+    if(n>1000)return 5;
+    return 7;
+  },
+  _snapBytes(){
+    let total=0;
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i);
+        if(k&&(k.indexOf('xzb_snap_')===0||k==='xzb_prerestore')){
+          total+=(localStorage.getItem(k)||'').length*2;   // UTF-16 双字节近似
+        }
+      }
+    }catch(e){}
+    return total;
+  },
+  _fmtBytes(n){
+    if(n<1024)return n+' B';
+    if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
+    return (n/1048576).toFixed(1)+' MB';
+  },
+  // 备份主体：账本 + 设置 + 资料 + 扩展数据（心愿/借还/订阅/常记/自定义分类/胶囊/商户记忆）
+  _backupPayload(){
+    const recs=this.getRecords();
+    const dates=recs.map(r=>r.date).filter(Boolean).sort();
+    return {
+      app:'碎银记',format:'suiyinji-backup',ver:'4.0',
+      exportedAt:new Date().toISOString(),
+      meta:{records:recs.length,range:[dates[0]||'',dates[dates.length-1]||''],budget:(this.getSettings().budget||0)},
+      r:recs,
+      s:this.getSettings(),
+      u:this.getUser(),
+      x:{
+        wishes:this.getWishes(),
+        loans:this.getLoans(),
+        subs:this.getSubs(),
+        quick:this.getQuickItems(),
+        ccats:this.getCustomCats(),
+        capsules:this.getCapsules(),
+        merchant:this.getMerchantCats(),
+      }
+    };
+  },
+  _backupName(){
+    const d=new Date();
+    const p=n=>String(n).padStart(2,'0');
+    return '碎银记备份_'+dstr(d)+'_'+p(d.getHours())+p(d.getMinutes())+'.json';
+  },
+  exportBackupFile(){
+    try{
+      const json=JSON.stringify(this._backupPayload());
+      const name=this._backupName();
+      const b64=this._b64(json);
+      if(window.Native&&typeof Native.saveFile==='function'){
+        const res=Native.saveFile(b64,name,'application/json');
+        if(String(res).indexOf('ERROR')===0){this.showToast('导出失败：'+String(res).slice(8,40));return}
+        this.showToast('已保存到「下载」：'+name);
+        return;
+      }
+      // 浏览器：走下载
+      const blob=new Blob([json],{type:'application/json'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      this.showToast('已下载：'+name);
+    }catch(e){this.showToast('导出失败：'+(e.message||'未知错误').slice(0,30))}
+  },
+  shareBackupFile(){    try{
+      const json=JSON.stringify(this._backupPayload());
+      const name=this._backupName();
+      if(window.Native&&typeof Native.shareFile==='function'){
+        const res=Native.shareFile(this._b64(json),name,'application/json');
+        if(String(res).indexOf('ERROR')===0)this.showToast('分享失败：'+String(res).slice(8,40));
+        return;
+      }
+      // 浏览器：能调起系统分享就用，否则退化为下载
+      const blob=new Blob([json],{type:'application/json'});
+      const file=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'碎银记账本备份'}).catch(()=>{});
+        return;
+      }
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      this.showToast('当前环境不支持分享，已改为下载');
+    }catch(e){this.showToast('分享失败：'+(e.message||'未知错误').slice(0,30))}
+  },
+  _b64(str){
+    const bytes=new TextEncoder().encode(str);
+    let bin='';
+    const CH=0x8000;
+    for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+    return btoa(bin);
+  },
+  importBackupFile(){
+    if(window.Native&&typeof Native.openFilePicker==='function'){
+      this._importTarget='backup';
+      try{Native.openFilePicker();return}catch(e){}
+    }
+    // 浏览器：隐藏 input
+    let inp=document.getElementById('backupFileInput');
+    if(!inp){
+      inp=document.createElement('input');
+      inp.type='file';inp.accept='.json,application/json';inp.id='backupFileInput';
+      inp.style.cssText='display:none';
+      inp.addEventListener('change',()=>{
+        const f=inp.files&&inp.files[0];if(!f)return;
+        const rd=new FileReader();
+        rd.onload=()=>this._consumeBackupText(String(rd.result||''));
+        rd.readAsText(f);
+        inp.value='';
+      });
+      document.body.appendChild(inp);
+    }
+    inp.value='';inp.click();
+  },
+  // 从文本消费备份：校验格式 → 预览 → 确认后覆盖
+  _consumeBackupText(text){
+    let o=null;
+    try{o=JSON.parse(text)}catch(e){}
+    if(!o||o.format!=='suiyinji-backup'||!Array.isArray(o.r)){
+      this.showToast('这不是碎银记备份文件');
+      return;
+    }
+    const m=o.meta||{};
+    const range=(m.range&&m.range[0])?(m.range[0]+' ~ '+m.range[1]):'日期未知';
+    const when=o.exportedAt?String(o.exportedAt).slice(0,16).replace('T',' '):'未知';
+    const cur=this.getRecords().length;
+    this._pendingBackup=o;
+    const html='<h3>恢复这份备份？</h3>'
+      +'<div class="bak-preview">'
+      +'<div class="bp-row"><span>记录</span><b>'+(o.r.length)+' 笔</b></div>'
+      +'<div class="bp-row"><span>范围</span><b>'+this.escapeHtml(range)+'</b></div>'
+      +'<div class="bp-row"><span>导出于</span><b>'+this.escapeHtml(when)+'</b></div>'
+      +'<div class="bp-row"><span>当前账本</span><b>'+cur+' 笔</b></div>'
+      +'</div>'
+      +'<p class="bak-warn">恢复会用备份覆盖当前账本与设置。覆盖前会自动留一份「恢复前快照」，随时可回滚。</p>'
+      +'<div style="display:flex;gap:10px;margin-top:14px">'
+      +'<button type="button" class="btn-primary" style="flex:1;background:var(--t2)" onclick="App.closeModal()">取消</button>'
+      +'<button type="button" class="btn-primary" style="flex:1" onclick="App._doRestoreBackup()">确认恢复</button>'
+      +'</div>';
+    this.showModal(html);
+  },
+  _doRestoreBackup(){
+    const o=this._pendingBackup;
+    if(!o){this.showToast('备份已失效，请重新选择文件');return}
+    this._pendingBackup=null;
+    try{
+      // 恢复前快照：出问题可以一键回滚
+      try{localStorage.setItem('xzb_prerestore',JSON.stringify({day:'pre',t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()}));}catch(e){}
+      // 账本记录：复用导入清洗逻辑，避免脏数据弄崩渲染
+      this._installRecords(o.r);
+      if(o.s&&typeof o.s==='object'&&!Array.isArray(o.s))this.saveSettings(o.s);
+      if(o.u&&typeof o.u==='object'&&!Array.isArray(o.u))this.saveUser(o.u);
+      const x=o.x&&typeof o.x==='object'?o.x:null;
+      if(x){
+        if(Array.isArray(x.wishes))this.saveWishes(x.wishes);
+        if(Array.isArray(x.loans))this.saveLoans(x.loans);
+        if(Array.isArray(x.subs))this.saveSubs(x.subs);
+        if(Array.isArray(x.quick))this.saveQuickItems(x.quick);
+        if(Array.isArray(x.ccats))this.saveCustomCats(x.ccats);
+        if(Array.isArray(x.capsules))this.saveCapsules(x.capsules);
+        if(x.merchant&&typeof x.merchant==='object'&&!Array.isArray(x.merchant))this._save('merchant',x.merchant);
+      }
+      this.closeModal();
+      this._renderedVer={};               // 数据整体换过：让四页在下次进入时全部重建
+      this.switchPage('record');
+      this.updateTodaySummary();
+      this.showToast('已恢复 '+o.r.length+' 笔记录与全部设置 ✅');
+    }catch(e){this.showToast('恢复失败：'+(e.message||'未知错误').slice(0,30))}
+  },
+  // 把备份里的记录洗净后落库（id/date/cat/amt 全部校验，兼容旧备份）
+  _installRecords(items){
+    const seen=new Set();
+    const cleaned=[];
+    items.forEach((r,i)=>{
+      if(!r||typeof r!=='object')return;
+      const amt=parseFloat(r.amt);
+      if(!(amt>0))return;
+      const id=String(r.id==null?'':r.id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,64)||('r_'+Date.now()+'_'+i);
+      if(seen.has(id))return;
+      seen.add(id);
+      const rawDate=String(r.date||'').trim().slice(0,10);
+      const date=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?rawDate:dstr(new Date());
+      const rawCat=String(r.cat||'');
+      const known=rawCat&&(CATS.some(c=>c.k===rawCat)||this.getCustomCats().some(c=>c.k===rawCat));
+      cleaned.push({id,amt:Math.round(amt*100)/100,cat:known?rawCat:'',date,
+        note:String(r.note==null?'':r.note).slice(0,200),
+        type:r.type==='income'?'income':'expense',
+        mood:r.mood||null,
+        time:/^\d{2}:\d{2}$/.test(String(r.time||''))?r.time:'',
+        ts:(+r.ts>0)?+r.ts:Date.now()+i});
+    });
+    cleaned.sort(recSort);
+    this.saveRecords(cleaned);
   },
   manualSnapshot(){
     try{
@@ -2133,7 +2372,7 @@ const App={
       // 手动备份刻意覆盖当天快照：用户点「立即备份」想要的是此刻最新的数据
       const payload=JSON.stringify({day,t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()});
       localStorage.setItem('xzb_snap_'+day,payload);
-      this._pruneSnapshots(7);
+      this._pruneSnapshots(this._snapKeep());
       this.showBackupModal();
       this.showToast('已备份 '+this.getRecords().length+' 笔记录 ✅');
     }catch(e){this.showToast('⚠️ 存储空间不足，备份失败')}
@@ -3403,6 +3642,7 @@ const App={
     // 关闭即作废待确认结果：识别结果 / 账单导入预览属于"带确认按钮的弹窗"，
     // 用户点 ✕ 或遮罩关闭＝放弃，不清理会被下一次流程误消费旧数据
     this._aiPending=null;
+    this._pendingBackup=null;   // 关掉弹窗＝放弃这次文件恢复，别把旧备份留在内存里
     window._billImport=null;
     o.classList.add('closing');
     document.body.style.overflow='';
@@ -5388,7 +5628,7 @@ const App={
       '<img id="screenshotImg" style="max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--glass-border);object-fit:contain"></div>'+
       '<div id="ssStatus" class="ai-status" style="display:none"></div></div>'+
       '<div style="display:flex;gap:10px"><input id="ssAmt" type="number" placeholder="金额" class="m-inp" style="flex:1;width:auto">'+
-      '<select id="ssCat" class="m-inp" style="width:auto;flex:0 0 auto"><option value="">不选分类</option>'+
+      '<select id="ssCat" class="m-inp sel-clean" style="width:auto;flex:0 0 auto"><option value="">不选分类</option>'+
       EC.map(k=>{const c=CATS.find(x=>x.k===k);return '<option value="'+k+'">'+c.i+' '+c.n+'</option>'}).join('')+
       '</select></div>'+
       '<input id="ssNote" placeholder="备注（可选）" class="m-inp">'+
@@ -7179,20 +7419,35 @@ const App={
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showWishForm()">＋ 加一个心愿</button>';
     this.showModal(html,'tall');
   },
+  // 分段选择器：点谁谁亮，同容器内单选。用 event 委托到按钮本身即可，无需逐项绑监听
+  _pickSeg(btn){
+    const box=btn&&btn.parentNode;
+    if(!box)return;
+    Array.prototype.forEach.call(box.children,b=>b.classList.toggle('on',b===btn));
+    this.haptic('select');
+  },
   showWishForm(){
     const html='<h3>加一个心愿</h3>'
       +'<div class="qf-tip">先别急着下单，放几天再看。冷静期内它不会进账本。</div>'
       +'<div class="qf-row"><label>想要</label><input id="wishName" type="text" maxlength="16" placeholder="如：机械键盘"></div>'
       +'<div class="qf-row"><label>金额</label><input id="wishAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>'
-      +'<div class="qf-row"><label>冷静期</label><select id="wishCool"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></div>'
+      +'<div class="qf-row qf-col"><label>冷静期</label>'
+      +'<div class="seg-pick" id="wishCoolSeg">'
+      +'<button type="button" data-v="3" onclick="App._pickSeg(this)">3 天<span class="seg-sub">尝鲜</span></button>'
+      +'<button type="button" data-v="7" class="on" onclick="App._pickSeg(this)">7 天<span class="seg-sub">推荐</span></button>'
+      +'<button type="button" data-v="14" onclick="App._pickSeg(this)">14 天<span class="seg-sub">稳妥</span></button>'
+      +'<button type="button" data-v="30" onclick="App._pickSeg(this)">30 天<span class="seg-sub">断念</span></button>'
+      +'</div></div>'
       +'<button class="btn-primary" onclick="App.saveWish()">放进去冷却</button>';
     this.showModal(html);
   },
   saveWish(){
-    const nameEl=document.getElementById('wishName'),amtEl=document.getElementById('wishAmt'),coolEl=document.getElementById('wishCool');
+    const nameEl=document.getElementById('wishName'),amtEl=document.getElementById('wishAmt');
+    const seg=document.getElementById('wishCoolSeg');
+    const onSeg=seg?seg.querySelector('.on'):null;
     const name=nameEl?nameEl.value.trim():'';
     const amt=amtEl?parseFloat(amtEl.value):NaN;
-    const cool=coolEl?parseInt(coolEl.value,10):7;
+    const cool=onSeg?parseInt(onSeg.getAttribute('data-v'),10):7;
     if(!name){this.showToast('想买什么先写上');return}
     if(!(amt>0)){this.showToast('请输入有效金额');return}
     const ws=this.getWishes();
@@ -7670,6 +7925,19 @@ const App={
       if(!trimmed){this.showToast('文件为空');return}
       // 自动检测格式
       if(trimmed.charAt(0)==='{'||trimmed.charAt(0)==='['){
+        let obj=null;
+        try{obj=JSON.parse(trimmed)}catch(e){}
+        // 碎银记完整备份（带 format 标记）→ 预览后整包恢复，而不是当成普通记录追加
+        if(obj&&obj.format==='suiyinji-backup'){
+          this._importTarget=null;
+          this._consumeBackupText(trimmed);
+          return;
+        }
+        if(this._importTarget==='backup'){
+          this._importTarget=null;
+          this.showToast('这不是碎银记备份文件，请选择「碎银记备份_日期.json」');
+          return;
+        }
         this._processJSONImport(trimmed);
       }else{
         // 微信/支付宝官方账单优先：表头特征与碎银记导出的 CSV 完全不同，不会误判
@@ -7684,7 +7952,12 @@ const App={
     }catch(e){this.showToast('文件解析失败')}
   },
   _onFileError(msg){
+    this._importTarget=null;   // 选文件被取消/失败：清掉导入意图，避免下次普通导入被误判
     this.showToast(msg||'读取文件失败');
+  },
+  // 原生分享没有可用的目标 App（如极简 ROM）：明确告知，而不是静默失败
+  _onShareError(){
+    this.showToast('没有可用的分享应用，可改用「导出到文件夹」');
   },
   _parseCSVLine(line){
     // 单行 CSV 解析：支持引号包裹字段（内含逗号/双引号），引号外逗号才作分隔
@@ -8817,7 +9090,12 @@ const App={
     // 创建新胶囊
     html+='<div class="capsule-create">';
     html+='<textarea id="capsuleMsg" placeholder="写给未来的自己...&#10;比如：希望这时候我已经攒够了旅行基金 ✈️" maxlength="200"></textarea>';
-    html+='<select id="capsuleDate"><option value="30">30天后打开</option><option value="90">3个月后打开</option><option value="180">半年后打开</option><option value="365">一年后打开</option></select>';
+    html+='<div class="seg-pick" id="capsuleDateSeg" style="margin:10px 0">'
+      +'<button type="button" data-v="30" class="on" onclick="App._pickSeg(this)">30 天</button>'
+      +'<button type="button" data-v="90" onclick="App._pickSeg(this)">3 个月</button>'
+      +'<button type="button" data-v="180" onclick="App._pickSeg(this)">半年</button>'
+      +'<button type="button" data-v="365" onclick="App._pickSeg(this)">一年</button>'
+      +'</div>';
     html+='<button class="btn-primary" style="font-size:14px;padding:10px;background:linear-gradient(135deg,#6259D6,#A79BE8)" onclick="App.createCapsule()">📮 封存这个胶囊</button>';
     html+='</div>';
     this.showModal(html,'sheet');
@@ -8825,7 +9103,9 @@ const App={
   createCapsule(){
     const msg=document.getElementById('capsuleMsg').value.trim();
     if(!msg){this.showToast('写点什么给未来的自己吧 ✍️');return}
-    const days=parseInt(document.getElementById('capsuleDate').value);
+    const seg=document.getElementById('capsuleDateSeg');
+    const onSeg=seg?seg.querySelector('.on'):null;
+    const days=onSeg?parseInt(onSeg.getAttribute('data-v'),10):30;
     const today=new Date();
     const openDate=dstr(new Date(today.getTime()+days*24*60*60*1000));
     const createDate=dstr(today);

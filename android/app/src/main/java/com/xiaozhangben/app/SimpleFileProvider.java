@@ -24,13 +24,34 @@ public class SimpleFileProvider extends ContentProvider {
     }
 
     private File fileFor(Uri uri) {
-        String name = uri == null ? null : uri.getLastPathSegment();
+        if (uri == null) return null;
+        java.util.List<String> seg = uri.getPathSegments();
+        if (seg == null || seg.isEmpty()) return null;
+        // 单段 = 拍照临时文件（content://…/文件名，历史写法，保持兼容）；
+        // 两段 = 白名单目录（content://…/share/备份.json）
+        String dir = "camera";
+        String name;
+        if (seg.size() == 1) {
+            name = seg.get(0);
+        } else if (seg.size() == 2) {
+            dir = seg.get(0);
+            name = seg.get(1);
+            if (!"camera".equals(dir) && !"share".equals(dir)) return null;
+        } else {
+            return null;
+        }
         if (name == null || name.contains("..") || name.contains("/")) return null;
-        return new File(new File(getContext().getCacheDir(), "camera"), name);
+        return new File(new File(getContext().getCacheDir(), dir), name);
     }
 
     @Override
     public String getType(Uri uri) {
+        String n = uri == null ? null : uri.getLastPathSegment();
+        if (n != null) {
+            if (n.endsWith(".json")) return "application/json";
+            if (n.endsWith(".csv")) return "text/csv";
+            if (n.endsWith(".txt")) return "text/plain";
+        }
         return "image/jpeg";
     }
 

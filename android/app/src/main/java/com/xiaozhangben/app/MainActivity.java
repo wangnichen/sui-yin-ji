@@ -522,6 +522,45 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String shareFile(String base64Data, String fileName, String mimeType) {
+            try {
+                byte[] bytes = android.util.Base64.decode(base64Data, android.util.Base64.DEFAULT);
+                if (bytes == null || bytes.length == 0) return "ERROR: empty data";
+                File dir = new File(getCacheDir(), "share");
+                if (!dir.exists()) dir.mkdirs();
+                // 只留本次要分享的文件：备份可能几百 KB，多次分享不清理会一直堆在缓存里
+                File[] olds = dir.listFiles();
+                if (olds != null) {
+                    for (File f : olds) {
+                        try { f.delete(); } catch (Throwable ignored) {}
+                    }
+                }
+                String safe = (fileName == null ? "backup.json" : fileName).replaceAll("[^A-Za-z0-9._-]", "_");
+                File out = new File(dir, safe);
+                writeFileSafe(out, bytes);
+
+                Uri uri = Uri.parse("content://com.xiaozhangben.app.fileprovider/share/" + safe);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mimeType == null ? "application/json" : mimeType);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, safe);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                final Intent chooser = Intent.createChooser(send, "分享备份文件");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(chooser);
+                    } catch (Exception e) {
+                        notifyJs("App._onShareError();");
+                    }
+                });
+                return "OK";
+            } catch (Exception e) {
+                return "ERROR: " + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
         public void openFilePicker() {
             runOnUiThread(() -> {
                 try {
