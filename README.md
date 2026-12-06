@@ -58,7 +58,7 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 58，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 59，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -112,7 +112,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-nationa
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='58'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='59'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
