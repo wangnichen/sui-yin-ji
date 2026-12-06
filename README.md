@@ -63,10 +63,10 @@
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十三个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十四个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
-| 截图 | [`screenshots/`](screenshots/) | 十三张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报） |
+| 截图 | [`screenshots/`](screenshots/) | 十五张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报 / 分段选择器 / 文件备份） |
 
 ## 10 分钟复现指南
 

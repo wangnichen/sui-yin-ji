@@ -186,7 +186,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 - **动画**：五种进出场轮换（`clip-path` 擦除、左右位移、上下位移、缩放模糊、`rotateX` 3D 翻页），只动 `transform/opacity/clip-path`，不触发布局；
 - **门控**：离开记账页、`document.hidden`、`modal-open` 时不切换；全局只保留一个定时器，切回记账页重新计时；`_fiBusy` 防连点重入。
 
-### 4.13 表单选择器：为什么不用原生 select
+### 4.12 表单选择器：为什么不用原生 select
 
 固定选项（3/7/14/30 天）用**分段选择器**平铺，而不是 `<select>`：
 
@@ -196,7 +196,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 选项过多（拍照识别的分类有十几项）时不强行平铺，保留原生 `<select>` 的能力，仅统一外观：`appearance:none` 去掉系统箭头，改用内联 SVG 三角，边框/圆角/背景与 `.qf-row input` 对齐。
 
-### 4.14 备份：本机快照与文件备份双轨
+### 4.13 备份：本机快照与文件备份双轨
 
 | | 本机快照 | 文件备份 |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 **原生桥接**：导出走 MediaStore（Android 10+）或外部存储公开目录；分享由自实现 `SimpleFileProvider` 暴露 `content://…/share/<file>`，`ACTION_SEND` + `FLAG_GRANT_READ_URI_PERMISSION` 调系统选择器；Provider 的 `fileFor` 做目录白名单（`camera` / `share`）与路径穿越校验。
 
-### 4.15 版本命名体系
+### 4.14 版本命名体系
 
 对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 58），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 

@@ -5697,8 +5697,9 @@ const App={
   // PP-OCR-Tiny(WASM) 本地 OCR + wasm 小语言模型本地解析，全程不调用云端接口、图片不上传网络。
   // 解析结果只回填表单，绝不自动保存；必须由用户核对后手动点「记一笔」才写入 localStorage。
   _aiBase:null,_aiMod:null,_aiOcr:null,_aiLlm:null,_aiBusy:false,
-  _aiBasePath(){
-    if(!this._aiBase){
+  // APK 内随包提供 491MB 模型；网页版默认不含（用户可自行把 offline-ai 目录放到网页同级）
+  _aiModelBundled(){return !!(window.Native&&location.hostname==='suiyinji.local')},
+  _aiBasePath(){    if(!this._aiBase){
       // APK 生产源 http://suiyinji.local 的 assets 根已平铺（offline-ai/ 直接在根下，没有 assets/ 前缀）；
       // 浏览器仓库根下才有 assets/ 目录。前缀写死错一边 = 模型/OCR 全 404（雷电模拟器实测「本地资源缺失」）
       const native=!!(window.Native&&location.hostname==='suiyinji.local');
@@ -5711,8 +5712,16 @@ const App={
     if(!el)return;
     el.style.display='block';
     el.className='ai-status'+(state==='err'?' err':'');
-    const sp=state==='load'?'<span class="ai-spin"></span>':(state==='err'?'⚠️ ':'✅ ');
-    el.innerHTML='<span>'+sp+' '+msg+'</span>';
+    // 状态文案里会带文件名/错误原因，统一走 textContent，别用 innerHTML 拼接
+    el.textContent='';
+    if(state==='load'){
+      const sp=document.createElement('span');
+      sp.className='ai-spin';
+      el.appendChild(sp);
+    }
+    const txt=document.createElement('span');
+    txt.textContent=(state==='load'?' ':(state==='err'?'⚠️ ':'✅ '))+msg;
+    el.appendChild(txt);
   },
   // ===== 本地规则预解析=====
   // 真实账单截图的字段有很强的结构特征（大字号金额、日期时间、「商品说明/收款方」、分类词），
@@ -8823,7 +8832,9 @@ const App={
       +'<div class="ai-warm-row">'
       +(ready
         ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
-        :'<span>模型按需加载，首次约 5–10 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>')
+        :(this._aiModelBundled()
+          ?'<span>模型按需加载，首次约 5–10 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
+          :'<span>网页版不含 491MB 模型；文字 / 账单 / 拍照的本地规则解析可直接用。端侧大模型请用 Android 版，或把 offline-ai 目录放到网页同级</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
       +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
@@ -8871,7 +8882,13 @@ const App={
       this.showToast('端侧模型已就绪，可以离线提问了');
     }catch(e){
       if(btn){btn.disabled=false;setBtn('重试预热')}
-      this.showToast('模型加载失败：'+String((e&&e.message)||e).slice(0,28));
+      const raw=String((e&&e.message)||e);
+      // 网页版最常见的失败是「模型文件根本不在」（404 / CORS / Failed to fetch）：
+      // 直接点明原因，别让用户对着一句"加载失败"反复重试
+      const missing=/404|not found|Failed to fetch|Failed to load|CORS|NetworkError|import|本地资源缺失|本地服务器/i.test(raw);
+      this.showToast(missing
+        ?'未找到端侧模型文件；Android 版已内置，网页版需自备 offline-ai 目录'
+        :'模型加载失败：'+raw.slice(0,28));
     }finally{this._aiWarming=false}
   },
 
