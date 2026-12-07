@@ -725,7 +725,7 @@ body.dk #statsWidgets.grid-view .widget-box{
    像系统悬浮球一样：按住拖动、松手贴边吸附并半隐藏（只露一小半）；
    点隐藏的半边会先弹出完整球体并打开中枢，拖出即恢复。
    定位由 JS 用 left/top 驱动；拖拽中禁过渡、暂停反光动画省 GPU。 */
-.ai-orb{position:fixed;left:calc(100% - 72px);top:calc(100% - 180px - var(--safe));width:56px;height:56px;border-radius:50%;
+.ai-orb{position:fixed;left:calc(100% - 26px);top:calc(100% - 180px - var(--safe));width:56px;height:56px;border-radius:50%;
   border:1px solid var(--glass-border-strong);cursor:grab;z-index:120;
   --orb-lx:32%;--orb-ly:20%;
   display:flex;align-items:center;justify-content:center;
@@ -5726,7 +5726,7 @@ const App={
       '<img id="screenshotImg" style="max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--glass-border);object-fit:contain"></div>'+
       '<div id="ssStatus" class="ai-status" style="display:none"></div></div>'+
       '<div style="display:flex;gap:10px"><input id="ssAmt" type="number" placeholder="金额" class="m-inp" style="flex:1;width:auto">'+
-      '<select id="ssCat" class="m-inp sel-clean" style="width:auto;flex:0 0 auto"><option value="">不选分类</option>'+
+      '<select id="ssCat" class="m-inp sel-clean" style="width:auto;max-width:48%;min-width:0;flex:0 1 auto"><option value="">不选分类</option>'+
       EC.map(k=>{const c=CATS.find(x=>x.k===k);return '<option value="'+k+'">'+c.i+' '+c.n+'</option>'}).join('')+
       '</select></div>'+
       '<input id="ssNote" placeholder="备注（可选）" class="m-inp">'+
@@ -9083,6 +9083,8 @@ const App={
       place(st.hidden?hidX(st.side):visX(st.side),clampY(st.y));
       orb.setAttribute('aria-label',st.hidden?'AI 中枢（点此展开）':'AI 功能中枢（按住可拖动）');
     };
+    // 首次使用：默认贴右边半隐藏，避开记账页分类标签；按下会自动拉回完整球体再拖
+    if(!st){const c=getCb();st={side:'r',hidden:true,y:clampY(c.h-180)};}
     // 有存档：首帧直接落位（禁过渡，避免从 CSS 兜底位置滑过去）
     if(st){orb.style.transition='none';apply();void orb.offsetWidth;orb.style.transition='';}
     // 液态玻璃高光跟着手指走：拖拽时高光落在按压点，松手缓动回左上默认位
@@ -9183,7 +9185,7 @@ const App={
     let scrollT=0;
     const scrollState=(on)=>{
       if(on){
-        if(!orb.classList.contains('orb-scroll')&&!orb.classList.contains('dragging')&&!(st&&st.hidden))
+        if(!orb.classList.contains('orb-scroll')&&!orb.classList.contains('dragging'))
           orb.classList.add('orb-scroll');
         clearTimeout(scrollT);
         scrollT=setTimeout(()=>orb.classList.remove('orb-scroll'),500);

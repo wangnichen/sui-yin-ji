@@ -4,7 +4,7 @@
   <img alt="version" src="https://img.shields.io/badge/version-v4.0-6259D6">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-34C759">
   <img alt="platform" src="https://img.shields.io/badge/platform-Android%208.0%2B%20%7C%20Web-007AFF">
-  <img alt="commits" src="https://img.shields.io/badge/commits-110-8B7BE8">
+  <img alt="commits" src="https://img.shields.io/badge/commits-114-8B7BE8">
 </p>
 
 **v4.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
@@ -32,7 +32,7 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 
-110 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+114 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
