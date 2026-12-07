@@ -481,6 +481,11 @@ public class MainActivity extends Activity {
             try {
                 byte[] bytes = android.util.Base64.decode(base64Data, android.util.Base64.DEFAULT);
                 if (bytes == null || bytes.length == 0) return "ERROR: empty data";
+                // 文件名白名单：文件名来自 JS，绝不能带 / 或 .. —— 否则 API<29 分支会写到下载目录之外
+                String safeName = (fileName == null ? "file" : fileName).replaceAll("[^A-Za-z0-9._-]", "_");
+                if (safeName.isEmpty() || safeName.contains("..")) safeName = "file";
+                if (safeName.length() > 80) safeName = safeName.substring(safeName.length() - 80);
+                fileName = safeName;
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     // Android 10+：本应用不申请存储权限，必须走 MediaStore（SAF 分区存储规范）

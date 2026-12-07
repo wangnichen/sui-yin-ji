@@ -1549,6 +1549,13 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 .bak-file-btn .bfb-ico{font-size:19px;line-height:1}
 .bak-file-btn .bfb-sub{font-size:9.5px;font-weight:500;color:var(--t3);margin-top:1px}
 .bak-sect{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.4px;margin:16px 0 2px;padding-top:14px;border-top:1px solid var(--glass-border)}
+/* 固定支出自动发现提示条（订阅管家顶部） */
+.recur-tip{margin:10px 0 6px;padding:12px 14px;border-radius:16px;border:1px dashed var(--glass-border-strong);background:var(--glass-bg)}
+.rt-head{font-size:12.5px;font-weight:700;color:var(--p);margin-bottom:6px}
+.rt-list{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.rt-item{font-size:11.5px;color:var(--t2);line-height:1.5}
+.rt-btn{width:100%;height:34px;border-radius:11px;border:none;background:var(--p);color:#fff;font-family:inherit;font-size:12.5px;font-weight:700}
+.rt-btn:active{transform:scale(.97)}
 .bak-preview{border:1px solid var(--glass-border);background:var(--glass-bg);border-radius:16px;padding:6px 14px;margin:4px 0 10px}
 .bp-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:13px;border-bottom:1px solid var(--glass-border)}
 .bp-row:last-child{border-bottom:none}
@@ -2322,17 +2329,18 @@ const App={
       try{localStorage.setItem('xzb_prerestore',JSON.stringify({day:'pre',t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()}));}catch(e){}
       // 账本记录：复用导入清洗逻辑，避免脏数据弄崩渲染
       this._installRecords(o.r);
-      if(o.s&&typeof o.s==='object'&&!Array.isArray(o.s))this.saveSettings(o.s);
+      const st=this._cleanSettings(o.s);
+      if(st)this.saveSettings(st);
       if(o.u&&typeof o.u==='object'&&!Array.isArray(o.u))this.saveUser(o.u);
-      const x=o.x&&typeof o.x==='object'?o.x:null;
+      const x=this._cleanExtras(o.x);
       if(x){
-        if(Array.isArray(x.wishes))this.saveWishes(x.wishes);
-        if(Array.isArray(x.loans))this.saveLoans(x.loans);
-        if(Array.isArray(x.subs))this.saveSubs(x.subs);
-        if(Array.isArray(x.quick))this.saveQuickItems(x.quick);
-        if(Array.isArray(x.ccats))this.saveCustomCats(x.ccats);
-        if(Array.isArray(x.capsules))this.saveCapsules(x.capsules);
-        if(x.merchant&&typeof x.merchant==='object'&&!Array.isArray(x.merchant))this._save('merchant',x.merchant);
+        if(x.wishes)this.saveWishes(x.wishes);
+        if(x.loans)this.saveLoans(x.loans);
+        if(x.subs)this.saveSubs(x.subs);
+        if(x.quick)this.saveQuickItems(x.quick);
+        if(x.ccats)this.saveCustomCats(x.ccats);
+        if(x.capsules)this.saveCapsules(x.capsules);
+        if(x.merchant)this._save('merchant',x.merchant);
       }
       this.closeModal();
       this._renderedVer={};               // 数据整体换过：让四页在下次进入时全部重建
@@ -2340,6 +2348,77 @@ const App={
       this.updateTodaySummary();
       this.showToast('已恢复 '+o.r.length+' 笔记录与全部设置 ✅');
     }catch(e){this.showToast('恢复失败：'+(e.message||'未知错误').slice(0,30))}
+  },
+  // 恢复备份时的设置净化：只保留已知字段并保证类型，防止恶意/损坏备份把
+  // 任意 JSON 塞进设置（如 goals 里的字符串会被拼进 innerHTML）
+  _cleanSettings(s){
+    if(!s||typeof s!=='object'||Array.isArray(s))return null;
+    const out=Object.assign({},s);
+    out.budget=num(s.budget);
+    out.goals=Array.isArray(s.goals)?s.goals.filter(g=>g&&typeof g==='object').map(g=>({
+      name:String(g.name==null?'':g.name).slice(0,20),
+      target:num(g.target),
+      current:num(g.current),
+      date:typeof g.date==='string'?g.date.slice(0,10):'',
+      icon:String(g.icon==null?'🎯':g.icon).slice(0,8),
+    })):[];
+    return out;
+  },
+  // 恢复备份时的扩展数据净化：逐项白名单 + 长度/类型约束。
+  // 这些数据会参与 innerHTML 渲染（分类名、心愿名、订阅名…），不校验就等于给备份文件开了注入通道
+  _cleanExtras(x){
+    if(!x||typeof x!=='object'||Array.isArray(x))return null;
+    const str=(v,max)=>String(v==null?'':v).slice(0,Math.max(1,max||40));
+    const numOk=v=>{const n=Number(v);return isFinite(n)?n:0};
+    const arr=v=>Array.isArray(v)?v:[];
+    const out={};
+    if(Array.isArray(x.ccats)){
+      out.ccats=arr(x.ccats).filter(c=>c&&typeof c==='object')
+        .map(c=>({k:str(c.k,24).replace(/[^A-Za-z0-9_-]/g,''),n:str(c.n,12),i:str(c.i,8),c:/^#[0-9a-fA-F]{3,8}$/.test(String(c.c||''))?String(c.c):'#8E8E93'}))
+        .filter(c=>c.k&&c.n);
+    }
+    if(Array.isArray(x.wishes)){
+      out.wishes=arr(x.wishes).filter(w=>w&&typeof w==='object').map(w=>({
+        id:str(w.id,64),name:str(w.name,16),amt:numOk(w.amt),date:str(w.date,10),
+        cool:numOk(w.cool)||7,status:['waiting','bought','dropped'].includes(w.status)?w.status:'waiting',
+        ts:numOk(w.ts),
+      })).filter(w=>w.name);
+    }
+    if(Array.isArray(x.loans)){
+      out.loans=arr(x.loans).filter(l=>l&&typeof l==='object').map(l=>({
+        id:str(l.id,64),name:str(l.name,20),amt:numOk(l.amt),date:str(l.date,10),
+        note:str(l.note,20),settled:!!l.settled,dir:l.dir==='borrow'?'borrow':'lend',
+        type:l.type==='in'||l.type==='income'?'in':'out',ts:numOk(l.ts),
+      })).filter(l=>l.name);
+    }
+    if(Array.isArray(x.subs)){
+      out.subs=arr(x.subs).filter(s=>s&&typeof s==='object').map(s=>({
+        id:str(s.id,64),name:str(s.name,16),amt:numOk(s.amt),
+        day:Math.min(28,Math.max(1,numOk(s.day)||1)),active:s.active!==false,
+        cat:str(s.cat,24),paid:str(s.paid,7),
+      })).filter(s=>s.name);
+    }
+    if(Array.isArray(x.quick)){
+      out.quick=arr(x.quick).filter(q=>q&&typeof q==='object').map(q=>({
+        id:str(q.id,64),name:str(q.name,16),amt:numOk(q.amt),
+        cat:str(q.cat,24),type:q.type==='income'?'income':'expense',
+      })).filter(q=>q.name);
+    }
+    if(Array.isArray(x.capsules)){
+      out.capsules=arr(x.capsules).filter(c=>c&&typeof c==='object').map(c=>({
+        id:str(c.id,64),msg:str(c.msg!=null?c.msg:c.text,200),date:str(c.date,10),
+        openDate:str(c.openDate,10),opened:!!c.opened,ts:numOk(c.ts),
+      })).filter(c=>c.msg);
+    }
+    if(x.merchant&&typeof x.merchant==='object'&&!Array.isArray(x.merchant)){
+      const m={};
+      Object.keys(x.merchant).slice(0,200).forEach(k=>{
+        const kk=str(k,40),vv=str(x.merchant[k],24);
+        if(kk&&vv)m[kk]=vv;
+      });
+      out.merchant=m;
+    }
+    return out;
   },
   // 把备份里的记录洗净后落库（id/date/cat/amt 全部校验，兼容旧备份）
   _installRecords(items){
@@ -2552,7 +2631,7 @@ const App={
     // 启动公告
     this._showWelcome();
     // 启动阶段不再做任何 AI 预热。
-    // 旧版在这里 4s 后空闲加载引擎模块 + OCR 引擎 + 首次模型释放，虽然不含 491MB LLM，
+    // 旧版在这里 4s 后空闲加载引擎模块 + OCR 引擎 + 首次模型释放，虽然不含 469MB LLM，
     // 但仍会在用户刚进首页时占用主线程与内存，低端机上表现为「刚打开有点卡」。
     // 现在端侧 AI 完全按需：只有用户真的进入截图识别 / AI 对话 / 三师会诊时才加载对应资源。
   },
@@ -3974,6 +4053,8 @@ const App={
         const text=quote.replace('{day}',dayCount);
         this.showToast(text);
       },400);
+      // 主动洞察：这笔明显偏离你在该分类的日常水平时，晚一步提醒（避开前两条 toast）
+      this._maybeAnomalyHint(record,records);
     }
 
     // Reset form
@@ -4094,7 +4175,12 @@ const App={
         '<button class="filter-tag" data-key="today" onclick="App.filterKey=\'today\';App.renderBills()">今天</button>'+
         '<button class="filter-tag" data-key="week" onclick="App.filterKey=\'week\';App.renderBills()">本周</button>'+
         '<button class="filter-tag" data-key="month" onclick="App.filterKey=\'month\';App.renderBills()">本月</button>'+
-        uniqueCats.map(k=>{const c=this.getCatData(k);return '<button class="filter-tag" data-key="'+k+'" onclick="App.filterKey=\''+k+'\';App.renderBills()">'+c.i+' '+c.n+'</button>'}).join('');
+        uniqueCats.map(k=>{
+          const c=this.getCatData(k);
+          // 自定义分类的名称/图标/键都来自用户或导入的备份：属性与文本一并转义
+          const ek=this.escapeHtml(k);
+          return '<button class="filter-tag" data-key="'+ek+'" onclick="App.filterKey='+JSON.stringify(String(k)).replace(/"/g,'&quot;')+';App.renderBills()">'+this.escapeHtml(c.i)+' '+this.escapeHtml(c.n)+'</button>';
+        }).join('');
     }
     ft.querySelectorAll('.filter-tag').forEach(b=>b.classList.toggle('active',b.getAttribute('data-key')===String(filterKey)));
 
@@ -4717,6 +4803,18 @@ const App={
     if(todayRecords.length>0){
       const top3=[...todayRecords].sort((a,b)=>b.amt-a.amt).slice(0,3);
       insights.push({icon:'🔥',text:'今日消费TOP3：'+top3.map(r=>{const c=this.getCatData(r.cat);return (r.cat?c.i+' ':'')+'¥'+r.amt.toFixed(2)}).join('、'),cls:'info'});
+    }
+
+    // 异常支出汇总：本月里明显高于该分类日常水平的那几笔（与记账时的即时提醒同一套判据）
+    const anomalies=[];
+    for(const r of monthRecords){
+      const a=this._anomalyCheck(r,records);
+      if(a&&Number(r.amt)>=a.mean*2)anomalies.push(r);
+    }
+    if(anomalies.length){
+      const top=anomalies.slice().sort((a,b)=>b.amt-a.amt)[0];
+      // 备注来自手输 / CSV / OCR，会流进下方 innerHTML：这里先转义，别让一条脏备注变成注入点
+      insights.push({icon:'🚨',text:'本月有 '+anomalies.length+' 笔明显高于平时的支出，最大一笔「'+this.escapeHtml(top.note||this.getCatData(top.cat).n)+'」¥'+Number(top.amt).toFixed(2)+'，可以回看是否必要。',cls:'warn'});
     }
 
     // Few records
@@ -5634,7 +5732,7 @@ const App={
       '<input id="ssNote" placeholder="备注（可选）" class="m-inp">'+
       '<button class="btn-primary" id="btnImportScreenshot" onclick="App._confirmScreenshotImport()" style="display:none">确认导入</button></div>';
     this.showModal(html,'sheet');
-    // 打开面板只温 OCR（几 MB）；491MB 大模型等用户真选完图、进入解析阶段才加载
+    // 打开面板只温 OCR（几 MB）；469MB 大模型等用户真选完图、进入解析阶段才加载
     try{this._aiWarm();}catch(e){}
   },
   _pickScreenshotImage(mode){
@@ -5697,7 +5795,7 @@ const App={
   // PP-OCR-Tiny(WASM) 本地 OCR + wasm 小语言模型本地解析，全程不调用云端接口、图片不上传网络。
   // 解析结果只回填表单，绝不自动保存；必须由用户核对后手动点「记一笔」才写入 localStorage。
   _aiBase:null,_aiMod:null,_aiOcr:null,_aiLlm:null,_aiBusy:false,
-  // APK 内随包提供 491MB 模型；网页版默认不含（用户可自行把 offline-ai 目录放到网页同级）
+  // APK 内随包提供 469MB 模型；网页版默认不含（用户可自行把 offline-ai 目录放到网页同级）
   _aiModelBundled(){return !!(window.Native&&location.hostname==='suiyinji.local')},
   _aiBasePath(){    if(!this._aiBase){
       // APK 生产源 http://suiyinji.local 的 assets 根已平铺（offline-ai/ 直接在根下，没有 assets/ 前缀）；
@@ -5725,7 +5823,7 @@ const App={
   },
   // ===== 本地规则预解析=====
   // 真实账单截图的字段有很强的结构特征（大字号金额、日期时间、「商品说明/收款方」、分类词），
-  // 用规则就能稳定命中 —— 命中时完全不加载 491MB 语言模型，识别从「几十秒」降到「一秒内」。
+  // 用规则就能稳定命中 —— 命中时完全不加载 469MB 语言模型，识别从「几十秒」降到「一秒内」。
   // 0.5B 小模型本来就不擅长「三江学院_南区食堂_餐费支出」这种中文分类映射，规则反而更准。
   // 返回 null 表示字段不足，交给端侧 LLM 兜底。
   _aiRuleParse(text){
@@ -5947,7 +6045,7 @@ const App={
     return new Blob(chunks,{type:'application/octet-stream'});
   },
   // 加载（或复用）端侧 LLM 单例；onProgress(pct) 可选，默认把进度写到截图导入的状态条。
-  // promise 级单例：预热与识别流程可能并发进入，双份 491MB 加载会直接打爆移动端内存——
+  // promise 级单例：预热与识别流程可能并发进入，双份 469MB 加载会直接打爆移动端内存——
   // 后到者复用同一 promise，谁先谁后拿到的都是同一个引擎实例
   async _aiEnsureLlm(onProgress){
     if(this._aiLlm)return this._aiLlm;
@@ -5995,7 +6093,7 @@ const App={
   },
   // 端侧 AI 轻量预热：只在用户主动打开「截图导入」面板时（意图已明确）温一下 OCR 引擎与
   // 原生模型释放（合计几 MB，不影响手感）。
-  // LLM（491MB）不再在这里加载——用户明确要求「不要一上来就启动大模型」，
+  // LLM（469MB）不再在这里加载——用户明确要求「不要一上来就启动大模型」，
   // 它只在真正需要推理时按需拉起：截图识别进入解析阶段、AI 对话、三师会诊。
   _aiWarm(){
     if(this._aiWarmP)return this._aiWarmP;
@@ -6238,7 +6336,7 @@ const App={
     };
     let rafId=0;
     try{
-      // 1. 读取本月账本（491MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
+      // 1. 读取本月账本（469MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
       const st1=addStep('📖','读取本月账本');
       const ctx=this._aiChatSummary();
       endStep(st1,true,ctx.length+' 字摘要');
@@ -7092,6 +7190,67 @@ const App={
     this.showToast(v>0?'预算已设置为 ¥'+v.toFixed(2):'预算已取消');
   },
 
+  // ===== 端侧消费洞察：异常支出识别 + 固定支出发现 =====
+  // 全部用本地统计规则完成，不经过大模型、不联网，也不新增任何依赖
+  // 1) 异常检测：同分类历史样本 ≥5 笔时，用 均值 + 2.5σ 判断这次是否明显偏高
+  _anomalyCheck(rec, all){
+    if(!rec||rec.type!=='expense'||!rec.cat)return null;
+    const amt=Number(rec.amt)||0;
+    if(amt<50)return null;                                  // 小额不打扰
+    const vals=(all||[]).filter(r=>r&&r.type==='expense'&&r.cat===rec.cat&&r.id!==rec.id)
+      .map(r=>Number(r.amt)||0).filter(v=>v>0);
+    if(vals.length<5)return null;                            // 样本太少，不下结论
+    const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+    const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/vals.length);
+    if(amt<=mean+2.5*sd)return null;
+    return {mean:Math.round(mean*100)/100,ratio:mean>0?Math.round(amt/mean):0,cat:this.getCatData(rec.cat).n};
+  },
+  _maybeAnomalyHint(rec, all){
+    const a=this._anomalyCheck(rec,all);
+    if(!a||a.ratio<2)return;
+    setTimeout(()=>{
+      this.showToast('这笔是「'+a.cat+'」均值的 '+a.ratio+' 倍，计划内的吗？');
+    },2800);
+  },
+  // 2) 固定支出发现：同一备注在 ≥3 个月出现、金额波动 <1.6 倍，视为周期性扣款
+  _detectRecurring(){
+    const recs=(this.getRecords()||[]).filter(r=>r&&r.type==='expense'&&typeof r.date==='string'&&r.date.length>=10);
+    const map={};
+    for(const r of recs){
+      const key=String(r.note||'').trim();
+      if(!key||key.length>14)continue;
+      (map[key]=map[key]||[]).push(r);
+    }
+    const out=[];
+    for(const k of Object.keys(map)){
+      const list=map[k].slice().sort((a,b)=>a.date<b.date?-1:1);
+      if(list.length<3)continue;
+      if(new Set(list.map(r=>r.date.slice(0,7))).size<3)continue;   // 至少横跨 3 个月
+      const amts=list.map(r=>Number(r.amt)||0).filter(v=>v>0);
+      if(amts.length<3)continue;
+      const max=Math.max.apply(null,amts),min=Math.min.apply(null,amts);
+      if(min<=0||max/min>1.6)continue;                              // 金额跳变：不算固定
+      const days=list.map(r=>parseInt(r.date.slice(8,10),10)||1);
+      const day=Math.max(1,Math.min(28,Math.round(days.reduce((a,b)=>a+b,0)/days.length)));
+      out.push({name:k,amt:Math.round(amts.reduce((a,b)=>a+b,0)/amts.length*100)/100,day,count:list.length});
+    }
+    return out.sort((a,b)=>b.amt-a.amt).slice(0,5);
+  },
+  addRecurringSubs(){
+    const list=this._recurring||[];
+    if(!list.length){this.showToast('没有可添加的固定支出');return}
+    const subs=this.getSubs();
+    let n=0;
+    list.forEach(x=>{
+      if(subs.some(s=>String(s.name||'').trim()===x.name))return;
+      subs.push({id:'sub_'+Date.now()+'_'+n,name:x.name.slice(0,16),amt:x.amt,day:x.day,active:true,cat:(typeof catByKeywords==='function'?catByKeywords(x.name):'')||''});
+      n++;
+    });
+    this.saveSubs(subs);
+    this._recurring=null;
+    this.showSubsModal();
+    this.showToast(n?('已加入 '+n+' 项订阅，到期点「记一笔」即可入账'):'这些都已经在订阅里了');
+  },
   // ===== 订阅管家：会员/月租/话费这类固定扣款，到期一键入账 =====
   getSubs(){return this._load('subs',[]).map(s=>Object.assign({},s,{amt:num(s.amt)}))},
   saveSubs(v){this._save('subs',v)},
@@ -7118,13 +7277,22 @@ const App={
         +'<button type="button" class="sub-btn" onclick="App.delSub(\''+s.id+'\')">删</button>'
         +'</div></div>';
     }).join('');
+    // 端侧自动发现：从历史账目里认出「每月都在扣、金额稳定」的固定支出，排除已在订阅里的
+    const found=this._detectRecurring().filter(x=>!subs.some(s=>String(s.name||'').trim()===x.name));
+    this._recurring=found;
+    const foundHtml=found.length
+      ? '<div class="recur-tip"><div class="rt-head">🔍 发现 '+found.length+' 笔疑似固定支出</div>'
+        +'<div class="rt-list">'+found.map(x=>'<span class="rt-item">'+this.escapeHtml(x.name)+' ¥'+x.amt+' · 每月 '+x.day+' 日</span>').join('')+'</div>'
+        +'<button type="button" class="rt-btn" onclick="App.addRecurringSubs()">一键加入订阅</button></div>'
+      : '';
     const html='<h3>订阅管家</h3>'
       +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">会员、月租、话费这类每月固定扣款，提前记下来；到期点「记一笔」直接入账，不用再翻账单。</p>'
+      +foundHtml
       +(subs.length
         ? '<div class="bak-sub" style="margin:6px 0 2px">共 '+subs.length+' 项 · 每月约 ¥'+total.toFixed(2)+'</div>'+rows
         : '<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有订阅，添加后每月自动提醒你记账</p>')
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showSubForm()">＋ 添加订阅</button>';
-    this.showModal(html);
+    this.showModal(html,'tall');
   },
   showSubForm(id){
     const s=id?this.getSubs().find(x=>x.id===id):null;
@@ -8303,7 +8471,7 @@ const App={
         // cat 白名单：只放行存在的分类 key，未知值归入未分类，防止渲染层查表失败
         const rawCat=String(r.cat||'other');
         const cat=CATS.some(c=>c.k===rawCat)?rawCat:'other';
-        all.push({id,amt,cat,date,
+        all.push({id,amt:Math.round(amt*100)/100,cat,date,
           note:String(r.note==null?'':r.note).slice(0,200),type:r.type==='income'?'income':'expense',
           mood:r.mood||null,ts:(+r.ts>0)?+r.ts:Date.now()+i});
         added++;
@@ -8391,7 +8559,7 @@ const App={
       if(!amtMatch)return;
       const amtRaw=parseFloat(amtMatch[1]);
       if(!isFinite(amtRaw))return;
-      let amt=amtRaw;
+      let amt=Math.round(amtRaw*100)/100;
       let type='expense';
       // 收入方向：只认明确的入账词；「理财」本身是买卖双向的（亏了500会误记成+500），
       // 由「收益/利息/分红/赚」等入账词决定方向，理财只作分类关键词
@@ -8834,7 +9002,7 @@ const App={
         ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
         :(this._aiModelBundled()
           ?'<span>模型按需加载，首次约 5–10 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
-          :'<span>网页版不含 491MB 模型；文字 / 账单 / 拍照的本地规则解析可直接用。端侧大模型请用 Android 版，或把 offline-ai 目录放到网页同级</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
+          :'<span>网页版不含 469MB 模型；文字 / 账单 / 拍照的本地规则解析可直接用。端侧大模型请用 Android 版，或把 offline-ai 目录放到网页同级</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
       +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
@@ -9070,7 +9238,10 @@ const App={
 
   // ===== Time Capsule =====
   getCapsules(){try{return JSON.parse(localStorage.getItem('xzb_capsules')||'[]')}catch(e){return[]}},
-  saveCapsules(c){localStorage.setItem('xzb_capsules',JSON.stringify(c))},
+  saveCapsules(c){
+    try{localStorage.setItem('xzb_capsules',JSON.stringify(c))}
+    catch(e){this.showToast('⚠️ 存储空间已满，胶囊未保存')}
+  },
   showCapsule(){
     const capsules=this.getCapsules();
     const today=dstr(new Date());
@@ -9094,7 +9265,9 @@ const App={
     if(locked.length>0){
       html+='<div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:8px">🔒 '+locked.length+' 个胶囊等待中...</div>';
       locked.forEach(c=>{
-        const daysLeft=Math.ceil((new Date(c.openDate)-new Date(today))/(1000*60*60*24));
+        // 两端都按本地零点解析：new Date('YYYY-MM-DD') 走 UTC，混用会让倒计时差一天
+        const pl=s=>{const p=String(s||'').split('-');return new Date(+p[0]||1970,(+p[1]||1)-1,+p[2]||1)};
+        const daysLeft=Math.max(0,Math.ceil((pl(c.openDate)-pl(today))/86400000));
         html+='<div class="capsule-item locked">';
         html+='<div class="capsule-date">解锁倒计时：'+daysLeft+' 天</div>';
         html+='<div style="font-size:18px;letter-spacing:4px;color:var(--t3)">🔒 🔒 🔒</div>';
