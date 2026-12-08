@@ -214,7 +214,7 @@ AI 输出六个 24×24 内联 SVG（心跳、气泡、相机、铅笔、票据�
 AI 给出三方对齐检查，全部通过才允许发布：
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='61'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='62'
 apksigner verify --print-certs suiyinji.apk        # 签名有效
 unzip -p suiyinji.apk assets/index.html | md5sum   # 与仓库 index.html 一致
 ```

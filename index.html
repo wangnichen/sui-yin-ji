@@ -1549,6 +1549,18 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
     corner-shape:squircle;
   }
 }
+/* ===== 财务体检卡：评分环 + 一句话结论 ===== */
+.health-card{display:flex;align-items:center;gap:12px;padding:13px 15px;margin-bottom:10px;cursor:pointer;
+  background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);
+  transition:transform .2s var(--spring-bounce),border-color .2s}
+.health-card:active{transform:scale(.985)}
+.health-ring{position:relative;flex:0 0 52px;width:52px;height:52px}
+.health-ring svg{display:block;transform:rotate(-90deg)}
+.health-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.health-card .hc-body{flex:1;min-width:0}
+.health-card .hc-title{font-size:13.5px;font-weight:700;line-height:1.3}
+.health-card .hc-sub{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.45}
+.health-card .hc-arrow{color:var(--t3);font-size:16px;flex-shrink:0}
 /* ===== 数据备份与恢复 ===== */
 .bak-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .bak-day{font-size:14px;font-weight:600;color:var(--text)}
@@ -1734,6 +1746,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
         <!-- 智能洞察 -->
         <div class="widget-box" data-widget="insights">
           <div class="section-title">智能洞察</div>
+          <div id="healthCard"></div>
           <div id="insights"></div>
           <div style="text-align:center;margin-bottom:8px">
             <button style="font-size:13px;color:var(--p);cursor:pointer;padding:6px 14px;border-radius:999px;border:1px solid var(--p);transition:all .2s;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top)" onclick="App.showPersonality()" onmousedown="this.style.transform='scale(.95)'" onmouseup="this.style.transform=''" onmouseleave="this.style.transform=''">🎭 测测你的消费人格</button>
@@ -1884,6 +1897,9 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       </div>
       <div class="menu-item" onclick="App.showBackupModal()">
         <span class="menu-icon">🛡️</span><span class="menu-text">数据备份与恢复</span><span style="font-size:11px;color:var(--t3);margin-left:auto;margin-right:8px">每日自动 · 保留 7 天</span><span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="App.toggleDemoData()">
+        <span class="menu-icon">🧪</span><span class="menu-text">演示账本</span><span class="menu-right" id="demoLabel" style="font-size:11px;color:var(--t3)">评审体验</span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.showDarkModeMenu()">
         <span class="menu-icon">🌗</span><span class="menu-text">深色模式</span><span style="font-size:12px;color:var(--t3);margin-left:8px" id="darkModeLabel">浅色</span><span class="menu-arrow">›</span>
@@ -2697,8 +2713,10 @@ const App={
         '<div>💡 技巧提示</div><div>🏷️ 自定义分类</div>'+
         '</div></div>'+
 
-        '<div style="text-align:center;padding:2px 0 0">'+
-        '<button onclick="App.openIntroPage()" style="font-family:inherit;font-size:12px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 14px;cursor:pointer;box-shadow:var(--glass-inset-top)">了解碎银记 · 作品介绍 ↗</button>'+
+        '<div style="display:flex;gap:8px;justify-content:center;padding:2px 0 0">'+
+        '<button onclick="App.closeModal();setTimeout(()=>App._confirmDemoLoad(),260)" style="flex:1;max-width:150px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 8px;cursor:pointer;box-shadow:var(--glass-inset-top)">载入演示账本</button>'+
+        '<button onclick="App.openIntroPage()" style="flex:1;max-width:150px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 8px;cursor:pointer;box-shadow:var(--glass-inset-top)">作品介绍 ↗</button>'+
+        '</div>'+
         '<div style="font-size:9px;color:var(--t3);margin-top:3px;word-break:break-all;line-height:1.4">https://wangnichen.github.io/sui-yin-ji/09-intro.html</div>'+
         '<div style="font-size:10px;color:var(--t3);line-height:1.6;margin-top:4px">账目数据只存本机 · 不上传 · 不售卖</div>'+
         '</div>','tall'
@@ -4715,6 +4733,7 @@ const App={
   },
   renderStats(){
     this.applyWidgetVisibility();
+    this.renderHealthCard();
     this.renderBudgetManager();
     this.renderInsights();
     this.renderPoem();
@@ -6770,6 +6789,8 @@ const App={
       const n=this.getRecords().filter(r=>r.date&&String(r.date).indexOf(y+'-')===0).length;
       al.textContent=n>0?(y+' 年 '+n+' 笔'):'暂无记录';
     }
+    const dl=document.getElementById('demoLabel');
+    if(dl)dl.textContent=this._isDemo()?'已载入 · 点击清除':'评审体验';
   },
 
   renderUser(){
@@ -7201,6 +7222,7 @@ const App={
   saveBudget(){
     const v=Math.max(0,parseFloat(document.getElementById('budgetInput').value)||0); // 预算不为负
     const s=this.getSettings();
+    if(s.demoBudget)delete s.demoBudget; // 用户手动改预算后，清演示标记，避免清演示数据时把预算归零
     s.budget=v;
     this.saveSettings(s);
     this.closeModal();
@@ -9233,6 +9255,158 @@ const App={
     }catch(e){}
     // 浏览器拦截弹窗：提示地址，不把应用导航离开
     this.showToast('请手动打开：wangnichen.github.io/sui-yin-ji/09-intro.html');
+  },
+  // ===== 财务体检：纯本地评分，不调用模型 =====
+  _healthScore(){
+    const recs=this.getRecords();
+    const now=new Date(), mp=mstr(now);
+    const month=recs.filter(r=>r.date&&String(r.date).startsWith(mp));
+    if(!month.length)return null;
+    const exp=month.filter(r=>r.type!=='income');
+    const inc=month.filter(r=>r.type==='income');
+    const expSum=exp.reduce((s,r)=>s+(+r.amt||0),0);
+    const incSum=inc.reduce((s,r)=>s+(+r.amt||0),0);
+    const s=this.getSettings(); const budget=+s.budget||0;
+    const c01=v=>Math.max(0,Math.min(1,v));
+    let saveScore;
+    if(incSum>0){const rate=(incSum-expSum)/incSum;saveScore=c01((rate+0.1)/0.4)}
+    else if(budget>0){saveScore=c01(1-Math.max(0,expSum/budget-0.8)/0.6)}
+    else saveScore=0.5;
+    let budgetScore=0.5;
+    if(budget>0){const ratio=expSum/budget;budgetScore=c01(1-Math.max(0,ratio-0.8)/0.5)}
+    const days=new Set(month.map(r=>r.date));
+    const elapsed=now.getDate();
+    const contScore=c01(days.size/Math.max(1,elapsed));
+    const byCat={};
+    exp.forEach(r=>{const k=r.cat||'none';byCat[k]=(byCat[k]||0)+(+r.amt||0)});
+    let topKey='',topVal=0;
+    Object.keys(byCat).forEach(k=>{if(byCat[k]>topVal){topVal=byCat[k];topKey=k}});
+    const topShare=expSum>0?topVal/expSum:0;
+    const structScore=c01(1-Math.max(0,topShare-0.35)/0.5);
+    const subs=this.getSubs().filter(x=>x.active!==false);
+    const subSum=subs.reduce((a,x)=>a+(+x.amt||0),0);
+    const fixedRatio=expSum>0?subSum/expSum:0;
+    const fixedScore=c01(1-Math.max(0,fixedRatio-0.15)/0.35);
+    const dims=[
+      {k:'save',n:'储蓄能力',v:Math.round(saveScore*100),w:25,tip:'先把收入的 10%–20% 留出来，再安排支出。',good:'本月结余不错，可以把结余转入存钱目标。'},
+      {k:'budget',n:'预算遵守',v:Math.round(budgetScore*100),w:20,tip:budget>0?'把剩余天数按日均重新分配，先保吃饭和交通。':'设一个月度预算，管家才能算出每天的安全线。',good:'预算控制得很好，继续按日均安全线花。'},
+      {k:'cont',n:'记账连续',v:Math.round(contScore*100),w:15,tip:'本月有 '+days.size+' 天留下记录，用快捷记账减少漏记。',good:'记账很连续，保持这个节奏。'},
+      {k:'struct',n:'消费结构',v:Math.round(structScore*100),w:25,tip:topKey?'「'+this.getCatData(topKey).n+'」占 '+Math.round(topShare*100)+'%，可以给这类设一个上限。':'分类比较均衡，保持就好。',good:'分类比较均衡，保持就好。'},
+      {k:'fixed',n:'固定支出',v:Math.round(fixedScore*100),w:15,tip:subSum>0?'订阅合计 ¥'+subSum.toFixed(0)+'/月，检查一下不常用的会员。':'固定支出占比不高，继续关注订阅续费。',good:'固定支出占比不高，续费前再确认一次。'}
+    ];
+    const score=Math.round(dims.reduce((a,d)=>a+d.v*d.w/100,0));
+    const label=score>=90?'很稳健':score>=75?'良好':score>=60?'一般':'需关注';
+    const weak=dims.filter(d=>d.v<85).sort((a,b)=>a.v-b.v).slice(0,3);
+    const strong=dims.filter(d=>d.v>=85).sort((a,b)=>b.v-a.v);
+    const sug=weak.map(d=>d.tip).concat(strong.map(d=>d.good)).slice(0,3);
+    return {score:score,label:label,dims:dims,sug:sug,count:month.length,days:days.size};
+  },
+  renderHealthCard(){
+    const el=document.getElementById('healthCard');
+    if(!el)return;
+    const h=this._healthScore();
+    if(!h){el.innerHTML='';return}
+    const col=h.score>=80?'#34c759':h.score>=60?'#ff9500':'#ff3b30';
+    const r=21,c=2*Math.PI*r,off=c*(1-h.score/100);
+    el.innerHTML='<div class="health-card" onclick="App.showHealthCheck()">'+
+      '<div class="health-ring"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--glass-bg-strong)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><b style="color:'+col+'">'+h.score+'</b></div>'+
+      '<div class="hc-body"><div class="hc-title">本月财务体检 · '+h.label+'</div><div class="hc-sub">已记 '+h.count+' 笔 · '+h.days+' 天有记录 · 查看 5 项评分与建议</div></div>'+
+      '<span class="hc-arrow">›</span></div>';
+  },
+  showHealthCheck(){
+    const h=this._healthScore();
+    if(!h){this.showToast('本月还没有账目，先记几笔或载入演示账本');return}
+    const col=h.score>=80?'#34c759':h.score>=60?'#ff9500':'#ff3b30';
+    const r=44,c=2*Math.PI*r,off=c*(1-h.score/100);
+    const rows=h.dims.map(d=>{
+      const dc=d.v>=80?'#34c759':d.v>=60?'#ff9500':'#ff3b30';
+      return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>'+d.n+'</span><b style="color:'+dc+';font-variant-numeric:tabular-nums">'+d.v+'</b></div><div style="height:7px;border-radius:4px;background:var(--glass-bg-strong);overflow:hidden"><div style="width:'+d.v+'%;height:100%;background:'+dc+';border-radius:4px;transition:width .7s var(--spring-entrance)"></div></div></div>';
+    }).join('');
+    const sug=h.sug.map((t,i)=>'<div style="display:flex;gap:8px;margin:6px 0;font-size:12.5px;line-height:1.65"><span style="flex:0 0 18px;height:18px;border-radius:50%;background:rgba(98,89,214,.1);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">'+(i+1)+'</span><span>'+this.escapeHtml(t)+'</span></div>').join('');
+    const html='<div style="text-align:center;padding:2px 0 0">'+
+      '<div style="position:relative;width:120px;height:120px;margin:0 auto"><svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--glass-bg-strong)" stroke-width="10"/><circle cx="60" cy="60" r="44" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:34px;letter-spacing:-1px;color:'+col+';font-variant-numeric:tabular-nums">'+h.score+'</b><span style="font-size:10px;color:var(--t3)">/ 100</span></div></div>'+
+      '<div style="font-size:16px;font-weight:700;margin-top:6px">本月财务体检 · '+h.label+'</div>'+
+      '<div style="font-size:11.5px;color:var(--t2);margin-top:2px">'+mstr(new Date())+' · 共 '+h.count+' 笔 · 本地计算</div>'+
+      '</div>'+
+      '<div style="margin-top:14px">'+rows+'</div>'+
+      '<div style="margin-top:14px;background:var(--glass-bg);border-radius:14px;padding:11px 13px"><div style="font-size:12.5px;font-weight:700;margin-bottom:5px">接下来可以做的三件事</div>'+sug+'</div>'+
+      '<div style="font-size:10.5px;color:var(--t3);text-align:center;margin-top:10px">体检只读取本机账本，不调用模型、不上传数据</div>'+
+      '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-primary" style="flex:1;background:var(--blue)" onclick="App.closeModal();setTimeout(()=>App.showReportModal(),250)">看 AI 理财报告</button><button class="btn-primary" style="flex:0 0 88px;background:var(--card2);color:var(--text)" onclick="App.closeModal()">关闭</button></div>';
+    this.showModal(html,'tall');
+  },
+  // ===== 演示账本：评审 3 秒看到完整界面，可一键清除 =====
+  _isDemo(){return this.getRecords().some(r=>String(r.id).indexOf('demo_')===0)},
+  toggleDemoData(){
+    if(this._isDemo())this._confirmDemoClear();
+    else this._confirmDemoLoad();
+  },
+  _confirmDemoLoad(){
+    const n=this.getRecords().length;
+    this.showModal('<div style="text-align:center;padding:6px 2px 2px"><div style="font-size:30px">🧪</div><div style="font-size:16px;font-weight:700;margin-top:4px">载入演示账本</div><div style="font-size:12.5px;color:var(--t2);line-height:1.8;margin-top:6px">'+(n?'当前已有 '+n+' 笔真实记录，演示数据会追加在后面，可随时一键清除。':'将写入约 48 笔最近 30 天的示例账目，以及订阅 / 心愿 / 借还 / 快捷记账示例，方便快速浏览统计、预算与财务体检。')+'</div></div>'+'<button class="btn-primary" style="margin-top:14px" onclick="App._doLoadDemo()">载入演示账本</button>'+'<button class="btn-primary" style="margin-top:8px;background:var(--card2);color:var(--text)" onclick="App.closeModal()">取消</button>','tall');
+  },
+  _doLoadDemo(){
+    const today=new Date();
+    const plan=[
+      ['food','食堂午饭',18.5],['food','奶茶',15],['food','食堂晚饭',16],['food','早餐',6],
+      ['transport','地铁',4],['transport','公交',2],['shopping','日用品',39.9],['entertain','电影票',45],
+      ['food','外卖',26],['transport','打车',23],['shopping','教材',68],['medical','感冒药',22],
+      ['entertain','视频会员',15],['food','水果',12.8],['shower','洗澡',3],['edu','打印资料',8],
+      ['food','聚餐 AA',58],['transport','高铁',89],['shopping','降噪耳机',299],['food','食堂午饭',17]
+    ];
+    const recs=this.getRecords().filter(r=>String(r.id).indexOf('demo_')!==0);
+    for(let i=0;i<45;i++){
+      const d=new Date(today);d.setDate(today.getDate()-(i%30));
+      const p=plan[i%plan.length];
+      recs.push({id:'demo_r_'+i,amt:p[2],cat:p[1],date:dstr(d),note:p[3],type:'expense',mood:i%6===0?'happy':null,time:['08:12','12:30','18:45','21:10'][i%4],ts:Date.now()-i*86400000});
+    }
+    const first=new Date(today.getFullYear(),today.getMonth(),1);
+    recs.push({id:'demo_inc_1',amt:2000,cat:'salary',date:dstr(first),note:'兼职家教',type:'income',mood:'lucky',time:'09:00',ts:Date.now()-86400000*29});
+    const giftDay=new Date(today.getFullYear(),today.getMonth(),3);
+    recs.push({id:'demo_inc_2',amt:200,cat:'gift',date:dstr(giftDay),note:'生日红包',type:'income',mood:'lucky',time:'20:00',ts:Date.now()-86400000*26});
+    const rentDay=new Date(today.getFullYear(),today.getMonth(),5);
+    recs.push({id:'demo_rent_1',amt:600,cat:'housing',date:dstr(rentDay),note:'宿舍房租',type:'expense',mood:null,time:'10:00',ts:Date.now()-86400000*24});
+    this.saveRecords(recs);
+    this.saveSubs([...this.getSubs().filter(x=>String(x.id).indexOf('demo_')!==0),
+      {id:'demo_sub_1',name:'网易云音乐',amt:15,day:12,cat:'entertain',active:true,paid:''},
+      {id:'demo_sub_2',name:'iCloud 50G',amt:6,day:5,cat:'other',active:true,paid:''}]);
+    this.saveWishes([...this.getWishes().filter(x=>String(x.id).indexOf('demo_')!==0),
+      {id:'demo_wish_1',name:'机械键盘',amt:399,date:dstr(today),cool:7,status:'waiting',ts:Date.now()},
+      {id:'demo_wish_2',name:'联名卫衣',amt:259,date:dstr(today),cool:7,status:'waiting',ts:Date.now()-1000}]);
+    this.saveLoans([...this.getLoans().filter(x=>String(x.id).indexOf('demo_')!==0),
+      {id:'demo_loan_1',name:'室友小李',amt:35.5,dir:'lend',date:dstr(today),note:'聚餐 AA',settled:false,ts:Date.now()},
+      {id:'demo_loan_2',name:'同学阿凯',amt:80,dir:'borrow',date:dstr(today),note:'',settled:false,ts:Date.now()-1000}]);
+    this.saveQuickItems([...this.getQuickItems().filter(x=>String(x.id).indexOf('demo_')!==0),
+      {id:'demo_q_1',name:'吹头发',amt:30,cat:'shower',type:'expense'},
+      {id:'demo_q_2',name:'食堂午饭',amt:15,cat:'food',type:'expense'}]);
+    const s=this.getSettings();
+    if(!+s.budget){s.budget=4000;s.demoBudget=1}
+    s.demoData=1;
+    this.saveSettings(s);
+    this.closeModal();
+    this._renderedVer={};
+    this.renderQuickStrip();
+    this.showToast('演示账本已载入：48 笔记录');
+    setTimeout(()=>{this.switchPage('stats')},300);
+  },
+  _confirmDemoClear(){
+    this.showModal('<div style="text-align:center;padding:6px 2px 2px"><div style="font-size:30px">🧹</div><div style="font-size:16px;font-weight:700;margin-top:4px">清除演示数据</div><div style="font-size:12.5px;color:var(--t2);line-height:1.8;margin-top:6px">只会删除 id 以 demo_ 开头的演示记录与示例订阅 / 心愿 / 借还 / 快捷项，不会动你自己的账目。</div></div>'+'<button class="btn-primary" style="margin-top:14px;background:var(--red)" onclick="App._doClearDemo()">清除演示数据</button>'+'<button class="btn-primary" style="margin-top:8px;background:var(--card2);color:var(--text)" onclick="App.closeModal()">取消</button>','tall');
+  },
+  _doClearDemo(){
+    const keep=arr=>arr.filter(x=>String(x.id).indexOf('demo_')!==0);
+    this.saveRecords(keep(this.getRecords()));
+    this.saveSubs(keep(this.getSubs()));
+    this.saveWishes(keep(this.getWishes()));
+    this.saveLoans(keep(this.getLoans()));
+    this.saveQuickItems(keep(this.getQuickItems()));
+    const s=this.getSettings();
+    if(s.demoBudget){s.budget=0;delete s.demoBudget}
+    delete s.demoData;
+    this.saveSettings(s);
+    this.closeModal();
+    this._renderedVer={};
+    this.renderQuickStrip();
+    this.renderPageIfNeeded(this.curPage);
+    this.showToast('演示数据已清除，你的账目没有被动过');
   },
   _saveOrb(st){
     const s=this.getSettings();s.orb=st;this.saveSettings(s);

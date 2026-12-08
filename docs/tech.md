@@ -213,9 +213,15 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 **原生桥接**：导出走 MediaStore（Android 10+）或外部存储公开目录；分享由自实现 `SimpleFileProvider` 暴露 `content://…/share/<file>`，`ACTION_SEND` + `FLAG_GRANT_READ_URI_PERMISSION` 调系统选择器；Provider 的 `fileFor` 做目录白名单（`camera` / `share`）与路径穿越校验。
 
-### 4.14 版本命名体系
+### 4.14 演示账本与财务体检（v4.0 评审版）
 
-对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 61），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+**演示账本**解决的是「评委打开应用看到空账本，三分钟内感受不到价值」的问题。欢迎弹窗与「我的 → 演示账本」共用同一个入口：写入 48 笔最近 30 天的示例账目（含 1 笔房租、2 笔收入）、2 个订阅、2 个心愿、2 条借还、2 个快捷记账项。所有演示数据的 id 以 `demo_` 开头，清除时按前缀过滤，真实账目不受影响；如果用户没有预算，演示会临时设置 ¥4000 预算，清除时归还。演示只是本地数据，不引入任何网络请求。
+
+**财务体检**把已有账本压成一个 0–100 分与五项子评分：储蓄能力（25%）、预算遵守（20%）、记账连续（15%）、消费结构（25%）、固定支出（15%）。储蓄能力优先看「（收入 − 支出）/ 收入」，无收入时退化为预算余量；预算遵守按「支出 / 预算」在 80% 以内满分、超出后线性扣分；记账连续按本月有记录天数 / 已过天数；消费结构按最大分类占比，超过 35% 后线性扣分；固定支出按订阅月费 / 支出，超过 15% 后线性扣分。总分加权后取整，并按最低的 1–3 项生成建议；全部是本地算术，不加载 0.5B 模型。体检卡在统计页随 `renderStats` 一起渲染，点击打开详情弹层，包含评分环、五项进度条与三条建议。
+
+### 4.15 版本命名体系
+
+对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 62），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 
 ## 5. Prompt 与 AI 协同过程
 
@@ -271,7 +277,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='61'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='62'
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致

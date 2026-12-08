@@ -9,6 +9,16 @@
 >
 > **作品介绍文档**：[在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [Markdown](docs/09-intro.md)（按赛事 7 项要求组织）
 
+## 评审快速通道
+
+| 3 分钟看到什么 | 入口 |
+| --- | --- |
+| 在线作品介绍（7 项要求 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
+| 直接体验网页版（零安装，含演示账本） | <https://wangnichen.github.io/sui-yin-ji/app.html> |
+| 安装 APK / 下载完整包 | [Release v4.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) |
+
+最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 469MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
+
 ## 从 7 月 19 日 22:09 说起
 
 2026 年 7 月 19 日，高考结束后的暑假。我想找一个记账 App，连续试了几个：要手机号注册、要通讯录权限、要把账单上传到云端。一个只是想知道「这个月钱花哪了」的人，为什么要把最私人的数据交出去？
@@ -27,7 +37,7 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 
-115 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+116 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -35,7 +45,7 @@
   <img src="screenshots/11.png" width="170" alt="AI 中枢">
   <img src="screenshots/15.png" width="170" alt="数据备份">
 </p>
-<p align="center"><sub>记账页 · 统计页 · AI 中枢 · 数据备份（完整 15 张见 <a href="screenshots/">screenshots/</a>）</sub></p>
+<p align="center"><sub>记账页 · 统计页 · AI 中枢 · 数据备份（完整 17 张见 <a href="screenshots/">screenshots/</a>）</sub></p>
 
 ## 它解决什么问题
 
@@ -63,6 +73,8 @@
 - **AI 对话与报告增强**：8 类问题本地秒答（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比），6 个快捷问题；理财报告新增「本月最该做的一件事」，直接算出最大分类压 10% 能省多少钱；三师会诊的兜底结论改为按账本数据生成
 - **订阅管家**：会员、月租、话费这类每月固定扣款集中管理，记名称/金额/扣款日；到期点「记一笔」按当天入账，本月已记自动置灰防重复，主页显示每月合计
 - **主动消费洞察**：记账当下做同分类异常检测（超过均值 2.5σ 且金额 ≥50 元时提示），统计页汇总本月异常；自动发现跨 3 个月稳定出现的固定支出（房租、会员），一键加入订阅管家。全部端侧统计，不依赖模型
+- **财务体检**：统计页一键查看本月 0–100 分体检，拆成储蓄能力、预算遵守、记账连续、消费结构、固定支出五项；每项配一条可执行建议，评分环与进度条直观呈现。纯本地规则，不调用模型
+- **演示账本**：首次欢迎弹窗或「我的 → 演示账本」一键载入 48 笔最近 30 天的示例账目，以及订阅 / 心愿 / 借还 / 快捷记账示例，评审无需手动输入就能看到完整界面；随时一键清除，不动真实数据
 - **借还记录**：室友 AA、朋友借钱的独立小账本，借出/借入分开记、按天汇总「待收回 / 待归还」，还清一键结清，与日常收支互不混淆
 - **AA 分账**：输入总额、人数、附加费，实时算出每人应付；「只记我这份」直接入账，「我垫付了」顺手生成借出记录——聚餐、合租、拼单不用再手算
 - **心愿冷静期**：想买的东西先放进冷却期（3/7/14/30 天），到期再决定——「还想要」一键记支出，「不想要了」累计成「帮你省下 ¥X」，把冲动消费变成可回看的决定
@@ -91,8 +103,9 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
+| 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 61，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 62，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -105,6 +118,10 @@
 ## 10 分钟复现指南
 
 ### 方式一：浏览器直接运行（约 1 分钟）
+
+在线体验：<https://wangnichen.github.io/sui-yin-ji/app.html>（含演示账本，适合评审）。
+
+本地运行：
 
 ```bash
 git clone https://github.com/wangnichen/sui-yin-ji.git
@@ -146,7 +163,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-nationa
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='61'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='62'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
@@ -221,7 +238,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 560KB，9700+ 行）
+├─ 单文件前端 index.html（约 577KB，9900+ 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）
