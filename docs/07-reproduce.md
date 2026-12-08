@@ -95,7 +95,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='60' versionName='4.0'
+# 期望：versionCode='61' versionName='4.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk

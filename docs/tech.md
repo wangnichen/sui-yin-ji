@@ -215,7 +215,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.14 版本命名体系
 
-对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 60），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 61），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 
 ## 5. Prompt 与 AI 协同过程
 
@@ -271,7 +271,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='60'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='61'
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致

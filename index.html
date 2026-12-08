@@ -132,6 +132,13 @@ body.dk .top-bar{background:var(--glass-bg);border-bottom-color:var(--glass-bord
 .top-bar .btn-icon.dk-mode{font-size:20px}
 .date-time{font-size:11px;color:var(--t2);font-weight:500;letter-spacing:.5px;opacity:.8}
 /* 北京时间：紧贴「拍照识别」右侧的小胶囊，常态展示、每秒跟随设备时钟走 */
+.top-left{display:flex;align-items:center;gap:7px;min-width:0}
+.top-bar .photo-btn{width:auto;padding:0 11px;border-radius:999px;gap:5px;align-items:center}
+/* 作品介绍入口：拍照识别与北京时间之间的小方块，点击打开在线介绍页 */
+.top-intro{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  color:var(--t2);background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-inset-top);
+  transition:background .2s,color .2s,transform .2s var(--spring-bounce);-webkit-tap-highlight-color:transparent}
+.top-intro:active{transform:scale(.92);color:var(--p);background:var(--glass-bg-strong)}
 .top-time{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:11px;font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;box-shadow:var(--glass-inset-top)}
 .top-time .tt-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(52,199,89,.14);flex-shrink:0}
 .top-time b{font-weight:700;color:var(--text);letter-spacing:.3px}
@@ -747,6 +754,8 @@ body.dk #statsWidgets.grid-view .widget-box{
 .ai-orb::after{content:'';position:absolute;inset:5px;border-radius:50%;pointer-events:none;
   border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 12px rgba(255,255,255,.32)}
 .ai-orb svg{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(40,28,110,.38))}
+/* 半隐藏贴边时，把图标往可见侧收一点并缩小，露出「对话 + ¥」的主体 */
+.ai-orb.hidden-orb svg{width:20px;height:20px;transform:translateX(-7px)}
 .ai-orb:active{transform:scale(.92)}
 .ai-orb .orb-dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 0 2px rgba(52,199,89,.16);z-index:2}
 @keyframes orbSheen{to{transform:rotate(360deg)}}
@@ -1078,6 +1087,10 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .cat-disc{width:36px;height:36px}
   .cat-item .cat-emoji{font-size:20px}
   .amount-input-wrap input{font-size:34px;width:160px}
+  /* 顶栏加了介绍入口后更紧凑：缩间距与方块尺寸，保留完整时间 */
+  .top-left{gap:5px}
+  .top-intro{width:24px;height:24px;border-radius:8px}
+  .top-bar .photo-btn{padding:0 8px}
   /* 顶栏加了秒后变宽：这一档把「北京时间」缩成「北京」，保留完整的时:分:秒 */
   .top-time .tt-label,.top-time .tt-dot{display:none}
   .top-time::before{content:'北京';font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.2px}
@@ -1088,6 +1101,9 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 @media(max-width:340px){
   .top-bar{padding-left:14px;padding-right:14px}
   .top-bar .title{font-size:18px}
+  /* 320 宽：拍照识别只留相机图标（功能不变），给介绍入口与时间让位 */
+  .top-bar .photo-btn{padding:0 8px}
+  .photo-label{display:none}
   .page{padding:8px 11px 84px}
   .card{padding:13px;border-radius:22px}
   .card2{padding:12px}
@@ -1590,9 +1606,10 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 <div id="app">
   <!-- Top Bar -->
   <div class="top-bar">
-    <div style="display:flex;align-items:center;gap:7px;min-width:0">
+    <div class="top-left">
       <div class="title" id="pageTitle">碎银记</div>
-      <button class="btn-icon" onclick="App.showScreenshotImport()" title="拍照／图片识别记账" style="width:auto;padding:0 11px;border-radius:999px;gap:5px;align-items:center"><span style="font-size:15px;line-height:1">📷</span><span style="font-size:12px;font-weight:600;line-height:1">拍照识别</span></button>
+      <button class="btn-icon photo-btn" onclick="App.showScreenshotImport()" title="拍照／图片识别记账"><span style="font-size:15px;line-height:1">📷</span><span class="photo-label" style="font-size:12px;font-weight:600;line-height:1">拍照</span></button>
+      <button class="top-intro" onclick="App.openIntroPage()" title="作品介绍 · 在线文档" aria-label="作品介绍"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
       <span class="top-time" title="北京时间（已校时）"><span class="tt-dot"></span><span class="tt-label">北京时间</span><b id="topClock">--:--:--</b></span>
     </div>
     <div class="actions">
@@ -1898,7 +1915,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 
   <!-- AI 悬浮球：按住可拖动、贴边自动半隐藏，点开是端侧 AI 功能中枢 -->
   <button class="ai-orb" id="aiOrb" type="button" aria-label="AI 功能中枢（按住可拖动）" title="AI 功能中枢 · 按住拖动">
-    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true" style="display:block"><path d="M7.6 3.4h8.8l4.2 5.8L12 21 3.4 9.2l4.2-5.8Z" fill="rgba(255,255,255,.26)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.4 9.2h17.2M7.6 3.4 9 9.2l3 11.8 3-11.8 1.4-5.8" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true" style="display:block"><path d="M4.4 5.6h12.4a3 3 0 0 1 3 3v5.2a3 3 0 0 1-3 3H10l-3.6 2.6v-2.6H4.4a3 3 0 0 1-3-3V8.6a3 3 0 0 1 3-3Z" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.1 8.8 10.6 11.7l2.5-2.9M10.6 11.7v3M9 12.4h3.2M9 13.6h3.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff"/></svg>
     <span class="orb-dot" aria-hidden="true"></span>
   </button>
 
@@ -2638,7 +2655,7 @@ const App={
 
   // ===== Welcome Announcement =====
   _showWelcome(){
-    const ver='4.0.1';
+    const ver='4.0.2';
     const s=this.getSettings();
     if(s.welcomeVer===ver)return;
     setTimeout(()=>{
@@ -2680,9 +2697,10 @@ const App={
         '<div>💡 技巧提示</div><div>🏷️ 自定义分类</div>'+
         '</div></div>'+
 
-        '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:0">'+
-        '账目数据只存本机 · 不上传 · 不售卖<br>'+
-        '<span style="color:var(--p)">愿它陪你把日子过得明明白白 ✨</span>'+
+        '<div style="text-align:center;padding:2px 0 0">'+
+        '<button onclick="App.openIntroPage()" style="font-family:inherit;font-size:12px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 14px;cursor:pointer;box-shadow:var(--glass-inset-top)">了解碎银记 · 作品介绍 ↗</button>'+
+        '<div style="font-size:9px;color:var(--t3);margin-top:3px;word-break:break-all;line-height:1.4">https://wangnichen.github.io/sui-yin-ji/09-intro.html</div>'+
+        '<div style="font-size:10px;color:var(--t3);line-height:1.6;margin-top:4px">账目数据只存本机 · 不上传 · 不售卖</div>'+
         '</div>','tall'
       );
       s.welcomeVer=ver;
@@ -9200,6 +9218,21 @@ const App={
     // 触摸结束立刻恢复全尺寸：用户停止滚动想点球时不等待 500ms
     window.addEventListener('touchend',()=>scrollState(false),{passive:true});
     window.addEventListener('pointerup',()=>scrollState(false),{passive:true});
+  },
+  // ===== 作品介绍页：顶栏小方块与首次欢迎弹窗共用 =====
+  INTRO_URL:'https://wangnichen.github.io/sui-yin-ji/09-intro.html',
+  openIntroPage(){
+    const url=this.INTRO_URL;
+    // Android：交给系统浏览器打开，避免 WebView 把应用导航走
+    try{
+      if(window.Native&&typeof Native.openUrl==='function'){Native.openUrl(url);return;}
+    }catch(e){}
+    try{
+      const w=window.open(url,'_blank');
+      if(w){try{w.opener=null}catch(_){}return;}
+    }catch(e){}
+    // 浏览器拦截弹窗：提示地址，不把应用导航离开
+    this.showToast('请手动打开：wangnichen.github.io/sui-yin-ji/09-intro.html');
   },
   _saveOrb(st){
     const s=this.getSettings();s.orb=st;this.saveSettings(s);

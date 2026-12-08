@@ -1,11 +1,6 @@
 # 碎银记
 
-<p>
-  <img alt="version" src="https://img.shields.io/badge/version-v4.0-6259D6">
-  <img alt="license" src="https://img.shields.io/badge/license-MIT-34C759">
-  <img alt="platform" src="https://img.shields.io/badge/platform-Android%208.0%2B%20%7C%20Web-007AFF">
-  <img alt="commits" src="https://img.shields.io/badge/commits-114-8B7BE8">
-</p>
+**v4.0 参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
 
 **v4.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
@@ -32,7 +27,7 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 
-114 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+115 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -97,7 +92,7 @@
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 60，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 61，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -151,7 +146,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-nationa
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='60'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='61'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum

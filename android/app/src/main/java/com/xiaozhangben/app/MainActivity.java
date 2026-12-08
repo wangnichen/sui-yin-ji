@@ -92,7 +92,16 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                return !(url.startsWith("file:///android_asset/") || url.startsWith("http://" + APP_HOST + "/"));
+                if (url.startsWith("file:///android_asset/") || url.startsWith("http://" + APP_HOST + "/")) return false;
+                // 外部链接（作品介绍页等）交给系统浏览器，绝不让 WebView 把应用导航离开
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                    } catch (Exception ignored) {}
+                }
+                return true;
             }
 
             @Override
@@ -476,6 +485,18 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        // 作品介绍页等外部链接：交给系统浏览器打开
+        @JavascriptInterface
+        public void openUrl(String url) {
+            if (url == null) return;
+            if (!(url.startsWith("http://") || url.startsWith("https://"))) return;
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception ignored) {}
+        }
+
         @JavascriptInterface
         public String saveFile(String base64Data, String fileName, String mimeType) {
             try {
