@@ -221,7 +221,19 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.15 版本命名体系
 
-对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 62），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 63），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+
+### 4.16 澎湃式顶栏：渐变玻璃与渐进模糊（versionCode 63）
+
+**问题**：早期顶栏是一整条带下边框的半透明玻璃，滑到顶部的卡片会撞上一条清晰的横线，显得生硬；小米澎湃 OS 的做法是让内容「融进」顶栏，而不是被截断。
+
+**方案**：
+
+- 顶栏容器完全透明，只由两层渐隐提供玻璃底：`ts-tint` 负责随明暗主题变化的底色（`--scrim-rgb`），`ts-glow` 负责下沿的淡紫光。滚动时用 `.top-bar.scrolled ~ .top-scrim` 轻微加深，不出现分界线
+- 四个页面滚动容器顶部各放一个 `position:sticky;top:0;height:46px` 的 `.page-fade`：`backdrop-filter:blur(16px) saturate(150%)` + `mask-image` 上下渐变，内容进入该区域时先轻模糊、再重模糊、最后淡出
+- **关键实现约束**：`#app` 的 `contain:layout style` 与 `.pages` 的横向 `transform` 会使 `.page` 兄弟层的 `backdrop-filter` 采样不到滚动内容（已用最小复现验证）。因此模糊层必须放在每个滚动容器内部（sticky），而不是外层覆盖
+- 降级：`body.lg-lite` / `body.perf-low` 下模糊降到 9px；不支持 `backdrop-filter` 的 WebView 用 `@supports not` 回退为不透明度渐变；横屏与 320 宽下 `--topbar-h` 同步收缩
+- 在线介绍页复用同一思路：`.nav::before` 向下延伸 26px 并做遮罩渐隐，使网页顶栏与软件内观感一致
 
 ## 5. Prompt 与 AI 协同过程
 
