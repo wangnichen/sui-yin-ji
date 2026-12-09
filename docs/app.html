@@ -740,50 +740,45 @@ body.dk #statsWidgets.grid-view .widget-box{
 .ai-orb{position:fixed;left:calc(100% - 26px);top:calc(100% - 180px - var(--safe));width:56px;height:56px;border-radius:50%;
   border:1px solid var(--glass-border-strong);cursor:grab;z-index:120;
   --orb-lx:32%;--orb-ly:20%;
+  /* 皮肤变量：四套皮肤只换这几个值，玻璃结构完全复用 */
+  --orb-glow:139,123,232;--orb-c1:126,114,222;--orb-c2:98,89,214;--orb-ink:#fff;--orb-star:#FFD76E;
+  color:var(--orb-ink);
   display:flex;align-items:center;justify-content:center;
   background:
     radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.96),rgba(255,255,255,.22) 46%,transparent 72%),
     radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,.10) 44%,transparent 66%),
-    radial-gradient(140% 140% at 80% 90%,rgba(139,123,232,.62),transparent 62%),
-    linear-gradient(150deg,rgba(126,114,222,.92),rgba(98,89,214,.96));
+    radial-gradient(140% 140% at 80% 90%,rgba(var(--orb-glow),.62),transparent 62%),
+    linear-gradient(150deg,rgba(var(--orb-c1),.92),rgba(var(--orb-c2),.96));
   backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
-  box-shadow:0 10px 26px rgba(80,70,180,.34),0 2px 6px rgba(20,16,50,.20),
+  box-shadow:0 10px 26px rgba(var(--orb-c2),.34),0 2px 6px rgba(20,16,50,.20),
     inset 0 1px 0 rgba(255,255,255,.78),inset 0 -10px 18px rgba(38,26,110,.30);
   transform:translateZ(0);contain:layout style;
   transition:left .3s cubic-bezier(.22,.9,.3,1),top .3s cubic-bezier(.22,.9,.3,1),
     transform .24s var(--spring-bounce),box-shadow .24s,opacity .3s;
   -webkit-tap-highlight-color:transparent;touch-action:none;padding:0}
+/* 四套皮肤：紫曜（默认）/ 鎏金 / 青瓷 / 暮夜 */
+.ai-orb[data-skin="gold"]{--orb-glow:222,180,92;--orb-c1:232,196,118;--orb-c2:190,140,52;--orb-ink:#3E2A06;--orb-star:#FFF9E0}
+.ai-orb[data-skin="jade"]{--orb-glow:84,196,170;--orb-c1:104,206,186;--orb-c2:26,134,128;--orb-ink:#fff;--orb-star:#FFE9A8}
+.ai-orb[data-skin="night"]{--orb-glow:128,120,208;--orb-c1:78,74,112;--orb-c2:30,28,54;--orb-ink:#EDE9FF;--orb-star:#C9B6FF}
 .ai-orb::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:conic-gradient(from 210deg at 50% 50%,transparent 0deg,rgba(255,255,255,.46) 34deg,transparent 82deg,rgba(255,255,255,.17) 180deg,transparent 232deg);
   mix-blend-mode:screen;opacity:.72;animation:orbSheen 7s linear infinite}
 .ai-orb::after{content:'';position:absolute;inset:5px;border-radius:50%;pointer-events:none;
   border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 12px rgba(255,255,255,.32)}
 .ai-orb svg{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(40,28,110,.38))}
-/* 半隐藏贴边时，把图标往可见侧收一点并缩小，露出「对话 + ¥」的主体 */
-.ai-orb.hidden-orb svg{width:24px;height:24px;transform:translateX(-8px)}
-.ai-orb:active{transform:scale(.92)}
+.ai-orb:active{transform:scale(.96)}
 .ai-orb .orb-dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 0 2px rgba(52,199,89,.16);z-index:2}
 @keyframes orbSheen{to{transform:rotate(360deg)}}
 /* 拖拽中：只保留按压缩放与阴影过渡，left/top 跟手零延迟；反光暂停 */
 .ai-orb.dragging{transition:transform .24s var(--spring-bounce),box-shadow .24s;cursor:grabbing;transform:scale(1.06);
-  box-shadow:0 16px 34px rgba(80,70,180,.42),0 3px 8px rgba(20,16,50,.24),
+  box-shadow:0 16px 34px rgba(var(--orb-c2),.42),0 3px 8px rgba(20,16,50,.24),
     inset 0 1px 0 rgba(255,255,255,.78),inset 0 -10px 18px rgba(38,26,110,.30)}
 .ai-orb.dragging::before{animation-play-state:paused}
-/* 贴边半隐藏：露 56%，降透明度但仍可点；玻璃档加一圈边缘光，像系统悬浮球的"把手" */
-.ai-orb.hidden-orb{opacity:.8}
-.ai-orb.hidden-orb::before{opacity:.55}
-/* 页面滚动时球缩成小圆点并变淡，给内容让路（像系统悬浮球滚屏时的行为）；
-   停止滚动 500ms 后恢复。拖拽中不生效 */
-.ai-orb.orb-scroll{transform:scale(.62) translateZ(0);opacity:.5}
-.ai-orb.orb-scroll::before{opacity:.3}
-body.lg-sdf .ai-orb.hidden-orb{opacity:.9;
-  box-shadow:0 8px 22px rgba(80,70,180,.28),0 2px 6px rgba(20,16,50,.16),
-    0 0 18px rgba(139,123,232,.30),
-    inset 0 1px 0 rgba(255,255,255,.9),inset 0 -9px 16px rgba(38,26,110,.18)}
-/* 半隐藏停靠时撤掉 SDF 重采样，只留普通模糊：常驻待机不再逐帧采样背景（性能） */
-body.lg-sdf .ai-orb.hidden-orb{
-  backdrop-filter:blur(10px) saturate(160%)!important;
-  -webkit-backdrop-filter:blur(10px) saturate(160%)!important}
+/* 贴边后保持正常大小与不透明度：只吸附位置，不缩小、不半隐、不换材质 */
+.ai-orb.hidden-orb{opacity:1}
+/* 页面滚动时只轻微降低存在感，不再缩放（避免"忽大忽小"）；停滚 500ms 恢复 */
+.ai-orb.orb-scroll{opacity:.6}
+.ai-orb.orb-scroll::before{opacity:.35}
 body.dk .ai-orb{border-color:rgba(180,172,250,.30)}
 body.lg-lite .ai-orb::before{animation:none;opacity:.5}
 body.doc-hidden .ai-orb::before{animation-play-state:paused}
@@ -798,6 +793,30 @@ body.modal-open .page .btn-primary,
 body.modal-open .page .cat-item.selected{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
+/* ===== 悬浮球设置（我的 → 悬浮球） ===== */
+.orb-set-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg)}
+.orb-set-t{font-size:14px;font-weight:600}
+.orb-set-s{font-size:11px;color:var(--t2);line-height:1.55}
+.orb-toggle{flex:0 0 auto;width:46px;height:27px;border-radius:999px;background:var(--card2);border:1px solid var(--glass-border);position:relative;transition:background .2s;cursor:pointer;padding:0}
+.orb-toggle.on{background:var(--p);border-color:transparent}
+.orb-toggle i{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .22s var(--spring-bounce)}
+.orb-toggle.on i{transform:translateX(19px)}
+.orb-skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.orb-skin{padding:10px 4px 8px;border-radius:14px;border:1px solid var(--glass-border);background:var(--glass-bg);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .18s var(--spring-bounce),box-shadow .2s;font-family:inherit}
+.orb-skin:active{transform:scale(.96)}
+.orb-skin .pv{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),0 4px 10px rgba(40,30,110,.22)}
+.orb-skin .nm{font-size:11px;color:var(--t2)}
+.orb-skin.sel{border-color:var(--p);box-shadow:0 0 0 2px rgba(98,89,214,.16)}
+.orb-skin.sel .nm{color:var(--p);font-weight:700}
+/* ===== 欢迎页作品链接行 ===== */
+.w-link{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;cursor:pointer}
+.w-link:active{background:var(--glass-bg-strong)}
+.w-link-ico{font-size:14px;flex:0 0 auto}
+.w-link-body{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.w-link-body b{font-size:11.5px;font-weight:600}
+.w-link-body em{font-style:normal;font-size:9.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-link-open{font-size:12px;color:var(--p);padding:3px 5px;flex:0 0 auto}
+
 /* ===== 液态玻璃悬浮球（参考 AndroidLiquidGlass）=====
    走全站同一套 SDF 折射管线：JS 按 56×56 生成圆形位移图并挂到 backdrop-filter，
    背景被球体边缘真实折射（带三通道色散）。这里只把底色压透、边缘高光加强，
@@ -805,20 +824,20 @@ body.modal-open .page .cat-item.selected{animation-play-state:paused}
 body.lg-sdf .ai-orb{
   background:
     radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.85),rgba(255,255,255,.14) 42%,transparent 70%),
-    radial-gradient(130% 130% at 76% 88%,rgba(139,123,232,.30),transparent 62%),
-    linear-gradient(150deg,rgba(126,114,222,.38),rgba(98,89,214,.46));
+    radial-gradient(130% 130% at 76% 88%,rgba(var(--orb-glow),.30),transparent 62%),
+    linear-gradient(150deg,rgba(var(--orb-c1),.38),rgba(var(--orb-c2),.46));
   border-color:rgba(255,255,255,.42);
-  box-shadow:0 10px 26px rgba(80,70,180,.30),0 2px 6px rgba(20,16,50,.18),
-    0 0 20px rgba(139,123,232,.22),
+  box-shadow:0 10px 26px rgba(var(--orb-c2),.30),0 2px 6px rgba(20,16,50,.18),
+    0 0 20px rgba(var(--orb-glow),.22),
     inset 0 1px 0 rgba(255,255,255,.88),inset 0 -9px 16px rgba(38,26,110,.20)}
 body.dk.lg-sdf .ai-orb{
   background:
     radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.5),rgba(255,255,255,.08) 42%,transparent 70%),
-    radial-gradient(130% 130% at 76% 88%,rgba(160,152,240,.26),transparent 62%),
-    linear-gradient(150deg,rgba(139,132,230,.30),rgba(98,89,214,.40));
+    radial-gradient(130% 130% at 76% 88%,rgba(var(--orb-glow),.26),transparent 62%),
+    linear-gradient(150deg,rgba(var(--orb-c1),.30),rgba(var(--orb-c2),.40));
   border-color:rgba(190,184,255,.36);
   box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3),
-    0 0 22px rgba(139,132,230,.26),
+    0 0 22px rgba(var(--orb-glow),.26),
     inset 0 1px 0 rgba(255,255,255,.34),inset 0 -9px 16px rgba(12,8,40,.42)}
 /* 菲涅尔边 + 色散彩边：内圈白光、左右各一线冷暖色，模拟透镜棱边色散 */
 body.lg-sdf .ai-orb::after{inset:4px;border-color:rgba(255,255,255,.5);
@@ -963,7 +982,7 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .modal-overlay.show{display:flex}
 .modal-overlay.sheet{align-items:flex-end;padding:0}
 /* 欢迎页这类内容较长的弹窗：上限放宽到 84vh，避免底部被裁切 */
-.modal-overlay.tall .modal{max-height:84vh}
+.modal-overlay.tall .modal{max-height:90vh}
 /* 矮屏（如 320×700）：84vh 仍放不下欢迎页，直接贴满可用高度 */
 @media(max-height:760px){.modal-overlay.tall .modal{max-height:calc(100vh - 18px)}}
 .modal{position:relative;background:rgba(255,255,255,.86);backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:0;width:min(330px,86vw);max-height:70vh;display:flex;flex-direction:column;min-height:0;box-shadow:0 24px 64px rgba(30,30,60,.28),var(--glass-inset-top),var(--glass-contact);animation:scaleIn var(--t-normal) var(--spring-overshoot);overflow:hidden}
@@ -1666,7 +1685,7 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
     <div class="top-left">
       <div class="title" id="pageTitle">碎银记</div>
       <button class="btn-icon photo-btn" onclick="App.showScreenshotImport()" title="拍照／图片识别记账"><span style="font-size:15px;line-height:1">📷</span><span class="photo-label" style="font-size:12px;font-weight:600;line-height:1">拍照</span></button>
-      <button class="top-intro" onclick="App.openIntroPage()" title="作品介绍 · 在线文档" aria-label="作品介绍"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button class="top-intro" onclick="App._showWelcome(true)" title="作品介绍" aria-label="作品介绍"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M12 10.7v5.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor"/></svg></button>
       <span class="top-time" title="北京时间（已校时）"><span class="tt-dot"></span><span class="tt-label">北京时间</span><b id="topClock">--:--:--</b></span>
     </div>
     <div class="actions">
@@ -1954,6 +1973,9 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
       <div class="menu-item" onclick="App.toggleDemoData()">
         <span class="menu-icon">🧪</span><span class="menu-text">演示账本</span><span class="menu-right" id="demoLabel" style="font-size:11px;color:var(--t3)">评审体验</span><span class="menu-arrow">›</span>
       </div>
+      <div class="menu-item" onclick="App.showOrbSettings()">
+        <span class="menu-icon">🎈</span><span class="menu-text">悬浮球</span><span class="menu-right" id="orbLabel" style="font-size:11px;color:var(--t3)">已开启 · 紫曜</span><span class="menu-arrow">›</span>
+      </div>
       <div class="menu-item" onclick="App.showDarkModeMenu()">
         <span class="menu-icon">🌗</span><span class="menu-text">深色模式</span><span style="font-size:12px;color:var(--t3);margin-left:8px" id="darkModeLabel">浅色</span><span class="menu-arrow">›</span>
       </div>
@@ -1984,7 +2006,7 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
 
   <!-- AI 悬浮球：按住可拖动、贴边自动半隐藏，点开是端侧 AI 功能中枢 -->
   <button class="ai-orb" id="aiOrb" type="button" aria-label="AI 功能中枢（按住可拖动）" title="AI 功能中枢 · 按住拖动">
-    <svg viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true" style="display:block"><path d="M14.4 17.2 22.8 26.4 31.2 17.2M22.8 26.4V36.6M18 28.7h9.6M18 32.3h9.6" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 19.2A12.6 12.6 0 0 1 19.6 11.3" stroke="rgba(255,255,255,.5)" stroke-width="2.1" stroke-linecap="round"/><path d="M34.2 7l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#FFD76E"/></svg>
+    <svg viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true" style="display:block"><path d="M14.4 17.2 22.8 26.4 31.2 17.2M22.8 26.4V36.6M18 28.7h9.6M18 32.3h9.6" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 19.2A12.6 12.6 0 0 1 19.6 11.3" stroke="rgba(255,255,255,.5)" stroke-width="2.1" stroke-linecap="round"/><path d="M34.2 7l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" style="fill:var(--orb-star,#FFD76E)"/></svg>
     <span class="orb-dot" aria-hidden="true"></span>
   </button>
 
@@ -2723,60 +2745,101 @@ const App={
   },
 
   // ===== Welcome Announcement =====
-  _showWelcome(){
-    const ver='4.0.2';
+  _showWelcome(force){
+    const ver='4.0.3';
     const s=this.getSettings();
-    if(s.welcomeVer===ver)return;
-    setTimeout(()=>{
-      this.showModal(
-        '<div style="text-align:center;padding:0 0 8px">'+
-        '<div style="font-size:28px;margin-bottom:2px;animation:bounce .6s var(--spring-bounce)">🪙</div>'+
-        '<div style="font-size:18px;font-weight:700">嗨，欢迎来到碎银记</div>'+
-        '<div style="font-size:11.5px;color:var(--t2);margin-top:2px">从今天起，和你的钱好好相处 🌱</div>'+
-        '</div>'+
+    if(!force&&s.welcomeVer===ver)return;
+    const open=()=>this.showModal(this._welcomeHTML(),'tall');
+    if(force){open();return;}
+    setTimeout(open,600);
+    s.welcomeVer=ver;
+    this.saveSettings(s);
+  },
+  _welcomeHTML(){
+    const INTRO=this.INTRO_URL,REPO=this.REPO_URL;
+    const link=(icon,title,url,openFn)=>
+      '<div class="w-link" onclick="App.copyText(\''+url+'\',\''+title+'链接已复制\')">'+
+      '<span class="w-link-ico">'+icon+'</span>'+
+      '<span class="w-link-body"><b>'+title+'</b><em>'+url.replace(/^https?:\/\//,'')+'</em></span>'+
+      '<span class="w-link-open" onclick="event.stopPropagation();'+openFn+'">↗</span></div>';
+    return '<div style="text-align:center;padding:0 0 8px">'+
+      '<div style="font-size:28px;margin-bottom:2px;animation:bounce .6s var(--spring-bounce)">🪙</div>'+
+      '<div style="font-size:18px;font-weight:700">嗨，欢迎来到碎银记</div>'+
+      '<div style="font-size:11.5px;color:var(--t2);margin-top:2px">从今天起，和你的钱好好相处 🌱</div>'+
+      '</div>'+
 
-        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(139,128,230,.08));border-radius:14px;padding:9px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.12)">'+
-        '<div style="font-size:12.5px;line-height:1.7">'+
-        '我是 <b style="color:var(--p)">三江学院</b> 计算机科学与技术专业的<br>'+
-        '大一学生，用 Trae + DeepSeek 打磨出这个小工具。'+
-        '</div></div>'+
+      '<div style="background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(139,128,230,.08));border-radius:14px;padding:9px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.12)">'+
+      '<div style="font-size:12.5px;line-height:1.7">'+
+      '我是 <b style="color:var(--p)">三江学院</b> 计算机科学与技术专业的<br>'+
+      '大一学生，用 Trae + DeepSeek 打磨出这个小工具。'+
+      '</div></div>'+
 
-        '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
-        '<div style="font-weight:700;color:var(--green);font-size:12.5px;margin-bottom:4px">🛡️ 隐私放一百个心</div>'+
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
-        '<div>✓ 数据只存本地</div><div>✓ 不上传服务器</div>'+
-        '<div>✓ 不收集信息</div><div>✓ 无需注册登录</div>'+
-        '</div></div>'+
+      '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
+      '<div style="font-weight:700;color:var(--green);font-size:12.5px;margin-bottom:4px">🛡️ 隐私放一百个心</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
+      '<div>✓ 数据只存本地</div><div>✓ 不上传服务器</div>'+
+      '<div>✓ 不收集信息</div><div>✓ 无需注册登录</div>'+
+      '</div></div>'+
 
-        '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
-        '<div style="font-weight:700;font-size:12.5px;margin-bottom:4px">✨ 它能帮你做这些</div>'+
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
-        '<div>📊 消费统计</div><div>💎 AI 理财顾问</div>'+
-        '<div>🎯 存钱目标</div><div>📷 截图识别</div>'+
-        '<div>🧠 文字导入</div><div>🔁 订阅管家</div>'+
-        '<div>🏷️ 自定义分类</div><div>🤝 借还记录</div>'+
-        '<div>🏆 成就系统</div><div>📅 消费日历</div>'+
-        '</div></div>'+
+      '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
+      '<div style="font-weight:700;font-size:12.5px;margin-bottom:4px">✨ 它能帮你做这些</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.55;color:var(--t2)">'+
+      '<div>📊 消费统计</div><div>💎 AI 理财顾问</div>'+
+      '<div>🎯 存钱目标</div><div>📷 截图识别</div>'+
+      '<div>🧠 文字导入</div><div>🔁 订阅管家</div>'+
+      '<div>🏷️ 自定义分类</div><div>🤝 借还记录</div>'+
+      '</div></div>'+
 
-        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:8px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.0 国赛参赛版</div>'+
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
-        '<div>⏳ 心愿冷静期</div><div>🧮 AA 分账</div>'+
-        '<div>🤝 借还记录</div><div>🔥 连续打卡</div>'+
-        '<div>💡 技巧提示</div><div>🏷️ 自定义分类</div>'+
-        '</div></div>'+
+      '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:6px 12px;margin-bottom:7px;border:1px solid rgba(98,89,214,.15);font-size:11px;line-height:1.6;color:var(--t2)">'+
+      '<b style="color:var(--p)">🆕 v4.0 国赛版</b> · 心愿冷静期 · AA 分账 · 🎈 悬浮球换肤'+
+      '</div>'+
 
-        '<div style="display:flex;gap:8px;justify-content:center;padding:2px 0 0">'+
-        '<button onclick="App.closeModal();setTimeout(()=>App._confirmDemoLoad(),260)" style="flex:1;max-width:150px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 8px;cursor:pointer;box-shadow:var(--glass-inset-top)">载入演示账本</button>'+
-        '<button onclick="App.openIntroPage()" style="flex:1;max-width:150px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:7px 8px;cursor:pointer;box-shadow:var(--glass-inset-top)">作品介绍 ↗</button>'+
-        '</div>'+
-        '<div style="font-size:9px;color:var(--t3);margin-top:3px;word-break:break-all;line-height:1.4">https://wangnichen.github.io/sui-yin-ji/09-intro.html</div>'+
-        '<div style="font-size:10px;color:var(--t3);line-height:1.6;margin-top:4px">账目数据只存本机 · 不上传 · 不售卖</div>'+
-        '</div>','tall'
-      );
-      s.welcomeVer=ver;
-      this.saveSettings(s);
-    },600);
+      '<div style="background:var(--glass-bg);border-radius:12px;padding:5px 6px;margin-bottom:8px;border:1px solid var(--glass-border)">'+
+      '<div style="font-weight:700;font-size:11px;color:var(--t2);padding:4px 6px 2px">🔗 作品链接 · 点击整行复制</div>'+
+      link('📄','在线介绍文档',INTRO,"App.openIntroPage()")+
+      link('🐙','GitHub 开源仓库',REPO,"App.openExternal(App.REPO_URL)")+
+      '</div>'+
+
+      '<div style="display:flex;gap:8px;justify-content:center;padding:2px 0 0">'+
+      '<button onclick="App.closeModal();setTimeout(()=>App._confirmDemoLoad(),260)" style="flex:1;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:8px;cursor:pointer;box-shadow:var(--glass-inset-top)">载入演示账本</button>'+
+      '<button onclick="App.openIntroPage()" style="flex:1;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--p);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:8px;cursor:pointer;box-shadow:var(--glass-inset-top)">作品介绍 ↗</button>'+
+      '</div>'+
+      '<button onclick="App.showShareSheet()" style="width:100%;margin-top:8px;font-family:inherit;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6259D6,#8B7BE8);border:none;border-radius:12px;padding:9px;cursor:pointer;box-shadow:0 6px 16px rgba(98,89,214,.28)">📤 分享碎银记</button>'+
+      '<div style="font-size:10px;color:var(--t3);line-height:1.5;margin-top:4px;text-align:center">账目数据只存本机 · 不上传 · 不售卖</div>';
+  },
+  // 分享面板：软件 / 介绍网站 / 仓库
+  showShareSheet(){
+    const item=(icon,title,sub,kind)=>
+      '<div class="menu-item" style="border-radius:16px;margin-bottom:8px;border:1px solid var(--glass-border)" onclick="App.shareProject(\''+kind+'\')">'+
+      '<span class="menu-icon">'+icon+'</span><span class="menu-text">'+title+'<span style="display:block;font-size:10.5px;color:var(--t3);font-weight:400;margin-top:1px">'+sub+'</span></span><span class="menu-arrow">›</span></div>';
+    this.showModal('<h3>分享碎银记</h3>'+
+      item('📱','分享软件','网页版打开即用，无需安装',"app")+
+      item('📄','分享介绍网站','作品详情、亮点与技术栈',"intro")+
+      item('🐙','分享 GitHub 仓库','源码、提交记录与文档',"repo")+
+      '<div class="orb-set-s" style="text-align:center;margin-top:2px">Android 上会调起系统分享面板；其他环境自动复制链接</div>');
+  },
+  shareProject(kind){
+    const map={
+      app:{title:'碎银记 · 纯本地记账',text:'碎银记：零账号、零云端、断网可用的本地记账应用，内置端侧离线 AI。打开即用：'+this.APP_URL},
+      intro:{title:'碎银记 · 作品介绍',text:'碎银记作品介绍（项目详情、技术亮点与截图）：'+this.INTRO_URL},
+      repo:{title:'碎银记 · 开源仓库',text:'碎银记 GitHub 开源仓库（源码与完整提交记录）：'+this.REPO_URL}
+    };
+    const m=map[kind]||map.app;
+    // 1) Android 原生分享
+    try{
+      if(window.Native&&typeof Native.shareText==='function'){
+        const r=Native.shareText(m.title+'\n'+m.text);
+        if(r==='OK'){this.closeModal();return;}
+      }
+    }catch(e){}
+    // 2) 浏览器 Web Share
+    if(navigator.share){
+      navigator.share({title:m.title,text:m.text}).then(()=>this.closeModal()).catch(()=>{});
+      return;
+    }
+    // 3) 兜底：复制链接
+    this.copyText(m.text,'链接已复制，可粘贴分享');
+    this.closeModal();
   },
 
   // ===== Page Switching：水平 transform 偏移，页面永不卸载 =====
@@ -6822,6 +6885,13 @@ const App={
     this.renderSubsLabel();
     this.renderLoansLabel();
     this.renderWishesLabel();
+    // 悬浮球状态（开关 + 皮肤）
+    const ol=document.getElementById('orbLabel');
+    if(ol){
+      const s=this.getSettings();
+      const names={purple:'紫曜',gold:'鎏金',jade:'青瓷',night:'暮夜'};
+      ol.textContent=s.orbOn===false?'已关闭':('已开启 · '+(names[s.orbSkin]||'紫曜'));
+    }
     // 碎银签状态
     const fl=document.getElementById('fortuneLabel');
     if(fl){
@@ -9166,18 +9236,21 @@ const App={
     const getSize=()=>orb.offsetWidth||56;
     const getCb=()=>{const r=cbEl.getBoundingClientRect();return{w:r.width,h:r.height}};
     const clampY=y=>{const c=getCb();return Math.max(8,Math.min(y,c.h-getSize()-12))};
-    const visX=side=>side==='l'?8:getCb().w-getSize()-8;
-    // 贴边后半隐藏：露 46%（390px 下露出约 26px），比 56% 更收敛、更像贴边的系统球
-    const hidX=side=>side==='l'?Math.round(-getSize()*.54):Math.round(getCb().w-getSize()*.46);
+    // 贴边＝正常大小停在边缘，只留 8px 呼吸位；不再半隐、不再缩小
+    const dockX=side=>side==='l'?8:getCb().w-getSize()-8;
     const place=(x,y)=>{orb.style.left=Math.round(x)+'px';orb.style.top=Math.round(y)+'px'};
     const apply=()=>{
       if(!st)return;
       orb.classList.toggle('hidden-orb',!!st.hidden);
-      place(st.hidden?hidX(st.side):visX(st.side),clampY(st.y));
-      orb.setAttribute('aria-label',st.hidden?'AI 中枢（点此展开）':'AI 功能中枢（按住可拖动）');
+      place(dockX(st.side),clampY(st.y));
+      orb.setAttribute('aria-label',st.hidden?'AI 中枢（已贴边，点击展开）':'AI 功能中枢（按住可拖动）');
     };
-    // 首次使用：默认贴右边半隐藏，避开记账页分类标签；按下会自动拉回完整球体再拖
+    // 首次使用：默认贴右边，避开记账页分类标签
     if(!st){const c=getCb();st={side:'r',hidden:true,y:clampY(c.h-180)};}
+    // 皮肤 / 开关：设置里改过的值首帧生效
+    const s0=this.getSettings();
+    orb.dataset.skin=s0.orbSkin||'purple';
+    orb.style.display=s0.orbOn===false?'none':'';
     // 有存档：首帧直接落位（禁过渡，避免从 CSS 兜底位置滑过去）
     if(st){orb.style.transition='none';apply();void orb.offsetWidth;orb.style.transition='';}
     // 液态玻璃高光跟着手指走：拖拽时高光落在按压点，松手缓动回左上默认位
@@ -9212,6 +9285,7 @@ const App={
       pollTimer=setTimeout(()=>{
         if(document.body.classList.contains('modal-open'))return pollClosed();
         if(dragging||active)return; // 正在拖动/按压则不打断
+        if(this.getSettings().orbOn===false)return; // 已关闭悬浮球则不处理
         if(st&&!st.hidden){st.hidden=true;this._saveOrb(st);apply()}
       },420);
     };
@@ -9219,14 +9293,6 @@ const App={
     const onDown=e=>{
       if(e.button!==undefined&&e.button!==0)return;
       active=true;
-      if(st&&st.hidden){ // 半隐藏时按下：先拉回完整球体，再跟手继续拖
-        st.hidden=false;
-        orb.classList.remove('hidden-orb');
-        orb.style.transition='none';
-        place(visX(st.side),clampY(st.y));
-        void orb.offsetWidth;
-        orb.style.transition='';
-      }
       setLight(e.clientX,e.clientY);
       const r=orb.getBoundingClientRect(),cr=cbEl.getBoundingClientRect();
       sx=e.clientX;sy=e.clientY;
@@ -9253,10 +9319,9 @@ const App={
       active=false;
       restLight();
       try{orb.releasePointerCapture(e.pointerId)}catch(_){}
-      if(!moved){ // 单击：展开（若半隐藏）并打开中枢
-        if(st&&st.hidden){st.hidden=false;this._saveOrb(st);apply()}
+      if(!moved){ // 单击：直接展开中枢，球保持正常大小
         this.showAIHub();
-        resnapWhenClosed(); // 所有弹层关完，球自动回到贴边半隐藏
+        resnapWhenClosed(); // 所有弹层关完，球自动回到贴边
         return;
       }
       moved=false;
@@ -9314,11 +9379,42 @@ const App={
     window.addEventListener('touchend',()=>scrollState(false),{passive:true});
     window.addEventListener('pointerup',()=>scrollState(false),{passive:true});
   },
+  // ===== 悬浮球设置：开关与皮肤 =====
+  setOrbEnabled(on){
+    const s=this.getSettings();s.orbOn=!!on;this.saveSettings(s);
+    const orb=document.getElementById('aiOrb');if(orb)orb.style.display=on?'':'none';
+    this.showToast(on?'悬浮球已开启':'悬浮球已关闭，可在「我的 → 悬浮球」重新打开');
+  },
+  setOrbSkin(k){
+    const names={purple:'紫曜',gold:'鎏金',jade:'青瓷',night:'暮夜'};
+    const s=this.getSettings();s.orbSkin=k;this.saveSettings(s);
+    const orb=document.getElementById('aiOrb');if(orb)orb.dataset.skin=k;
+    this.showToast('已切换为「'+(names[k]||k)+'」皮肤');
+  },
+  showOrbSettings(){
+    const s=this.getSettings();
+    const on=s.orbOn!==false,skin=s.orbSkin||'purple';
+    const skins=[
+      ['purple','紫曜','linear-gradient(150deg,#8C80E8,#5C53CE)'],
+      ['gold','鎏金','linear-gradient(150deg,#E8C476,#BE8C34)'],
+      ['jade','青瓷','linear-gradient(150deg,#68CEBA,#1A8680)'],
+      ['night','暮夜','linear-gradient(150deg,#56507A,#1E1C36)']
+    ];
+    const grid=skins.map(function(x){
+      return '<button class="orb-skin'+(skin===x[0]?' sel':'')+'" onclick="App.setOrbSkin(\''+x[0]+'\');App.showOrbSettings()"><span class="pv" style="background:'+x[2]+'"></span><span class="nm">'+x[1]+'</span></button>';
+    }).join('');
+    this.showModal('<h3>悬浮球</h3>'+
+      '<div class="orb-set-row"><div style="flex:1;min-width:0"><div class="orb-set-t">显示悬浮球</div><div class="orb-set-s">关闭后不再悬浮，随时可以在这里重新打开</div></div>'+
+      '<button class="orb-toggle'+(on?' on':'')+'" onclick="App.setOrbEnabled('+(!on)+');App.showOrbSettings()" aria-label="开关悬浮球"><i></i></button></div>'+
+      '<div class="orb-set-t" style="margin-top:18px">皮肤</div><div class="orb-set-s">换一种材质，图标与星光会同步换色</div>'+
+      '<div class="orb-skins">'+grid+'</div>'+
+      '<div class="orb-set-s" style="margin-top:14px">贴边后以正常大小停在边缘，不再缩放或半隐藏；按住可拖动，松手自动贴边。</div>');
+  },
   // ===== 作品介绍页：顶栏小方块与首次欢迎弹窗共用 =====
   INTRO_URL:'https://wangnichen.github.io/sui-yin-ji/09-intro.html',
-  openIntroPage(){
-    const url=this.INTRO_URL;
-    // Android：交给系统浏览器打开，避免 WebView 把应用导航走
+  APP_URL:'https://wangnichen.github.io/sui-yin-ji/app.html',
+  REPO_URL:'https://github.com/wangnichen/sui-yin-ji',
+  openExternal(url){
     try{
       if(window.Native&&typeof Native.openUrl==='function'){Native.openUrl(url);return;}
     }catch(e){}
@@ -9326,9 +9422,9 @@ const App={
       const w=window.open(url,'_blank');
       if(w){try{w.opener=null}catch(_){}return;}
     }catch(e){}
-    // 浏览器拦截弹窗：提示地址，不把应用导航离开
-    this.showToast('请手动打开：wangnichen.github.io/sui-yin-ji/09-intro.html');
+    this.showToast('请手动打开：'+url.replace(/^https?:\/\//,''));
   },
+  openIntroPage(){this.openExternal(this.INTRO_URL)},
   // ===== 财务体检：纯本地评分，不调用模型 =====
   _healthScore(){
     const recs=this.getRecords();

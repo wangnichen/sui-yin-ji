@@ -548,6 +548,26 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String shareText(String text) {
+            try {
+                if (text == null || text.length() == 0) return "ERROR: empty text";
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                final Intent chooser = Intent.createChooser(send, "分享碎银记");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(chooser);
+                    } catch (Exception ignored) {}
+                });
+                return "OK";
+            } catch (Exception e) {
+                return "ERROR: " + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
         public String shareFile(String base64Data, String fileName, String mimeType) {
             try {
                 byte[] bytes = android.util.Base64.decode(base64Data, android.util.Base64.DEFAULT);
