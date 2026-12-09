@@ -760,7 +760,7 @@ body.dk #statsWidgets.grid-view .widget-box{
   border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 12px rgba(255,255,255,.32)}
 .ai-orb svg{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(40,28,110,.38))}
 /* 半隐藏贴边时，把图标往可见侧收一点并缩小，露出「对话 + ¥」的主体 */
-.ai-orb.hidden-orb svg{width:20px;height:20px;transform:translateX(-7px)}
+.ai-orb.hidden-orb svg{width:24px;height:24px;transform:translateX(-8px)}
 .ai-orb:active{transform:scale(.92)}
 .ai-orb .orb-dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 0 2px rgba(52,199,89,.16);z-index:2}
 @keyframes orbSheen{to{transform:rotate(360deg)}}
@@ -1984,7 +1984,7 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
 
   <!-- AI 悬浮球：按住可拖动、贴边自动半隐藏，点开是端侧 AI 功能中枢 -->
   <button class="ai-orb" id="aiOrb" type="button" aria-label="AI 功能中枢（按住可拖动）" title="AI 功能中枢 · 按住拖动">
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true" style="display:block"><path d="M4.4 5.6h12.4a3 3 0 0 1 3 3v5.2a3 3 0 0 1-3 3H10l-3.6 2.6v-2.6H4.4a3 3 0 0 1-3-3V8.6a3 3 0 0 1 3-3Z" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.1 8.8 10.6 11.7l2.5-2.9M10.6 11.7v3M9 12.4h3.2M9 13.6h3.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff"/></svg>
+    <svg viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true" style="display:block"><path d="M14.4 17.2 22.8 26.4 31.2 17.2M22.8 26.4V36.6M18 28.7h9.6M18 32.3h9.6" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 19.2A12.6 12.6 0 0 1 19.6 11.3" stroke="rgba(255,255,255,.5)" stroke-width="2.1" stroke-linecap="round"/><path d="M34.2 7l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" fill="#FFD76E"/></svg>
     <span class="orb-dot" aria-hidden="true"></span>
   </button>
 
@@ -9205,6 +9205,17 @@ const App={
       })(performance.now());
     };
     let sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false,active=false;
+    // 弹层全部关闭后，球自动回到贴边半隐藏（无论从哪个入口打开过中枢），
+    // 轮询等 modal-open 消失即可，避免侵入 App.closeModal
+    let pollTimer=0;
+    const pollClosed=()=>{
+      pollTimer=setTimeout(()=>{
+        if(document.body.classList.contains('modal-open'))return pollClosed();
+        if(dragging||active)return; // 正在拖动/按压则不打断
+        if(st&&!st.hidden){st.hidden=true;this._saveOrb(st);apply()}
+      },420);
+    };
+    const resnapWhenClosed=()=>{clearTimeout(pollTimer);pollClosed()};
     const onDown=e=>{
       if(e.button!==undefined&&e.button!==0)return;
       active=true;
@@ -9245,6 +9256,7 @@ const App={
       if(!moved){ // 单击：展开（若半隐藏）并打开中枢
         if(st&&st.hidden){st.hidden=false;this._saveOrb(st);apply()}
         this.showAIHub();
+        resnapWhenClosed(); // 所有弹层关完，球自动回到贴边半隐藏
         return;
       }
       moved=false;
@@ -9262,10 +9274,18 @@ const App={
     // 手势被系统取消（页面滚动、来电、多指）不是点击：只复位状态，不开中枢，
     // 否则手指从球上起手滑动页面会被误判成"点了球"
     orb.addEventListener('pointercancel',e=>{
+      const hadMoved=moved;
       if(dragging){dragging=false;orb.classList.remove('dragging')}
       active=false;moved=false;
       restLight();
       try{orb.releasePointerCapture(e.pointerId)}catch(_){}
+      if(hadMoved){ // 拖拽被系统手势打断（页面滚动/来电/多指）：同样吸附贴边，不把球留在半空
+        const c=getCb();const sz=getSize();
+        const r=orb.getBoundingClientRect(),cr=cbEl.getBoundingClientRect();
+        const side=(r.left-cr.left+sz/2)<c.w/2?'l':'r';
+        st={side,y:clampY(r.top-cr.top),hidden:true};
+        this._saveOrb(st);apply();this.haptic('light');
+      }
     });
     // 旋转/分屏/手机地址栏收缩都会高频触发 resize：用 rAF 合帧，一帧最多重排一次
     let rzRaf=0;
