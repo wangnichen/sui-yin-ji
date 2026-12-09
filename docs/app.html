@@ -793,6 +793,22 @@ body.modal-open .page .btn-primary,
 body.modal-open .page .cat-item.selected{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
+/* ===== 演示账本状态条（统计页） ===== */
+.demo-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,149,0,.14),rgba(255,214,110,.10));
+  border:1px solid rgba(255,149,0,.26);box-shadow:var(--glass-inset-top)}
+.demo-banner .db-ico{font-size:17px;flex-shrink:0}
+.demo-banner .db-body{flex:1;min-width:0}
+.demo-banner .db-t{font-size:12px;font-weight:700}
+.demo-banner .db-s{font-size:10.5px;color:var(--t2);margin-top:1px;line-height:1.45}
+.demo-banner .db-btn{font-size:11px;font-weight:700;color:#fff;background:var(--red);border:none;border-radius:999px;padding:6px 12px;cursor:pointer;flex-shrink:0;font-family:inherit;box-shadow:0 3px 10px rgba(255,59,48,.28)}
+.demo-banner .db-btn:active{transform:scale(.95)}
+/* 我的页「演示账本」右侧小开关 */
+.mini-switch{width:38px;height:22px;border-radius:999px;background:var(--card2);border:1px solid var(--glass-border);position:relative;flex-shrink:0;transition:background .2s}
+.mini-switch i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--spring-bounce)}
+.mini-switch.on{background:var(--green);border-color:transparent}
+.mini-switch.on i{transform:translateX(16px)}
+
 /* ===== 悬浮球设置（我的 → 悬浮球） ===== */
 .orb-set-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg)}
 .orb-set-t{font-size:14px;font-weight:600}
@@ -1805,6 +1821,8 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
     <!-- Page 3: Stats -->
     <div class="page" id="page-stats">
       <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
+      <!-- 演示账本状态条：载入后显示，可一键清除 -->
+      <div id="demoBanner"></div>
       <!-- 组件工具栏：视图切换 + 管理组件 -->
       <div class="widget-toolbar">
         <div class="widget-view-toggle">
@@ -1971,7 +1989,7 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
         <span class="menu-icon">🛡️</span><span class="menu-text">数据备份与恢复</span><span style="font-size:11px;color:var(--t3);margin-left:auto;margin-right:8px">每日自动 · 保留 7 天</span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.toggleDemoData()">
-        <span class="menu-icon">🧪</span><span class="menu-text">演示账本</span><span class="menu-right" id="demoLabel" style="font-size:11px;color:var(--t3)">评审体验</span><span class="menu-arrow">›</span>
+        <span class="menu-icon">🧪</span><span class="menu-text">演示账本<span style="display:block;font-size:10px;color:var(--t3);font-weight:400;margin-top:1px">载入 48 笔示例，随时可清除</span></span><span class="mini-switch" id="demoSwitch"><i></i></span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.showOrbSettings()">
         <span class="menu-icon">🎈</span><span class="menu-text">悬浮球</span><span class="menu-right" id="orbLabel" style="font-size:11px;color:var(--t3)">已开启 · 紫曜</span><span class="menu-arrow">›</span>
@@ -4847,8 +4865,22 @@ const App={
     const sw=document.querySelector('.wm-switch[onclick*="'+id+'"]');
     if(sw)sw.classList.toggle('on');
   },
+  // ===== 演示账本状态条：载入后可随时一键清除 =====
+  renderDemoBanner(){
+    const el=document.getElementById('demoBanner');
+    if(!el)return;
+    if(!this._isDemo()){el.innerHTML='';el.style.display='none';return}
+    const n=this.getRecords().filter(r=>String(r.id).indexOf('demo_')===0).length;
+    el.style.display='';
+    el.innerHTML='<div class="demo-banner">'+
+      '<span class="db-ico">🧪</span>'+
+      '<div class="db-body"><div class="db-t">演示账本已载入</div>'+
+      '<div class="db-s">当前显示 '+n+' 笔示例账目，不会影响你自己的账本</div></div>'+
+      '<button class="db-btn" onclick="App._confirmDemoClear()">清除演示</button></div>';
+  },
   renderStats(){
     this.applyWidgetVisibility();
+    this.renderDemoBanner();
     this.renderHealthCard();
     this.renderBudgetManager();
     this.renderInsights();
@@ -6912,8 +6944,8 @@ const App={
       const n=this.getRecords().filter(r=>r.date&&String(r.date).indexOf(y+'-')===0).length;
       al.textContent=n>0?(y+' 年 '+n+' 笔'):'暂无记录';
     }
-    const dl=document.getElementById('demoLabel');
-    if(dl)dl.textContent=this._isDemo()?'已载入 · 点击清除':'评审体验';
+    const ds=document.getElementById('demoSwitch');
+    if(ds)ds.classList.toggle('on',this._isDemo());
   },
 
   renderUser(){
