@@ -316,7 +316,7 @@ body.dk .top-bar.scrolled{background:transparent;backdrop-filter:none;-webkit-ba
   --scrim-a:.8;--scrim-b:.5}
 .top-scrim.ts-glow{background:linear-gradient(to bottom,transparent 0%,transparent 42%,rgba(112,106,210,.055) 62%,rgba(139,130,230,.10) 100%)}
 body.dk .top-scrim.ts-glow{background:linear-gradient(to bottom,transparent 0%,transparent 42%,rgba(139,130,230,.07) 62%,rgba(139,130,230,.12) 100%)}
-.top-scrim.ts-tint{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),var(--scrim-a)) 0%,rgba(var(--scrim-rgb),var(--scrim-b)) 58%,rgba(var(--scrim-rgb),.18) 100%)}
+.top-scrim.ts-tint{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),var(--scrim-a)) 0%,rgba(var(--scrim-rgb),var(--scrim-b)) 58%,rgba(var(--scrim-rgb),.16) 100%)}
 .top-bar.scrolled ~ .top-scrim{--scrim-a:.92;--scrim-b:.62}
 
 /* 主按钮：背景本身缓慢流动（文字始终在上层，不靠伪元素盖字） */
@@ -1565,17 +1565,38 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 .health-card .hc-title{font-size:13.5px;font-weight:700;line-height:1.3}
 .health-card .hc-sub{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.45}
 .health-card .hc-arrow{color:var(--t3);font-size:16px;flex-shrink:0}
-/* 页面顶部 sticky 渐隐：内容滑到顶栏下方时逐级模糊并淡出 */
-.page-fade{position:sticky;top:0;height:46px;margin:0;z-index:12;pointer-events:none;
-  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
-  background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.52) 0%,rgba(var(--scrim-rgb),.20) 58%,rgba(var(--scrim-rgb),0) 100%)}
+/* 页面顶部 sticky 渐进模糊：4 层模糊带自上而下由强到弱、逐层羽化叠合，
+   内容滑到顶栏下方时「先融进玻璃、再慢慢显形」，不出现一条清晰的模糊起始线 */
+.page-fade{position:sticky;top:0;height:56px;margin:0;z-index:12;pointer-events:none}
+.page-fade i{position:absolute;left:0;right:0;display:block;pointer-events:none}
+/* 最贴近顶栏的一层：最强模糊 + 延续 scrim 底色；上下缘都羽化避免接缝 */
+.page-fade .pf-a{top:0;height:30px;
+  backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.42) 0%,#000 36%,#000 54%,transparent 100%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.42) 0%,#000 36%,#000 54%,transparent 100%);
+  background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.22) 0%,rgba(var(--scrim-rgb),.10) 55%,rgba(var(--scrim-rgb),0) 100%)}
+.page-fade .pf-b{top:10px;height:28px;
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 40%,#000 58%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 40%,#000 58%,transparent 100%)}
+.page-fade .pf-c{top:22px;height:24px;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,#000 60%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,#000 60%,transparent 100%)}
+.page-fade .pf-d{top:34px;height:22px;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,transparent 100%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .page-fade{backdrop-filter:none;-webkit-backdrop-filter:none;
-    background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.9) 0%,rgba(var(--scrim-rgb),.6) 55%,rgba(var(--scrim-rgb),0) 100%)}
+  .page-fade i{display:none}
+  .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.9) 0%,rgba(var(--scrim-rgb),.55) 55%,rgba(var(--scrim-rgb),0) 100%)}
 }
-body.lg-lite .page-fade,body.perf-low .page-fade{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+/* 降级：lg-lite 减半模糊半径；perf-low 彻底去掉合成层，只留渐变蒙层 */
+body.lg-lite .page-fade .pf-a{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.lg-lite .page-fade .pf-b{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body.lg-lite .page-fade .pf-c{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+body.lg-lite .page-fade .pf-d,body.perf-low .page-fade i{display:none}
+body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.85) 0%,rgba(var(--scrim-rgb),.5) 55%,rgba(var(--scrim-rgb),0) 100%)}
 
 /* ===== 数据备份与恢复 ===== */
 .bak-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
@@ -1653,7 +1674,7 @@ body.lg-lite .page-fade,body.perf-low .page-fade{backdrop-filter:blur(9px);-webk
   <div class="pages" id="pages">
     <!-- Page 1: Record -->
     <div class="page active" id="page-record">
-      <div class="page-fade" aria-hidden="true"></div>
+      <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
       <!-- 今日收支摘要 -->
       <div class="today-summary">
         <div class="ts-item">
@@ -1737,7 +1758,7 @@ body.lg-lite .page-fade,body.perf-low .page-fade{backdrop-filter:blur(9px);-webk
 
     <!-- Page 2: Bills -->
     <div class="page" id="page-bills">
-      <div class="page-fade" aria-hidden="true"></div>
+      <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
       <div class="search-box">
         <span class="search-icon">🔍</span>
         <input type="text" id="searchInput" placeholder="搜索记录..." oninput="App.searchDebounced()">
@@ -1756,7 +1777,7 @@ body.lg-lite .page-fade,body.perf-low .page-fade{backdrop-filter:blur(9px);-webk
 
     <!-- Page 3: Stats -->
     <div class="page" id="page-stats">
-      <div class="page-fade" aria-hidden="true"></div>
+      <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
       <!-- 组件工具栏：视图切换 + 管理组件 -->
       <div class="widget-toolbar">
         <div class="widget-view-toggle">
@@ -1861,7 +1882,7 @@ body.lg-lite .page-fade,body.perf-low .page-fade{backdrop-filter:blur(9px);-webk
 
     <!-- Page 4: Profile -->
     <div class="page" id="page-profile">
-      <div class="page-fade" aria-hidden="true"></div>
+      <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
       <div class="card profile-card">
         <div class="avatar" id="userAvatar" onclick="App.showAvatarSheet()" title="点击更换头像">?</div>
         <div class="user-info">
