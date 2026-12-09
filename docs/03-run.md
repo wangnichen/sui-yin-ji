@@ -48,7 +48,7 @@ export KS_PASS=你的签名密码
 ./build_apk.sh          # aapt2 → javac → d8 → apksigner
 ```
 
-产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 64，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
+产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 65，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
 
 免构建校验发布包：
 

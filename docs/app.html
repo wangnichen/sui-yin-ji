@@ -313,11 +313,12 @@ body.dk .top-bar.scrolled{background:transparent;backdrop-filter:none;-webkit-ba
    下沿不留硬线；滚动内容进入顶栏区域时，由页面内 sticky 的 .page-fade
    做逐级模糊 + 淡出，视觉上"消失进横条里"（见 .page-fade 定义）。 */
 .top-scrim{position:absolute;top:0;left:0;right:0;height:var(--topbar-h);z-index:94;pointer-events:none;
-  --scrim-a:.8;--scrim-b:.5}
+  --scrim-a:.94;--scrim-b:.74}
 .top-scrim.ts-glow{background:linear-gradient(to bottom,transparent 0%,transparent 42%,rgba(112,106,210,.055) 62%,rgba(139,130,230,.10) 100%)}
 body.dk .top-scrim.ts-glow{background:linear-gradient(to bottom,transparent 0%,transparent 42%,rgba(139,130,230,.07) 62%,rgba(139,130,230,.12) 100%)}
-.top-scrim.ts-tint{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),var(--scrim-a)) 0%,rgba(var(--scrim-rgb),var(--scrim-b)) 58%,rgba(var(--scrim-rgb),.16) 100%)}
-.top-bar.scrolled ~ .top-scrim{--scrim-a:.92;--scrim-b:.62}
+/* tint 底边 .42 与下方 .page-fade 顶部 .42 同值相接 → 一整块贯通玻璃 */
+.top-scrim.ts-tint{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),var(--scrim-a)) 0%,rgba(var(--scrim-rgb),var(--scrim-b)) 45%,rgba(var(--scrim-rgb),.42) 100%)}
+.top-bar.scrolled ~ .top-scrim{--scrim-a:.98;--scrim-b:.8}
 
 /* 主按钮：背景本身缓慢流动（文字始终在上层，不靠伪元素盖字） */
 .btn-primary{background:linear-gradient(105deg,var(--g1) 0%,var(--p2) 46%,var(--g1) 100%);background-size:240% 100%;background-position:0% 50%;animation:btnFlow 8s ease-in-out infinite}
@@ -1565,38 +1566,45 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 .health-card .hc-title{font-size:13.5px;font-weight:700;line-height:1.3}
 .health-card .hc-sub{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.45}
 .health-card .hc-arrow{color:var(--t3);font-size:16px;flex-shrink:0}
-/* 页面顶部 sticky 渐进模糊：4 层模糊带自上而下由强到弱、逐层羽化叠合，
-   内容滑到顶栏下方时「先融进玻璃、再慢慢显形」，不出现一条清晰的模糊起始线 */
-.page-fade{position:sticky;top:0;height:56px;margin:0;z-index:12;pointer-events:none}
+/* 页面顶部 sticky 渐进模糊：与顶栏 scrim 贯通的一整块液态玻璃
+   （scrim 底边 alpha=.42 ↔ 容器顶边 alpha=.42 同值相接，无接缝），
+   从「碎银记」那一行往下延伸约 110px，4 层模糊带 24→15→8→3.5px 羽化叠合，
+   内容越靠近顶栏越融进玻璃，向下逐渐显形 */
+.page-fade{position:sticky;top:0;height:110px;margin:0;z-index:12;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.42) 0%,rgba(var(--scrim-rgb),.26) 30%,rgba(var(--scrim-rgb),.12) 58%,rgba(var(--scrim-rgb),.04) 80%,rgba(var(--scrim-rgb),0) 100%)}
 .page-fade i{position:absolute;left:0;right:0;display:block;pointer-events:none}
-/* 最贴近顶栏的一层：最强模糊 + 延续 scrim 底色；上下缘都羽化避免接缝 */
-.page-fade .pf-a{top:0;height:30px;
-  backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.42) 0%,#000 36%,#000 54%,transparent 100%);
-  mask-image:linear-gradient(to bottom,rgba(0,0,0,.42) 0%,#000 36%,#000 54%,transparent 100%);
-  background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.22) 0%,rgba(var(--scrim-rgb),.10) 55%,rgba(var(--scrim-rgb),0) 100%)}
-.page-fade .pf-b{top:10px;height:28px;
-  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+.page-fade .pf-a{top:0;height:50px;
+  backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,#000 30%,#000 52%,transparent 100%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,#000 30%,#000 52%,transparent 100%)}
+.page-fade .pf-b{top:14px;height:48px;
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 36%,#000 56%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 36%,#000 56%,transparent 100%)}
+.page-fade .pf-c{top:34px;height:46px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 40%,#000 58%,transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0%,#000 40%,#000 58%,transparent 100%)}
-.page-fade .pf-c{top:22px;height:24px;
-  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,#000 60%,transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,#000 60%,transparent 100%)}
-.page-fade .pf-d{top:34px;height:22px;
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,transparent 100%)}
+.page-fade .pf-d{top:60px;height:50px;
+  backdrop-filter:blur(3.5px);-webkit-backdrop-filter:blur(3.5px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,transparent 100%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .page-fade i{display:none}
-  .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.9) 0%,rgba(var(--scrim-rgb),.55) 55%,rgba(var(--scrim-rgb),0) 100%)}
+  .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.85) 0%,rgba(var(--scrim-rgb),.5) 40%,rgba(var(--scrim-rgb),0) 100%)}
 }
 /* 降级：lg-lite 减半模糊半径；perf-low 彻底去掉合成层，只留渐变蒙层 */
 body.lg-lite .page-fade .pf-a{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 body.lg-lite .page-fade .pf-b{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 body.lg-lite .page-fade .pf-c{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 body.lg-lite .page-fade .pf-d,body.perf-low .page-fade i{display:none}
-body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.85) 0%,rgba(var(--scrim-rgb),.5) 55%,rgba(var(--scrim-rgb),0) 100%)}
+body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.8) 0%,rgba(var(--scrim-rgb),.45) 40%,rgba(var(--scrim-rgb),0) 100%)}
+/* 横屏短视口：玻璃块收窄到 64px，只保留前两层 */
+@media (orientation:landscape) and (max-height:560px){
+  .page-fade{height:64px}
+  .page-fade .pf-c,.page-fade .pf-d{display:none}
+  .page-fade .pf-b{top:8px;height:44px}
+}
 
 /* ===== 数据备份与恢复 ===== */
 .bak-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
