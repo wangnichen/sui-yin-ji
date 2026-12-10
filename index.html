@@ -737,7 +737,7 @@ body.dk #statsWidgets.grid-view .widget-box{
    像系统悬浮球一样：按住拖动、松手贴边吸附并半隐藏（只露一小半）；
    点隐藏的半边会先弹出完整球体并打开中枢，拖出即恢复。
    定位由 JS 用 left/top 驱动；拖拽中禁过渡、暂停反光动画省 GPU。 */
-.ai-orb{position:fixed;left:calc(100% - 26px);top:calc(100% - 180px - var(--safe));width:56px;height:56px;border-radius:50%;
+.ai-orb{position:fixed;left:calc(100% - 72px);top:calc(100% - 300px - var(--safe));width:56px;height:56px;border-radius:50%;
   border:1px solid var(--glass-border-strong);cursor:grab;z-index:120;
   --orb-lx:32%;--orb-ly:20%;
   /* 皮肤变量：四套皮肤只换这几个值，玻璃结构完全复用 */
@@ -9268,17 +9268,17 @@ const App={
     const getSize=()=>orb.offsetWidth||56;
     const getCb=()=>{const r=cbEl.getBoundingClientRect();return{w:r.width,h:r.height}};
     const clampY=y=>{const c=getCb();return Math.max(8,Math.min(y,c.h-getSize()-12))};
-    // 贴边＝正常大小停在边缘，只留 8px 呼吸位；不再半隐、不再缩小
-    const dockX=side=>side==='l'?8:getCb().w-getSize()-8;
+    const clampX=x=>{const c=getCb();return Math.max(0,Math.min(x,c.w-getSize()))};
     const place=(x,y)=>{orb.style.left=Math.round(x)+'px';orb.style.top=Math.round(y)+'px'};
+    // 位置即用户拖到的地方：松手不吸附、不隐藏，只在滚动时轻微淡化
     const apply=()=>{
       if(!st)return;
-      orb.classList.toggle('hidden-orb',!!st.hidden);
-      place(dockX(st.side),clampY(st.y));
-      orb.setAttribute('aria-label',st.hidden?'AI 中枢（已贴边，点击展开）':'AI 功能中枢（按住可拖动）');
+      if(typeof st.x!=='number')st.x=(st.side==='l')?8:(getCb().w-getSize()-8); // 兼容旧存档
+      place(clampX(st.x),clampY(st.y));
+      orb.setAttribute('aria-label','AI 功能中枢（按住可拖动）');
     };
-    // 首次使用：默认贴右边，避开记账页分类标签
-    if(!st){const c=getCb();st={side:'r',hidden:true,y:clampY(c.h-180)};}
+    // 首次使用：右侧偏上，避开记账页分类标签
+    if(!st){const c=getCb();st={x:c.w-getSize()-16,y:clampY(c.h-300)};}
     // 皮肤 / 开关：设置里改过的值首帧生效
     const s0=this.getSettings();
     orb.dataset.skin=s0.orbSkin||'purple';
@@ -9310,18 +9310,6 @@ const App={
       })(performance.now());
     };
     let sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false,active=false;
-    // 弹层全部关闭后，球自动回到贴边半隐藏（无论从哪个入口打开过中枢），
-    // 轮询等 modal-open 消失即可，避免侵入 App.closeModal
-    let pollTimer=0;
-    const pollClosed=()=>{
-      pollTimer=setTimeout(()=>{
-        if(document.body.classList.contains('modal-open'))return pollClosed();
-        if(dragging||active)return; // 正在拖动/按压则不打断
-        if(this.getSettings().orbOn===false)return; // 已关闭悬浮球则不处理
-        if(st&&!st.hidden){st.hidden=true;this._saveOrb(st);apply()}
-      },420);
-    };
-    const resnapWhenClosed=()=>{clearTimeout(pollTimer);pollClosed()};
     const onDown=e=>{
       if(e.button!==undefined&&e.button!==0)return;
       active=true;
@@ -9347,23 +9335,23 @@ const App={
       orb.style.top=Math.round(y)+'px';
     };
     const onUp=e=>{
+      // 先把本帧最后一次 move 写入的 left/top 提交掉：拖拽态关闭了 left 过渡，
+      // 若直接移除 .dragging，基础过渡会从上一帧的旧值补间，读数与存档都会偏几十像素
+      void orb.offsetWidth;
       if(dragging){dragging=false;orb.classList.remove('dragging')}
       active=false;
       restLight();
       try{orb.releasePointerCapture(e.pointerId)}catch(_){}
-      if(!moved){ // 单击：直接展开中枢，球保持正常大小
+      if(!moved){ // 单击：直接展开中枢
         this.showAIHub();
-        resnapWhenClosed(); // 所有弹层关完，球自动回到贴边
         return;
       }
       moved=false;
-      const c=getCb();const sz=getSize();
+      const curX=parseFloat(orb.style.left),curY=parseFloat(orb.style.top);
       const r=orb.getBoundingClientRect(),cr=cbEl.getBoundingClientRect();
-      const side=(r.left-cr.left+sz/2)<c.w/2?'l':'r'; // 按球心落哪半屏决定贴哪边
-      st={side,y:clampY(r.top-cr.top),hidden:true};    // 贴边即吸附半隐藏
+      // 松手停在当前位置：不吸附、不隐藏，只记住坐标（以最终 left/top 为准，避开过渡中间值）
+      st={x:clampX(isNaN(curX)?r.left-cr.left:curX),y:clampY(isNaN(curY)?r.top-cr.top:curY)};
       this._saveOrb(st);
-      apply();
-      this.haptic('light');                            // 吸附到位给一次轻触反馈
     };
     orb.addEventListener('pointerdown',onDown);
     orb.addEventListener('pointermove',onMove);
@@ -9372,16 +9360,16 @@ const App={
     // 否则手指从球上起手滑动页面会被误判成"点了球"
     orb.addEventListener('pointercancel',e=>{
       const hadMoved=moved;
+      void orb.offsetWidth;
       if(dragging){dragging=false;orb.classList.remove('dragging')}
       active=false;moved=false;
       restLight();
       try{orb.releasePointerCapture(e.pointerId)}catch(_){}
-      if(hadMoved){ // 拖拽被系统手势打断（页面滚动/来电/多指）：同样吸附贴边，不把球留在半空
-        const c=getCb();const sz=getSize();
+      if(hadMoved){ // 拖拽被系统手势打断：停在当前位置，不再吸到边缘
+        const curX=parseFloat(orb.style.left),curY=parseFloat(orb.style.top);
         const r=orb.getBoundingClientRect(),cr=cbEl.getBoundingClientRect();
-        const side=(r.left-cr.left+sz/2)<c.w/2?'l':'r';
-        st={side,y:clampY(r.top-cr.top),hidden:true};
-        this._saveOrb(st);apply();this.haptic('light');
+        st={x:clampX(isNaN(curX)?r.left-cr.left:curX),y:clampY(isNaN(curY)?r.top-cr.top:curY)};
+        this._saveOrb(st);
       }
     });
     // 旋转/分屏/手机地址栏收缩都会高频触发 resize：用 rAF 合帧，一帧最多重排一次
@@ -9440,7 +9428,7 @@ const App={
       '<button class="orb-toggle'+(on?' on':'')+'" onclick="App.setOrbEnabled('+(!on)+');App.showOrbSettings()" aria-label="开关悬浮球"><i></i></button></div>'+
       '<div class="orb-set-t" style="margin-top:18px">皮肤</div><div class="orb-set-s">换一种材质，图标与星光会同步换色</div>'+
       '<div class="orb-skins">'+grid+'</div>'+
-      '<div class="orb-set-s" style="margin-top:14px">贴边后以正常大小停在边缘，不再缩放或半隐藏；按住可拖动，松手自动贴边。</div>');
+      '<div class="orb-set-s" style="margin-top:14px">按住可拖动，松手停在当前位置；页面滚动时只轻微淡化，不再自动贴边或隐藏。</div>');
   },
   // ===== 作品介绍页：顶栏小方块与首次欢迎弹窗共用 =====
   INTRO_URL:'https://wangnichen.github.io/sui-yin-ji/09-intro.html',

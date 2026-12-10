@@ -3,6 +3,8 @@
 **v4.0 参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
 
 **v4.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
+
+**🏆 2026 年度全国大学生计算机应用能力与数字素养大赛暨第九届传智杯 · AI 创新应用挑战赛 B 组省赛三等奖**（证书编号 CZB10039G013701，指导教师 朱慧）
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
 
 > **作者**：三江学院 · 计算机科学与技术 · 大一在读。一个人写、一个人维护，数据只存在你的设备里。
@@ -15,7 +17,9 @@
 | --- | --- |
 | 在线作品介绍（7 项要求 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
 | 直接体验网页版（零安装，含演示账本） | <https://wangnichen.github.io/sui-yin-ji/app.html> |
+| 直接下载 APK（点击即下） | [SuiYinJi_v4.0.apk](https://github.com/wangnichen/sui-yin-ji/releases/latest/download/SuiYinJi_v4.0.apk) |
 | 安装 APK / 下载完整包 | [Release v4.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) |
+| 仓库主页 | <https://github.com/wangnichen/sui-yin-ji> |
 
 最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 469MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
 
@@ -37,7 +41,7 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 
-123 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+124 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -106,7 +110,7 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 68，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 69，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
