@@ -38,7 +38,7 @@
 
 ### 数据口径
 
-- versionCode 69、124 次提交、10150 行单文件（约 592KB）
+- versionCode 69、125 次提交、10150 行单文件（约 592KB）
 - 重新构建签名 APK，包内 `assets/index.html` 与仓库 `index.html` MD5 一致
 
 ---
