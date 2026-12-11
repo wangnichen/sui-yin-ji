@@ -5925,7 +5925,7 @@ const App={
       '<button class="btn-primary" id="btnImportScreenshot" onclick="App._confirmScreenshotImport()" style="display:none">确认导入</button></div>';
     this.showModal(html,'sheet');
     // 打开面板只温 OCR（几 MB）；469MB 大模型等用户真选完图、进入解析阶段才加载
-    try{this._aiWarm();}catch(e){}
+    try{this._aiWarm().catch(()=>{});}catch(e){}
   },
   _pickScreenshotImage(mode){
     this._pickTarget='screenshot';
@@ -5959,16 +5959,32 @@ const App={
     const f=inp.files&&inp.files[0];
     if(!f)return;
     const rd=new FileReader();
-    rd.onload=()=>{const s=String(rd.result||'');const b=s.indexOf(',')>=0?s.split(',')[1]:'';if(b)this._onImageReady(b);};
+    rd.onload=()=>{
+      const s=String(rd.result||'');
+      const m=s.match(/^data:([^;]+);base64,/);
+      const b=m?s.slice(m[0].length):(s.indexOf(',')>=0?s.split(',')[1]:'');
+      if(b)this._onImageReady(b,m?m[1]:'image/jpeg');
+    };
     rd.readAsDataURL(f);
   },
-  _onImageReady(base64Data){
+  _onImageReady(base64Data,mime){
     // 原生相册选完图统一回调这里：头像和截图导入共用一个通道，按目标分流
     // 释放原生桥传来的全局引用：几 MB 的 base64 留在 window 上会一直占着 JS 堆
     window._pendingImageBase64=null;
+    let type=/^image\//.test(String(mime||''))?mime:'';
+    // 原生桥只回传裸 base64，没有 MIME：按文件头识别，避免把 PNG 截图硬标成 JPEG
+    if(!type){
+      const b=String(base64Data||'');
+      type=/^iVBOR/.test(b)?'image/png':/^R0lGOD/.test(b)?'image/gif':/^UklGR/.test(b)?'image/webp':'image/jpeg';
+    }
     if(this._pickTarget==='avatar'){
       this._pickTarget='screenshot';
-      this.openCropper(base64Data);   // 进裁剪页，确定后才保存
+      this.openCropper('data:'+type+';base64,'+base64Data);   // 进裁剪页，确定后才保存
+      return;
+    }
+    // 上一张还在识别时不要替换预览，否则结果会对应错图
+    if(this._aiBusy||this._aiChatBusy){
+      this.showToast(this._aiBusy?'正在识别上一张，请稍候…':'AI 正在对话/会诊，请稍候…');
       return;
     }
     // Called from native bridge when image is selected
@@ -5976,11 +5992,10 @@ const App={
     const img=document.getElementById('screenshotImg');
     const btn=document.getElementById('btnImportScreenshot');
     if(preview&&img&&btn){
-      img.src='data:image/jpeg;base64,'+base64Data;
+      img.src='data:'+type+';base64,'+base64Data;
       preview.style.display='block';
       btn.style.display='block';
-      // Try to extract amount from image name or metadata
-      this._tryExtractFromImage(base64Data);
+      this._tryExtractFromImage(base64Data,type);
     }
   },
   // ===== 端侧离线图片识别记账 =====
@@ -6079,7 +6094,7 @@ const App={
     }
     return {amount:Math.round(amt*100)/100,cat:cat,date:date,note:note,type:type,time:time};
   },
-  async _tryExtractFromImage(base64Data){
+  async _tryExtractFromImage(base64Data,mime){
     // 双锁统一：OCR 与对话/会诊共用 _aiLlm 单例，并发会互相污染 KV cache，必须串行
     if(this._aiBusy){this.showToast('正在识别中，请稍候…');return;}
     if(this._aiChatBusy){this.showToast('AI 正在对话/会诊，请稍候…');return;}
@@ -6088,7 +6103,7 @@ const App={
       this._aiStatus('加载离线识别引擎…','load');
       const mod=await this._aiLoadModule();
       this._aiStatus('OCR 识别图片文字…','load');
-      const text=await this._aiRunOcr(mod,base64Data);
+      const text=await this._aiRunOcr(mod,base64Data,mime);
       if(!text)throw new Error('未识别到文字，请换一张清晰截图');
       // 本地规则优先：字段齐全就直接出结果，不释放也不加载大模型
       const rule=this._aiRuleParse(text);
@@ -6115,7 +6130,7 @@ const App={
   // 识别结果弹窗：展示提取到的字段 + OCR 原文（可折叠），并提供回填 / 直接导入两条路
   _aiShowResult(p,rawText){
     if(!p){this.showToast('未识别到内容');return;}
-    const cat=(CATS||[]).find(c=>c.k===p.cat)||null;   // 没识别出分类就不显示分类，避免误标成「其他」
+    const cat=p.cat?this.getCatData(p.cat):null;   // 自定义分类也能正确显示；没识别出就留空，避免误标成「其他」
     const isInc=p.type==='income';
     const amtColor=isInc?'var(--green)':'var(--red)';
     const dateTxt=(p.date&&/^\d{4}-\d{2}-\d{2}$/.test(p.date))?p.date:'未识别（默认今天）';
@@ -6185,28 +6200,33 @@ const App={
     if(!this._aiMod.PaddleOCR||!this._aiMod.Wllama)throw new Error('离线识别引擎不完整');
     return this._aiMod;
   },
-  async _aiEnsureModel(){
+  async _aiEnsureModel(onProgress){
     // Android 壳：模型打包在 APK 内，首次需释放到应用目录（支持分块读取，避免一次性占内存）
     if(!(window.Native&&typeof Native.ensureOfflineModel==='function'))return;
     const st=()=>{try{return Native.offlineModelStatus()}catch(e){return 'error'}};
     if(st()==='ready')return;
-    this._aiStatus('准备本地模型（仅首次）…','load');
+    const say=msg=>{
+      if(typeof onProgress==='function')onProgress(msg);
+      else this._aiStatus(msg,'load');
+    };
+    say('准备本地模型（仅首次）…');
     try{Native.ensureOfflineModel();}catch(e){throw new Error('模型准备失败');}
     for(let i=0;i<720;i++){
       await new Promise(r=>setTimeout(r,500));
       const s=st();
       if(s==='ready')return;
       if(s==='error')throw new Error('模型释放失败，请检查存储空间');
-      if(s&&s.indexOf('progress:')===0)this._aiStatus('准备本地模型 '+s.slice(9)+'%（仅首次）','load');
+      if(s&&s.indexOf('progress:')===0)say('准备本地模型 '+s.slice(9)+'%（仅首次）');
     }
     throw new Error('模型准备超时');
   },
-  async _aiRunOcr(mod,base64Data){
+  async _aiRunOcr(mod,base64Data,mime){
     await this._aiEnsureOcr(mod);   // 单例化：启动/面板预热已创建则直接复用，冷路径与预热路径同一实现
     const bin=atob(base64Data);
     const arr=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-    const results=await this._aiOcr.predict(new Blob([arr],{type:'image/png'}));
+    const type=/^image\//.test(String(mime||''))?mime:'image/jpeg';
+    const results=await this._aiOcr.predict(new Blob([arr],{type:type}));
     const r=results&&results[0];
     const items=(r&&r.items)||[];
     const lines=items.filter(it=>it&&it.text&&(!it.score||it.score>=0.4)).map(it=>String(it.text).trim());
@@ -6245,6 +6265,11 @@ const App={
     const base=this._aiBasePath();
     this._aiLlmP=(async()=>{
       const mod=await this._aiLoadModule();
+      // 只有真正要跑 LLM 时才释放 469MB 模型；截图面板预热只创建 OCR，避免无谓等待
+      await this._aiEnsureModel(function(msg){
+        const m=String(msg||'').match(/(\d+)%/);
+        if(m&&typeof onProgress==='function')onProgress(Math.min(99,parseInt(m[1],10)||0));
+      });
       const noCache={isSupported(){return false},read(){return Promise.resolve(null)},write(){return Promise.resolve()},getSize(){return Promise.resolve(-1)},list(){return Promise.resolve([])},delete(){return Promise.resolve()},deleteMany(){return Promise.resolve()},clear(){return Promise.resolve()}};
       const llm=new mod.Wllama({default:base+'llm/wasm/wllama.wasm'},{suppressNativeLog:true,cacheManager:noCache});
       const rep=p=>{
@@ -6283,18 +6308,14 @@ const App={
     })();
     try{return await this._aiOcrP;}catch(e){this._aiOcrP=null;throw e;}
   },
-  // 端侧 AI 轻量预热：只在用户主动打开「截图导入」面板时（意图已明确）温一下 OCR 引擎与
-  // 原生模型释放（合计几 MB，不影响手感）。
-  // LLM（469MB）不再在这里加载——用户明确要求「不要一上来就启动大模型」，
-  // 它只在真正需要推理时按需拉起：截图识别进入解析阶段、AI 对话、三师会诊。
+  // 端侧 AI 轻量预热：只在用户主动打开「截图导入」面板时（意图已明确）温一下 OCR 引擎。
+  // 这里绝不碰 469MB 模型：截图走本地规则解析时根本不需 LLM；只有规则失败、真正进入
+  // 模型解析时才在 _aiEnsureLlm 里做原生模型释放与加载，避免「一开面板就等半分钟」。
   _aiWarm(){
     if(this._aiWarmP)return this._aiWarmP;
     this._aiWarmP=(async()=>{
       const mod=await this._aiLoadModule();
-      await Promise.all([
-        this._aiEnsureModel().catch(e=>{console.warn('[预热]模型释放',e);}),
-        this._aiEnsureOcr(mod).catch(e=>{console.warn('[预热]OCR',e);})
-      ]);
+      await this._aiEnsureOcr(mod);
       return true;
     })().catch(e=>{this._aiWarmP=null;throw e;});
     return this._aiWarmP;
@@ -6993,8 +7014,11 @@ const App={
   onAvatarFile(inp){
     const f=inp.files&&inp.files[0];
     if(!f)return;
+    if(!/^image\//.test(String(f.type||''))){this.showToast('请选择图片文件');return}
+    if(f.size>20*1024*1024){this.showToast('图片不能超过 20MB，请先压缩或换一张');return}
     const rd=new FileReader();
     rd.onload=()=>this.openCropper(rd.result);
+    rd.onerror=()=>this.showToast('图片读取失败，请换一张');
     rd.readAsDataURL(f);
   },
   // 打开裁剪页（原生桥的裸 base64 或浏览器 dataURL 都行）
@@ -7154,8 +7178,8 @@ const App={
   showAvatarSheet(){
     const u=this.getUser();
     const prev=u.av
-      ? '<img src="'+u.av+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(98,89,214,.30)">'
-      : '<div style="width:96px;height:96px;border-radius:50%;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;box-shadow:0 6px 18px rgba(98,89,214,.30)">'+(u.name?u.name.charAt(0):'?')+'</div>';
+      ? '<img src="'+u.av+'" alt="头像" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(98,89,214,.30)">'
+      : '<div style="width:96px;height:96px;border-radius:50%;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;box-shadow:0 6px 18px rgba(98,89,214,.30)">'+this.escapeHtml(u.name?u.name.charAt(0):'?')+'</div>';
     const html='<h3>头像</h3>'+
       '<div style="display:flex;justify-content:center;padding:6px 0 10px">'+prev+'</div>'+
       '<p style="text-align:center;font-size:12px;color:var(--t3);margin:0 0 14px;line-height:1.7">点下方按钮会打开手机自带相册<br>选好图片后自动裁剪成圆形头像</p>'+
@@ -7186,7 +7210,7 @@ const App={
     // 顶部圆形头像预览，与「头像」页/我的页同款圆环，点一下直接换头像
     const avPrev=u.av
       ? '<img src="'+u.av+'" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(98,89,214,.30);display:block;flex-shrink:0">'
-      : '<div style="width:56px;height:56px;border-radius:50%;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;box-shadow:0 6px 18px rgba(98,89,214,.30)">'+(u.name?u.name.charAt(0):'?')+'</div>';
+      : '<div style="width:56px;height:56px;border-radius:50%;background:var(--g1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;box-shadow:0 6px 18px rgba(98,89,214,.30)">'+this.escapeHtml(u.name?u.name.charAt(0):'?')+'</div>';
     const html='<h3>编辑信息</h3>'+
       '<div style="display:flex;flex-direction:column;gap:12px">'+
       '<div class="m-avatar-row" onclick="App.pickAvatar()">'+avPrev+
@@ -8741,7 +8765,7 @@ const App={
       const one=this._parseReceiptText(text);
       if(one)results.push(one);
     }else{
-    const lines=text.split(/[\n,，;；。]/);
+    const lines=text.split(/[\n,，、;；。]/);
     lines.forEach(line=>{
       line=line.trim();if(!line)return;
       // 金额识别分三层：带货币单位 → 带「元/块」 → 纯数字兜底。
@@ -8899,6 +8923,16 @@ const App={
     const incTotal=monthRecords.filter(r=>r.type==='income').reduce((s,r)=>s+r.amt,0);
     const lastExpTotal=lastMonthRecords.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amt,0);
     const expRecords=monthRecords.filter(r=>r.type==='expense');
+    // 有历史账目、但本月还是空的：不要给用户看一份全 0 的体检报告
+    if(!monthRecords.length){
+      this.showModal('<h3>AI 理财分析</h3>'+
+        '<div style="text-align:center;padding:10px 4px 4px"><div style="font-size:32px">🌱</div>'+
+        '<div style="font-size:16px;font-weight:700;margin-top:6px">本月还没有账目</div>'+
+        '<div style="font-size:12.5px;color:var(--t2);line-height:1.75;margin-top:6px">先记一笔，或载入演示账本看看完整体检报告。<br>AI 只分析你本机账本，不会上传任何数据。</div></div>'+
+        '<button class="btn-primary" style="margin-top:14px" onclick="App.closeModal();App.switchPage(\'record\')">去记一笔</button>'+
+        '<button class="btn-primary" style="margin-top:8px;background:var(--card2);color:var(--text);border:1px solid var(--border)" onclick="App.closeModal();App._doLoadDemo();setTimeout(()=>App.showAIReport(),500)">载入演示账本</button>','sheet');
+      return;
+    }
 
     // ===== 更智能的评分 =====
     let score=50;
@@ -9137,7 +9171,7 @@ const App={
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我今天花了多少？\')">☕ 今天花了多少</button>'
       +'</div>';
     html+='<div class="ai-inputrow">'
-      +'<input id="aiChatInput" type="text" aria-label="向 AI 顾问提问" placeholder="问问 AI：这个月钱花哪儿了？" onkeydown="if(event.key===\'Enter\')App._aiChatSend()">'
+      +'<input id="aiChatInput" type="text" aria-label="向 AI 顾问提问" placeholder="问问 AI：这个月钱花哪儿了？" maxlength="120" autocomplete="off" autocapitalize="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)App._aiChatSend()">'
       +'<button id="aiChatSend" type="button" onclick="App._aiChatSend()">发送</button>'
       +'</div>';
     html+='</div>';// 关闭 #aiChatView（会诊打开时整块隐藏）
@@ -9203,8 +9237,8 @@ const App={
       +(ready
         ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
         :(this._aiModelBundled()
-          ?'<span>模型按需加载，首次约 5–10 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
-          :'<span>网页版不含 469MB 模型；文字 / 账单 / 拍照的本地规则解析可直接用。端侧大模型请用 Android 版，或把 offline-ai 目录放到网页同级</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
+          ?'<span>模型按需加载，首次约 10–30 秒（视机型）</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
+          :'<span>网页版不含 469MB 大模型。文字 / 账单导入可直接用；拍照识别需把 offline-ai（含 OCR 小模型）放到网页同级。端侧大模型请用 Android 版</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
       +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
@@ -9640,7 +9674,7 @@ const App={
     for(let i=0;i<45;i++){
       const d=new Date(today);d.setDate(today.getDate()-(i%30));
       const p=plan[i%plan.length];
-      recs.push({id:'demo_r_'+i,amt:p[2],cat:p[1],date:dstr(d),note:p[3],type:'expense',mood:i%6===0?'happy':null,time:['08:12','12:30','18:45','21:10'][i%4],ts:Date.now()-i*86400000});
+      recs.push({id:'demo_r_'+i,amt:p[2],cat:p[0],date:dstr(d),note:p[1],type:'expense',mood:i%6===0?'happy':null,time:['08:12','12:30','18:45','21:10'][i%4],ts:Date.now()-i*86400000});
     }
     const first=new Date(today.getFullYear(),today.getMonth(),1);
     recs.push({id:'demo_inc_1',amt:2000,cat:'salary',date:dstr(first),note:'兼职家教',type:'income',mood:'lucky',time:'09:00',ts:Date.now()-86400000*29});
