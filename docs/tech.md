@@ -1,6 +1,6 @@
 # 碎银记 技术文档
 
-**版本**：v4.0（国赛参赛版）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
+**版本**：v5.0（国赛参赛版）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
 **作品形态**：Android APK + 单文件网页版　|　**代码仓库**：github.com/wangnichen/sui-yin-ji
 
 ---
@@ -20,7 +20,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（约 10284 行、597KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 469MB 模型塞进 HTML。
+主程序为单文件 `index.html`（约 10285 行、597KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 469MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -229,7 +229,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.15 版本命名体系
 
-对外只保留「里程碑 + 语义版本」两层：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 64），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+对外只保留「里程碑 + 语义版本」两层：**v5.0 国赛参赛版**、**v4.0 国赛/省赛参赛版**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 73），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 
 ### 4.16 澎湃式顶栏：渐变玻璃与渐进模糊（versionCode 68 引入）
 
@@ -297,7 +297,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='62'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='73'
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致

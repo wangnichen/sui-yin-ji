@@ -31,7 +31,7 @@
 
 ## 三、构建复现（可选，供技术评审）
 
-源码仓库：<https://github.com/wangnichen/sui-yin-ji>　发布页：<https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national>
+源码仓库：<https://github.com/wangnichen/sui-yin-ji>　发布页：<https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0>
 
 ```bash
 git clone https://github.com/wangnichen/sui-yin-ji.git
@@ -48,14 +48,14 @@ export KS_PASS=你的签名密码
 ./build_apk.sh          # aapt2 → javac → d8 → apksigner
 ```
 
-产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 68，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
+产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 73，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
 
 免构建校验发布包：
 
 ```bash
-curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-national/SuiYinJi_v4.0.apk
-apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # versionCode='62'
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJi_v5.0.apk
+apksigner verify --print-certs SuiYinJi_v5.0.apk
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='73'
 ```
 
 > 签名 keystore 不随仓库分发。评审若需重新构建，请自备 keystore 并替换脚本中的签名参数；不影响对现有 APK 的安装与体验。

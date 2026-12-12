@@ -19,8 +19,8 @@ APP_ROOT="$(cd "$(dirname "$0")" && pwd)"
 PROJECT=$APP_ROOT/android
 OUTPUT=$APP_ROOT
 
-VERSION_CODE=72
-VERSION_NAME="4.0"
+VERSION_CODE=73
+VERSION_NAME="5.0"
 
 # ====== 清理 ======
 rm -rf $PROJECT/build

@@ -2007,7 +2007,7 @@ body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-r
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0</div>
+        <div class="author-ver">碎银记 v5.0</div>
       </div>
     </div>
   </div>
@@ -2335,7 +2335,7 @@ const App={
     const recs=this.getRecords();
     const dates=recs.map(r=>r.date).filter(Boolean).sort();
     return {
-      app:'碎银记',format:'suiyinji-backup',ver:'4.0',
+      app:'碎银记',format:'suiyinji-backup',ver:'5.0',
       exportedAt:new Date().toISOString(),
       meta:{records:recs.length,range:[dates[0]||'',dates[dates.length-1]||''],budget:(this.getSettings().budget||0)},
       r:recs,
@@ -2771,7 +2771,7 @@ const App={
 
   // ===== Welcome Announcement =====
   _showWelcome(force){
-    const ver='4.0.3';
+    const ver='5.0.0';
     const s=this.getSettings();
     if(!force&&s.welcomeVer===ver)return;
     const open=()=>this.showModal(this._welcomeHTML(),'tall');
@@ -2816,7 +2816,7 @@ const App={
       '</div></div>'+
 
       '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:6px 12px;margin-bottom:7px;border:1px solid rgba(98,89,214,.15);font-size:11px;line-height:1.6;color:var(--t2)">'+
-      '<b style="color:var(--p)">🆕 v4.0 国赛版</b> · 心愿冷静期 · AA 分账 · 🎈 悬浮球换肤'+
+      '<b style="color:var(--p)">🆕 v5.0 国赛版</b> · AI 全链路加固 · 🎈 悬浮球贴边半隐藏 · 介绍页更紧凑'+
       '</div>'+
 
       '<div style="background:var(--glass-bg);border-radius:12px;padding:5px 6px;margin-bottom:8px;border:1px solid var(--glass-border)">'+
@@ -9161,7 +9161,7 @@ const App={
       +'<button type="button" class="ai-sect-btn" id="aiConsultBtn" onclick="App._aiConsultToggle()">🩺 三师会诊</button></div>';
     html+='<div class="ai-chat-box">';
     html+='<div id="aiChatView">';
-    html+='<div id="aiChatMsgs"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网</div></div>';
+    html+='<div id="aiChatMsgs" role="log" aria-live="polite"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网</div></div>';
     html+='<div class="ai-chips" role="group" aria-label="快捷问题">'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月钱花哪儿了？\')">💸 钱花哪儿了</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月花最多的是什么？\')">🏆 花最多的是</button>'
@@ -9169,6 +9169,7 @@ const App={
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我的预算还剩多少？\')">🎯 预算还剩</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'本月最大的一笔是什么？\')">🧾 最大一笔</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我今天花了多少？\')">☕ 今天花了多少</button>'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月收入多少？\')">💰 收入结余</button>'
       +'</div>';
     html+='<div class="ai-inputrow">'
       +'<input id="aiChatInput" type="text" aria-label="向 AI 顾问提问" placeholder="问问 AI：这个月钱花哪儿了？" maxlength="120" autocomplete="off" autocapitalize="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)App._aiChatSend()">'
