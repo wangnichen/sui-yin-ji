@@ -95,6 +95,8 @@ print('HTML_READY')
 PY
 
 # 3) Chrome headless 打印（--no-pdf-header-footer 去掉浏览器默认页眉）
+# 先删旧 PDF：Chrome 启动失败时不会留下「看似成功」的旧文件
+rm -f "$OUT_PDF"
 CHROME=/root/.cache/puppeteer/chrome/linux-155.0.8059.39/chrome-linux64/chrome
 "$CHROME" \
   --headless=new \
@@ -104,7 +106,7 @@ CHROME=/root/.cache/puppeteer/chrome/linux-155.0.8059.39/chrome-linux64/chrome
   --no-pdf-header-footer \
   --print-to-pdf="$OUT_PDF" \
   --virtual-time-budget=8000 \
-  "file:///tmp/tech-print.html" 2>/dev/null || true
+  "file:///tmp/tech-print.html"
 
 if [ -f "$OUT_PDF" ]; then
   echo "PDF_OK $(stat -c%s "$OUT_PDF") bytes"
