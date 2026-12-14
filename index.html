@@ -144,7 +144,7 @@ body.dk .top-bar{background:transparent;border:none}
   /* 关键：垂直方向交给浏览器原生滚动，绝不被 JS 拦截 */
   touch-action:pan-y}
 .page{flex:0 0 25%;width:25%;height:100%;overflow-y:auto;overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;padding:0 16px 90px;box-sizing:border-box;position:relative;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:8px 16px 90px;box-sizing:border-box;position:relative;overscroll-behavior:contain;
   /* 布局隔离：四页同时在 DOM 里，让每页的布局计算彼此独立，
      切页 transform 只移动四个独立的层（不用 paint，避免把卡片外溢阴影/扫光裁掉） */
   contain:layout;
@@ -1151,7 +1151,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   /* 320 宽：拍照识别只留相机图标（功能不变），给介绍入口与时间让位 */
   .top-bar .photo-btn{padding:0 8px}
   .photo-label{display:none}
-  .page{padding:0 11px 84px}
+  .page{padding:8px 11px 84px}
   .card{padding:13px;border-radius:22px}
   .card2{padding:12px}
   .quick-strip{padding:10px;border-radius:24px}
@@ -1191,7 +1191,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 @media (orientation:landscape) and (max-height:560px){
   :root{--safe-top:env(safe-area-inset-top,8px);--topbar-h:calc(var(--safe-top) + 44px)}
   .top-bar{padding-top:calc(var(--safe-top) + 2px);padding-bottom:6px}
-  .page{padding-top:0;padding-bottom:76px}
+  .page{padding-top:8px;padding-bottom:76px}
   .coin-clock{margin-bottom:8px}
   .modal{max-height:88vh}
   .modal-overlay{padding:14px}
@@ -1612,8 +1612,13 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
    （scrim 底边 alpha=.42 ↔ 容器顶边 alpha=.42 同值相接，无接缝），
    从「碎银记」那一行往下延伸约 110px，4 层模糊带 24→15→8→3.5px 羽化叠合，
    内容越靠近顶栏越融进玻璃，向下逐渐显形 */
-.page-fade{position:sticky;top:0;height:110px;margin:0;z-index:12;pointer-events:none;
+/* 顶栏下方的渐进模糊层：不占布局高度（height:0），只在页面滚动后淡入。
+   旧版高度 110px 直接占位，屏幕上就是一条「大额头」空白。 */
+.page-fade{position:sticky;top:0;height:0;margin:0;z-index:12;pointer-events:none;
+  opacity:0;transition:opacity .18s ease}
+.page-fade::before{content:'';position:absolute;left:0;right:0;top:0;height:110px;pointer-events:none;
   background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.42) 0%,rgba(var(--scrim-rgb),.26) 30%,rgba(var(--scrim-rgb),.12) 58%,rgba(var(--scrim-rgb),.04) 80%,rgba(var(--scrim-rgb),0) 100%)}
+.top-bar.scrolled ~ .pages .page.active .page-fade{opacity:1}
 .page-fade i{position:absolute;left:0;right:0;display:block;pointer-events:none}
 .page-fade .pf-a{top:0;height:50px;
   backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
@@ -1633,17 +1638,17 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
   mask-image:linear-gradient(to bottom,transparent 0%,#000 42%,transparent 100%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .page-fade i{display:none}
-  .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.85) 0%,rgba(var(--scrim-rgb),.5) 40%,rgba(var(--scrim-rgb),0) 100%)}
+  .page-fade::before{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.85) 0%,rgba(var(--scrim-rgb),.5) 40%,rgba(var(--scrim-rgb),0) 100%)}
 }
 /* 降级：lg-lite 减半模糊半径；perf-low 彻底去掉合成层，只留渐变蒙层 */
 body.lg-lite .page-fade .pf-a{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 body.lg-lite .page-fade .pf-b{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 body.lg-lite .page-fade .pf-c{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 body.lg-lite .page-fade .pf-d,body.perf-low .page-fade i{display:none}
-body.perf-low .page-fade{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.8) 0%,rgba(var(--scrim-rgb),.45) 40%,rgba(var(--scrim-rgb),0) 100%)}
+body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.8) 0%,rgba(var(--scrim-rgb),.45) 40%,rgba(var(--scrim-rgb),0) 100%)}
 /* 横屏短视口：玻璃块收窄到 64px，只保留前两层 */
 @media (orientation:landscape) and (max-height:560px){
-  .page-fade{height:64px}
+  .page-fade::before{height:64px}
   .page-fade .pf-c,.page-fade .pf-d{display:none}
   .page-fade .pf-b{top:8px;height:44px}
 }

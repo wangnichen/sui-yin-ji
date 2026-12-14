@@ -12,6 +12,15 @@ JAVA_HOME="${JAVA_HOME:?请设置 JAVA_HOME 指向 JDK 17+}"
 KS_FILE="${KS_FILE:-$(cd "$(dirname "$0")" && pwd)/android/release.keystore}"
 KS_ALIAS="${KS_ALIAS:-suyinji}"
 KS_PASS="${KS_PASS:?请设置 KS_PASS（签名密码）。首次构建请先自行生成 keystore，见 README 构建一节}"
+# ====== 可选：密钥轮换（v3.0 的旧证书 → v5.0 新证书） ======
+# LINEAGE      轮换证明文件；默认使用仓库内 android/signing-lineage.bin（不含私钥，可公开）
+# OLD_KS_FILE  v3.0 旧 keystore（不入库，仅发布者持有）
+# OLD_KS_PASS  旧 keystore 密码
+# OLD_KS_ALIAS 旧 keystore 别名（默认 suiyinji）
+LINEAGE="${LINEAGE:-$(cd "$(dirname "$0")" && pwd)/android/signing-lineage.bin}"
+OLD_KS_FILE="${OLD_KS_FILE:-}"
+OLD_KS_PASS="${OLD_KS_PASS:-}"
+OLD_KS_ALIAS="${OLD_KS_ALIAS:-suiyinji}"
 
 BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0
 PLATFORM=$ANDROID_HOME/platforms/android-34
@@ -68,13 +77,30 @@ cd $PROJECT/build/dex
 zip -q $PROJECT/build/apk/base.apk classes.dex
 
 echo ">>> 4. 签名 APK..."
-$BUILD_TOOLS/apksigner sign \
-  --ks "$KS_FILE" \
-  --ks-pass "pass:$KS_PASS" \
-  --key-pass "pass:$KS_PASS" \
-  --ks-key-alias "$KS_ALIAS" \
-  --out $OUTPUT/suiyinji.apk \
-  $PROJECT/build/apk/base.apk
+if [ -f "$LINEAGE" ] && [ -n "$OLD_KS_FILE" ] && [ -n "$OLD_KS_PASS" ]; then
+  echo "    使用密钥轮换：v3.0 旧证书 → 当前证书（Android 9+ 可直接覆盖安装）"
+  $BUILD_TOOLS/apksigner sign \
+    --ks "$OLD_KS_FILE" \
+    --ks-pass "pass:$OLD_KS_PASS" \
+    --ks-key-alias "$OLD_KS_ALIAS" \
+    --next-signer \
+    --ks "$KS_FILE" \
+    --ks-pass "pass:$KS_PASS" \
+    --key-pass "pass:$KS_PASS" \
+    --ks-key-alias "$KS_ALIAS" \
+    --lineage "$LINEAGE" \
+    --rotation-min-sdk-version 28 \
+    --out $OUTPUT/suiyinji.apk \
+    $PROJECT/build/apk/base.apk
+else
+  $BUILD_TOOLS/apksigner sign \
+    --ks "$KS_FILE" \
+    --ks-pass "pass:$KS_PASS" \
+    --key-pass "pass:$KS_PASS" \
+    --ks-key-alias "$KS_ALIAS" \
+    --out $OUTPUT/suiyinji.apk \
+    $PROJECT/build/apk/base.apk
+fi
 
 echo ">>> 完成! APK 已生成: $OUTPUT/suiyinji.apk"
 ls -lh $OUTPUT/suiyinji.apk

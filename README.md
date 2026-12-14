@@ -42,7 +42,7 @@
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 | 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
 
-128 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+129 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -151,6 +151,9 @@ keytool -genkeypair -v -keystore android/release.keystore \
 export ANDROID_HOME=$HOME/Android/Sdk     # 指向 Android SDK
 export JAVA_HOME=/usr/lib/jvm/jdk-17      # 指向 JDK 17（勿用 JDK 25）
 export KS_PASS=你的keystore密码
+# 可选：生成兼容 v3.0 覆盖安装的包（需要旧 keystore，仅发布者持有）
+# export OLD_KS_FILE=/path/to/v3-release.keystore
+# export OLD_KS_PASS=旧keystore密码
 
 # 3. 一键构建（自动同步页面 → 编译资源 → javac → d8 → 签名）
 ./build_apk.sh
@@ -178,7 +181,7 @@ md5sum index.html                                  # 两行应完全一致
 
 网页版同理：直接打开 Release 里的 `V5.0.html`，或解压 `V5.0.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
 
-> **从 v3.6 及更早版本升级注意**：v4.0 起使用全新构建签名（旧 keystore 已不可用），与 v3.6 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装；v4.0 → v5.0 为同一签名，可直接覆盖安装。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
+> **升级安装注意**：v5.0 使用 APK Signature Scheme v3 密钥轮换，签名链为 v3.0 旧证书 → v4.0/v5.0 新证书（证明文件随仓库提供：`android/signing-lineage.bin`）。**Android 9 及以上可直接从 v3.0 或 v4.0 覆盖安装，账本保留**；Android 8 及更早不支持密钥轮换，需先在「我的 → 数据备份与恢复」导出备份，再卸载安装并导入。
 
 ### 常见问题（构建踩坑）
 
