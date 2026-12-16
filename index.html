@@ -515,9 +515,12 @@ body.dk .cat-item{background:var(--card)}
 .bill-item .bill-actions button{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t2);background:var(--glass-bg);transition:all .2s}
 .bill-item .bill-actions button:active{background:var(--glass-bg-strong)}
 
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--t3)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--t3);text-align:center}
 .empty-state .empty-emoji{font-size:56px;margin-bottom:12px}
 .empty-state .empty-text{font-size:15px}
+.empty-state .empty-reset{margin-top:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--border);background:var(--glass-bg);color:var(--p);font-family:inherit;font-size:13px;font-weight:600}
+/* 搜索命中词：只加底色不加粗，长备注行内不跳字 */
+mark.q-hit{background:rgba(255,204,0,.42);color:inherit;border-radius:4px;padding:0 1px}
 .record-count{font-size:12px;color:var(--t3);text-align:center;margin-top:12px}
 
 /* ===== Page 3: Stats ===== */
@@ -1682,6 +1685,28 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
 .bp-row span{color:var(--t2)}
 .bp-row b{font-weight:600;color:var(--text)}
 .bak-warn{font-size:11.5px;color:var(--orange);line-height:1.6;margin:2px 0 0}
+/* ===== 账本自检：五类数据问题逐条列出，只在本机扫描 ===== */
+.doc-summary{padding:11px 14px;border-radius:14px;font-size:13px;font-weight:600;margin:2px 0 12px}
+.doc-summary.ok{background:rgba(52,199,89,.12);color:var(--green)}
+.doc-summary.warn{background:rgba(255,149,0,.12);color:var(--orange)}
+.doc-row{padding:11px 0;border-bottom:1px solid var(--glass-border)}
+.doc-row:last-of-type{border-bottom:none}
+.doc-head{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.doc-ico{font-size:15px}
+.doc-num{margin-left:auto;font-size:12px;font-weight:700;color:var(--orange)}
+.doc-sample{font-size:11.5px;color:var(--t2);line-height:1.7;margin-top:5px;padding-left:23px}
+.doc-tip{font-size:11px;color:var(--t3);line-height:1.6;margin-top:4px;padding-left:23px}
+/* ===== 识别结果：解析依据与置信度（让端侧 AI 的判断可逐项核对） ===== */
+.ai-why{border:1px solid var(--glass-border);background:var(--glass-bg);border-radius:14px;padding:11px 13px;margin-bottom:10px}
+.ai-why-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--t2);margin-bottom:6px}
+.ai-conf{font-size:11px;font-weight:700;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 8px}
+.ai-conf.low{color:var(--orange);border-color:var(--orange)}
+.ai-why-row{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:1.7;padding:2px 0}
+.ai-why-row>b{width:30px;flex-shrink:0;color:var(--t2);font-weight:600}
+.aiw-v{color:var(--text);font-weight:600;flex-shrink:0}
+.aiw-d{color:var(--t3);font-size:11px;flex:1;min-width:0}
+.ai-why-src{font-size:10.5px;color:var(--t3);margin-top:6px;padding-top:6px;border-top:1px dashed var(--glass-border)}
+.ai-warn{font-size:11.5px;color:var(--orange);line-height:1.6;margin:-4px 0 10px}
 /* ===== 订阅管家：每月固定扣款清单 ===== */
 .sub-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .sub-main{flex:1;min-width:0}
@@ -1820,13 +1845,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
       </div>
       <div class="filter-tags" id="filterTags"></div>
       <div class="bill-list" id="billList"></div>
-      <div class="empty-state" id="billEmpty" style="display:none">
-        <div class="empty-emoji">📝</div>
-        <div class="empty-text">这里还空空的</div>
-        <div style="font-size:12px;color:var(--t2);margin-top:4px">记下第一笔，就能看到它出现在这里 ✨</div>
-        <!-- 空账本正是「不想手打」意愿最强的时刻，直接给出账单导入入口 -->
-        <button type="button" onclick="App.showBillImport()" style="margin-top:14px;padding:10px 18px;border-radius:999px;border:none;background:linear-gradient(135deg,#07c160,#059e4e);color:#fff;font-family:inherit;font-size:13px;font-weight:600">🧾 从微信 / 支付宝账单导入</button>
-      </div>
+      <div class="empty-state" id="billEmpty" style="display:none"></div>
       <div class="record-count" id="recordCount"></div>
     </div>
 
@@ -1999,6 +2018,9 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
       </div>
       <div class="menu-item" onclick="App.showBackupModal()">
         <span class="menu-icon">🛡️</span><span class="menu-text">数据备份与恢复</span><span style="font-size:11px;color:var(--t3);margin-left:auto;margin-right:8px">每日自动 · 保留 7 天</span><span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="App.showLedgerDoctor()">
+        <span class="menu-icon">🩺</span><span class="menu-text">账本自检<span style="display:block;font-size:10px;color:var(--t3);font-weight:400;margin-top:1px">重复 / 未来日期 / 异常金额 / 失效分类</span></span><span class="menu-right" id="doctorLabel" style="font-size:11px;color:var(--t3)">—</span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.toggleDemoData()">
         <span class="menu-icon">🧪</span><span class="menu-text">演示账本<span style="display:block;font-size:10px;color:var(--t3);font-weight:400;margin-top:1px">载入 48 笔示例，随时可清除</span></span><span class="mini-switch" id="demoSwitch"><i></i></span><span class="menu-arrow">›</span>
@@ -2310,6 +2332,92 @@ const App={
       (rows||'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有快照，记一笔账就会自动生成</p>')+
       '<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.manualSnapshot()">＋ 立即备份当前数据</button>';
     this.showModal(html);
+  },
+  // ===== 账本自检 =====
+  // 数据全在本机，没有服务端校验，唯一的兜底就是自己查自己。
+  // 重复导入、未来日期、失效分类引用、非法时间都会让统计悄悄算错，而且从界面上看不出来。
+  scanLedger(){
+    const recs=this.getRecords();
+    const cats=new Set([...EC,...IC,...this.getCustomCats().map(c=>c.k)]);
+    const today=dstr(new Date());
+    const out={dup:[],future:[],amount:[],cat:[],time:[]};
+    const seen=Object.create(null);
+    recs.forEach(r=>{
+      const key=[r.date,r.type,Number(r.amt).toFixed(2),(r.note||'').trim()].join('|');
+      if(seen[key])out.dup.push({keep:seen[key],drop:r});
+      else seen[key]=r;
+      if(r.date&&r.date>today)out.future.push(r);
+      const a=Number(r.amt);
+      if(!isFinite(a)||a<=0||a>1e6)out.amount.push(r);
+      if(r.cat&&!cats.has(r.cat))out.cat.push(r);
+      if(r.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))out.time.push(r);
+    });
+    return out;
+  },
+  _ledgerIssueCount(is){
+    return is.dup.length+is.future.length+is.amount.length+is.cat.length+is.time.length;
+  },
+  _ledgerSample(list,pick){
+    return list.slice(0,3).map(r=>{
+      const d=this.escapeHtml(r.date||'无日期');
+      const n=this.escapeHtml((r.note||this.getCatData(r.cat).n||'无备注').slice(0,12));
+      return d+' · '+n+' · ¥'+Number(r.amt||0).toFixed(2);
+    }).join('<br>');
+  },
+  showLedgerDoctor(){
+    const is=this.scanLedger();
+    const total=this._ledgerIssueCount(is);
+    const row=(icon,title,list,tip,fixable)=>list.length
+      ?'<div class="doc-row"><div class="doc-head"><span class="doc-ico">'+icon+'</span><b>'+title+'</b><span class="doc-num">'+list.length+' 项</span></div>'
+        +'<div class="doc-sample">'+this._ledgerSample(list)+'</div>'
+        +'<div class="doc-tip">'+tip+(fixable?'':' · <span style="color:var(--orange)">需你确认后手动改</span>')+'</div></div>'
+      :'';
+    const html='<h3>账本自检</h3>'
+      +'<p class="bak-lead">只在本机扫描，不上传任何数据。检查重复记录、未来日期、异常金额、失效分类与非法时间五类问题。</p>'
+      +'<div class="doc-summary '+(total?'warn':'ok')+'">'+(total?('发现 '+total+' 项待处理'):'✓ 账本结构正常，未发现问题')+'</div>'
+      +row('📄','重复记录',is.dup,'同日期、同方向、同金额、同备注，通常是同一张截图或同一份账单导入两次；修复保留最早一条',true)
+      +row('📅','未来日期',is.future,'记账日期晚于今天，会让本月统计虚高；修复为今天',true)
+      +row('💰','异常金额',is.amount,'金额为 0、负数或大于 100 万；程序无法替你猜正确金额，请在账单页点开这笔修改',false)
+      +row('🏷️','失效分类',is.cat,'自定义分类被删除后，旧记录还引用着它；修复为「未分类」',true)
+      +row('🕒','非法时间',is.time,'时间字段不是 HH:MM；修复为清空时间（按日期归类）',true)
+      +'<div style="display:flex;gap:10px;margin-top:16px">'
+      +'<button type="button" class="btn-primary" style="flex:1;background:var(--t2)" onclick="App.showLedgerDoctor()">重新检查</button>'
+      +(total?'<button type="button" class="btn-primary" style="flex:1" onclick="App.fixLedgerIssues()">一键修复可修项</button>':'')
+      +'</div>'
+      +'<p style="font-size:11px;color:var(--t3);margin:10px 0 0;line-height:1.7">修复前会自动覆盖当天快照，可在「数据备份与恢复」里回滚。</p>';
+    this.showModal(html);
+  },
+  fixLedgerIssues(){
+    const is=this.scanLedger();
+    const today=dstr(new Date());
+    const cats=new Set([...EC,...IC,...this.getCustomCats().map(c=>c.k)]);
+    const drop=new Set(is.dup.map(x=>x.drop.id));
+    const n={dup:0,future:0,cat:0,time:0};
+    // 修复前留底：直接覆盖当天快照，与「立即备份」同一份存储位，不额外占配额
+    try{
+      localStorage.setItem('xzb_snap_'+today,JSON.stringify({day:today,t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()}));
+    }catch(e){}
+    const out=[];
+    this.getRecords().forEach(r=>{
+      if(drop.has(r.id)){n.dup++;return}
+      let x=r,changed=false;
+      if(r.date&&r.date>today){x=Object.assign({},x,{date:today});changed=true;n.future++;}
+      if(r.cat&&!cats.has(r.cat)){x=Object.assign({},x,{cat:''});changed=true;n.cat++;}
+      if(x.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)){x=Object.assign({},x,{time:''});changed=true;n.time++;}
+      out.push(changed?x:r);
+    });
+    this.saveRecords(out);
+    this.renderBills();
+    const done=n.dup+n.future+n.cat+n.time;
+    this.showToast(done?('已修复 '+done+' 项，账本还剩 '+this._ledgerIssueCount(this.scanLedger())+' 项待确认'):'没有可自动修复的问题');
+    this.showLedgerDoctor();
+  },
+  renderDoctorLabel(){
+    const el=document.getElementById('doctorLabel');
+    if(!el)return;
+    const total=this._ledgerIssueCount(this.scanLedger());
+    el.textContent=total?(total+' 项待处理'):'正常';
+    el.style.color=total?'var(--orange)':'var(--t3)';
   },
   // 快照保留份数：账目越多单份越大，自动收紧，避免把 localStorage 配额吃满
   _snapKeep(){
@@ -4312,18 +4420,95 @@ const App={
   // ===== Bills Page =====
   _searchT:null,
   searchDebounced(){clearTimeout(this._searchT);this._searchT=setTimeout(()=>this.renderBills(),160)},
+  // ===== 搜索 2.0 =====
+  // 旧版是整串 includes：搜「打车 23」这种组合、搜「>100」的大额记录都搜不到，
+  // 空结果时还会显示「这里还空空的」，让人误以为账本被清空。
+  // 现在按空格切词、词间 AND，并支持 >100 / >=100 / <50 / =23.5 金额比较。
+  _searchTokens(){
+    const el=document.getElementById('searchInput');
+    const raw=el?el.value.trim().toLowerCase():'';
+    return raw?raw.split(/\s+/).filter(Boolean):[];
+  },
+  _matchSearch(r,tokens){
+    if(!tokens||!tokens.length)return true;
+    const cat=this.getCatData(r.cat);
+    const hay=(cat.n+' '+(r.note||'')+' '+r.amt+' '+cat.i).toLowerCase();
+    for(let i=0;i<tokens.length;i++){
+      const t=tokens[i];
+      const m=t.match(/^(>=|<=|>|<|=)\s*(\d+(?:\.\d+)?)$/);
+      if(m){
+        const v=Number(m[2]),a=Number(r.amt)||0,op=m[1];
+        const ok=op==='>'?a>v:op==='<'?a<v:op==='>='?a>=v:op==='<='?a<=v:a===v;
+        if(!ok)return false;
+      }else if(hay.indexOf(t)<0)return false;
+    }
+    return true;
+  },
+  // 命中词高亮：先按原文定位命中区间、合并重叠，再逐段转义输出。
+  // 反过来（先转义再正则替换）会把用户输入的 an/lt 之类词打进 &amp; 实体里，把实体拆坏。
+  _highlight(text,tokens){
+    const s=String(text==null?'':text);
+    if(!tokens||!tokens.length)return this.escapeHtml(s);
+    const low=s.toLowerCase(),ranges=[];
+    tokens.forEach(t=>{
+      if(!t)return;
+      const tl=t.toLowerCase();
+      let p=low.indexOf(tl);
+      while(p>=0){
+        ranges.push([p,p+t.length]);
+        p=low.indexOf(tl,p+tl.length);
+      }
+    });
+    if(!ranges.length)return this.escapeHtml(s);
+    ranges.sort((a,b)=>a[0]-b[0]);
+    const merged=[];
+    ranges.forEach(r=>{
+      const last=merged[merged.length-1];
+      if(last&&r[0]<=last[1])last[1]=Math.max(last[1],r[1]);
+      else merged.push([r[0],r[1]]);
+    });
+    let out='',pos=0;
+    merged.forEach(r=>{
+      out+=this.escapeHtml(s.slice(pos,r[0]))+'<mark class="q-hit">'+this.escapeHtml(s.slice(r[0],r[1]))+'</mark>';
+      pos=r[1];
+    });
+    return out+this.escapeHtml(s.slice(pos));
+  },
+  // 空状态分两种：真没数据 vs 搜索/筛选没命中。
+  // 旧版共用「这里还空空的」，搜索无结果时看起来像账本被清空，容易让人以为丢了账。
+  _renderBillEmpty(el,total,search,filterKey){
+    if(total>0){
+      const scope=search?('「'+search+'」'):'当前筛选';
+      el.innerHTML='<div class="empty-emoji">🔍</div>'
+        +'<div class="empty-text">没有匹配'+this.escapeHtml(scope)+'的记录</div>'
+        +'<div style="font-size:12px;color:var(--t2);margin-top:4px">账本里还有 '+total+' 笔，换个关键词或清除筛选</div>'
+        +'<button type="button" class="empty-reset" onclick="App._resetBillFilter()">清除搜索与筛选</button>';
+      return;
+    }
+    el.innerHTML='<div class="empty-emoji">📝</div>'
+      +'<div class="empty-text">这里还空空的</div>'
+      +'<div style="font-size:12px;color:var(--t2);margin-top:4px">记下第一笔，就能看到它出现在这里 ✨</div>'
+      +'<button type="button" onclick="App.showBillImport()" style="margin-top:14px;padding:10px 18px;border-radius:999px;border:none;background:linear-gradient(135deg,#07c160,#059e4e);color:#fff;font-family:inherit;font-size:13px;font-weight:600">🧾 从微信 / 支付宝账单导入</button>';
+  },
+  _resetBillFilter(){
+    const inp=document.getElementById('searchInput');
+    if(inp)inp.value='';
+    this.filterKey='all';
+    this.renderBills();
+  },
   renderBills(){
     const records=this.getRecords().slice().sort(recSort);
-    const search=document.getElementById('searchInput').value.toLowerCase().trim();
+    const tokens=this._searchTokens();
+    const search=tokens.join(' ');
     const filterKey=this.filterKey;
 
     let filtered=records;
     // Search
-    if(search){
-      filtered=filtered.filter(r=>{
-        const cat=this.getCatData(r.cat);
-        return (cat.n+' '+r.note+' '+r.amt).toLowerCase().includes(search);
-      });
+    if(tokens.length){
+      this._qTokens=tokens;
+      filtered=filtered.filter(r=>this._matchSearch(r,tokens));
+    }else{
+      this._qTokens=[];
     }
     // Filter
     if(filterKey==='today'){
@@ -4374,6 +4559,7 @@ const App={
     if(filtered.length===0){
       list.innerHTML='';
       empty.style.display='flex';
+      this._renderBillEmpty(empty,records.length,search,filterKey);
     }else{
       empty.style.display='none';
       // 少量记录才播逐条入场动画；上千条时 1500 个并发动画会把首屏卡死
@@ -4385,11 +4571,12 @@ const App={
         const moodIcon=r.mood?MOODS[r.mood]:'';
         const animStyle=animate?'animation-delay:'+Math.min(idx*35,500)+'ms':'animation:none';
         const timeBadge=this.formatTimeBadge(r.date,r.time);
-        const noteTxt=r.note?App.escapeHtml(r.note):'';
+        const q=this._qTokens||[];
+        const noteTxt=r.note?this._highlight(r.note,q):'';
         // 备注放到主标题行（分类名右侧），时间/心情留在副行：
         // 副行宽度固定且被时间徽标占去一半，备注放那里只能频繁截断
         const head=hasCat
-          ?'<div class="bill-cat">'+this.escapeHtml(cat.n)+(noteTxt?'<span class="bill-note">'+noteTxt+'</span>':'')+'</div>'
+          ?'<div class="bill-cat">'+this._highlight(cat.n,q)+(noteTxt?'<span class="bill-note">'+noteTxt+'</span>':'')+'</div>'
           :(noteTxt?'<div class="bill-cat">'+noteTxt+'</div>':'');
         return '<div class="bill-item" style="'+animStyle+'" onclick="App.enterEditById(\''+r.id+'\')">'+
           (hasCat?'<div class="bill-emoji" style="background:'+cat.bg+'">'+cat.i+'</div>':'')+
@@ -4414,7 +4601,8 @@ const App={
       };
       if(i<filtered.length)requestAnimationFrame(pump);
     }
-    document.getElementById('recordCount').textContent=filtered.length+' 条';
+    const rc=document.getElementById('recordCount');
+    if(rc)rc.textContent=(filtered.length===records.length?filtered.length:(filtered.length+' / '+records.length))+' 条';
   },
   _celebrateAnim(){
     const btn=document.querySelector('#btnSubmit');
@@ -6042,38 +6230,39 @@ const App={
     const raw=String(text||'');
     const lines=raw.split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
     // —— 金额 ——
-    let amt=0;
+    let amt=0,amtBy='';
     const pats=[
       /(?:实付|付款金额|支付金额|交易金额|消费金额|合计|总计|订单金额|金额)[：:\s]*[¥￥]?\s*([-+]?\d{1,7}(?:\.\d{1,2})?)/,
       /[¥￥]\s*([-+]?\d{1,7}(?:\.\d{1,2})?)/
     ];
     for(let i=0;i<pats.length&&!amt;i++){
       const m=raw.match(pats[i]);
-      if(m){const v=parseFloat(m[1].replace(/[^\d.]/g,''));if(v>0)amt=v;}
+      if(m){const v=parseFloat(m[1].replace(/[^\d.]/g,''));if(v>0){amt=v;amtBy=i===0?'字段':'¥ 标记';}}
     }
     if(!amt){
       // 支付宝/微信账单里金额常独立成行、带两位小数（-13.00 / 13.00 / +13.00）
       for(let i=0;i<lines.length;i++){
         const m=lines[i].match(/^[-\u2212+]?\s*([1-9]\d{0,5}\.\d{2})\s*$/);
-        if(m){amt=parseFloat(m[1]);break;}
+        if(m){amt=parseFloat(m[1]);amtBy='独立金额行';break;}
       }
     }
     if(!amt||!isFinite(amt)||amt<=0||amt>1e7)return null;
     // —— 日期 ——（严格校验，且不许未来日期）
     const today=dstr(new Date());
-    let date=today;
+    let date=today,dateHit=false;
     const dm=raw.match(/(20\d{2})\s*[-年\/.]\s*(\d{1,2})\s*[-月\/.]\s*(\d{1,2})/);
     if(dm){
       const c=dm[1]+'-'+('0'+dm[2]).slice(-2)+'-'+('0'+dm[3]).slice(-2);
-      if(/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=today&&c>='2000-01-01')date=c;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=today&&c>='2000-01-01'){date=c;dateHit=true;}
     }
     // —— 收支类型——：收款/退款到账算收入；支付/扣款算支出。
     // 旧版只靠分类反推方向，导致「微信收款到账」这类截图被记成支出
-    let type='expense';
+    let type='expense',typeWhy='默认按支出记录';
     const incomeRe=/(已收款|收款成功|收款到账|收款通知|到账通知|已入账|入账成功|退款成功|已退款|退回|红包(收款|入账)|收到.{0,6}(转账|红包|款项))/;
     const expenseRe=/(支付成功|付款成功|已支付|已付款|扣款|消费成功|支出|付款金额|支付金额|实付)/;
-    if(/(收\/?支|资金方向|收支)[：:\s]*收入/.test(raw))type='income';
-    else if(incomeRe.test(raw)&&!expenseRe.test(raw))type='income';
+    if(/(收\/?支|资金方向|收支)[：:\s]*收入/.test(raw)){type='income';typeWhy='命中「收支：收入」字段';}
+    else if(incomeRe.test(raw)&&!expenseRe.test(raw)){type='income';typeWhy='命中收款/退款语义，且无支付语义';}
+    else if(expenseRe.test(raw)){typeWhy='命中支付/扣款语义';}
     // —— 时间 ——：截图常带 12:30 / 12:30:45，取第一个合法时间（日期用横杠，不会误命中）
     let time='';
     const tm0=raw.match(/(?:^|[^\d])([01]?\d|2[0-3])[:：]([0-5]\d)(?::[0-5]\d)?(?!\d)/);
@@ -6089,15 +6278,37 @@ const App={
     }
     note=note.replace(/[<>]/g,'').replace(/\s+/g,' ').slice(0,30);
     // —— 分类 ——：先查商户分类记忆（用户上次改过的分类），再走关键词表
-    const cat=this.catForNote(note)||catByKeywords(raw);
+    const memCat=this.catForNote(note);
+    const cat=memCat||catByKeywords(raw);
+    const catWhy=memCat?'命中「认人记账」商户记忆':(cat?'命中分类关键词表':'未匹配到分类');
+    // —— 解析依据与置信度 ——
+    // 端侧识别最怕「看起来对、其实错了」：把每一步命中的规则摊开，让用户能逐项核对，
+    // 低置信度时明确提示，避免带着错误的金额/方向直接入账。
+    let conf=0.55;
+    if(amtBy==='字段')conf+=0.2;
+    else if(amtBy==='独立金额行')conf+=0.12;
+    else if(amtBy)conf+=0.06;
+    if(dateHit)conf+=0.1;
+    if(cat)conf+=0.08;
+    if(time)conf+=0.03;
+    if(note)conf+=0.02;
+    if(typeWhy==='默认按支出记录')conf-=0.04;
+    conf=Math.max(0.3,Math.min(0.97,Math.round(conf*100)/100));
+    const whyList=[
+      {k:'金额',v:'¥'+(Math.round(amt*100)/100).toFixed(2),d:amtBy==='字段'?'命中「实付 / 支付金额 / 合计」等结构化字段':(amtBy==='¥ 标记'?'命中 ¥ 货币符号':'取自独立金额行')},
+      {k:'日期',v:date,d:dateHit?'识别到完整年月日':'未识别到日期，按今天记录'},
+      {k:'收支',v:type==='income'?'收入':'支出',d:typeWhy},
+      {k:'分类',v:cat?this.getCatData(cat).n:'未分类',d:catWhy},
+      {k:'时间',v:time||'—',d:time?'识别到 HH:MM':'截图未带时间'}
+    ];
     if(!cat&&!note){
       // 文本含交易语义（钱确实动过）→ 金额已可信，分类留空让用户选，
       // 也比为猜一个分类去跑 90 秒小模型划算
       const strong=/(支付|转账|付款|交易|收款|消费|扣款|订单)/.test(raw);
-      if(strong)return {amount:Math.round(amt*100)/100,cat:'',date:date,note:'',type:type,time:time};
+      if(strong)return {amount:Math.round(amt*100)/100,cat:'',date:date,note:'',type:type,time:time,why:whyList,conf:conf,src:'rule'};
       return null;   // 金额之外的字段一点没提到 → 交 LLM
     }
-    return {amount:Math.round(amt*100)/100,cat:cat,date:date,note:note,type:type,time:time};
+    return {amount:Math.round(amt*100)/100,cat:cat,date:date,note:note,type:type,time:time,why:whyList,conf:conf,src:'rule'};
   },
   async _tryExtractFromImage(base64Data,mime){
     // 双锁统一：OCR 与对话/会诊共用 _aiLlm 单例，并发会互相污染 KV cache，必须串行
@@ -6115,7 +6326,7 @@ const App={
       if(rule){
         this._aiStatus('本地规则解析完成 · 未调用大模型','');
         if(!document.getElementById('ssStatus'))return;
-        this._aiShowResult(rule,text);
+        this._aiShowResult(rule,text,'rule');
         return;
       }
       await this._aiEnsureModel();
@@ -6124,7 +6335,7 @@ const App={
       if(!document.getElementById('ssStatus'))return; // 弹窗已关闭则放弃回填
       // 需求：识别结果要先弹窗展示识别内容（金额/日期/分类/备注 + OCR 原文），
       // 由用户确认后再决定「回填表单」还是「直接导入」——原「回填后手动记一笔」的流程完整保留
-      this._aiShowResult(p,text);
+      this._aiShowResult(p,text,'llm');
     }catch(e){
       console.error('[离线识别]',e);
       this._aiStatus('识别失败：'+((e&&e.message)?e.message:'未知错误')+'，可在下方手动填写后导入','err');
@@ -6133,7 +6344,7 @@ const App={
     }
   },
   // 识别结果弹窗：展示提取到的字段 + OCR 原文（可折叠），并提供回填 / 直接导入两条路
-  _aiShowResult(p,rawText){
+  _aiShowResult(p,rawText,src){
     if(!p){this.showToast('未识别到内容');return;}
     const cat=p.cat?this.getCatData(p.cat):null;   // 自定义分类也能正确显示；没识别出就留空，避免误标成「其他」
     const isInc=p.type==='income';
@@ -6141,6 +6352,19 @@ const App={
     const dateTxt=(p.date&&/^\d{4}-\d{2}-\d{2}$/.test(p.date))?p.date:'未识别（默认今天）';
     const raw=String(rawText||'').replace(/[<>&]/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
     const short=raw.length>220?raw.slice(0,220)+'…':raw;
+    // 解析依据：把「为什么是这个金额 / 方向 / 分类」摊开给用户核对，
+    // 并把置信度摆在明面上——端侧识别的可信度必须可判断，不能只给一个结果。
+    const why=p.why||[];
+    const conf=(typeof p.conf==='number')?p.conf:null;
+    const pct=conf!==null?Math.round(conf*100):null;
+    const low=pct!==null&&pct<75;
+    const srcTxt=src==='llm'?'端侧 Qwen2.5-0.5B 模型（离线推理）':'本地规则引擎（未调用大模型）';
+    const whyHtml='<div class="ai-why">'
+      +'<div class="ai-why-head"><span>解析依据</span>'+(pct!==null?'<span class="ai-conf'+(low?' low':'')+'">置信度 '+pct+'%</span>':'')+'</div>'
+      +why.map(w=>'<div class="ai-why-row"><b>'+this.escapeHtml(w.k)+'</b><span class="aiw-v">'+this.escapeHtml(String(w.v))+'</span><span class="aiw-d">'+this.escapeHtml(w.d||'')+'</span></div>').join('')
+      +'<div class="ai-why-src">来源：'+srcTxt+' · 推理全程零网络请求</div>'
+      +'</div>'
+      +(low?'<p class="ai-warn">置信度偏低：请重点核对金额与收支方向，错一笔会影响整月统计。</p>':'');
     const html='<h3>🔍 识别结果</h3>'+
       '<div style="display:grid;grid-template-columns:auto 1fr;gap:9px 14px;background:var(--glass-bg);border-radius:12px;padding:14px;font-size:14px;margin-bottom:12px">'+
       '<span style="color:var(--t2)">类型</span><b style="color:'+amtColor+'">'+(isInc?'＋ 收入':'－ 支出')+'</b>'+
@@ -6149,6 +6373,7 @@ const App={
       '<span style="color:var(--t2)">分类</span><b>'+(cat?cat.i+' '+cat.n:'—')+'</b>'+
       '<span style="color:var(--t2)">备注</span><b>'+(p.note?this.escapeHtml(String(p.note).slice(0,40)):'—')+'</b>'+
       '</div>'+
+      whyHtml+
       (short?'<details style="margin-bottom:12px"><summary style="font-size:12px;color:var(--t2);cursor:pointer;padding:6px 0">查看 OCR 识别原文</summary>'+
         '<div style="font-size:12px;color:var(--t3);line-height:1.7;max-height:150px;overflow:auto;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all">'+short+'</div></details>':'')+
       '<p style="font-size:12px;color:var(--t3);margin:0 0 12px;line-height:1.7">以上内容由端侧 AI 离线提取，请核对后再操作。</p>'+
@@ -6947,6 +7172,7 @@ const App={
     this.renderAchievements();
     this.renderGoals();
     this.renderBudgetLabel();
+    this.renderDoctorLabel();
     this.renderSubsLabel();
     this.renderLoansLabel();
     this.renderWishesLabel();
