@@ -102,6 +102,9 @@ body.dk{--bg:#0C0C12;--bg-top:#0E0E17;--bg-bottom:#08080D;--card:#1A1A21;--card2
 
 /* ===== Reset & Base ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* 键盘可达性：仅键盘导航时显示焦点环，鼠标/触摸点击不受影响 */
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px}
+.modal:focus,.modal:focus-visible{outline:none}
 .tabnum{font-variant-numeric:tabular-nums}
 html{font-size:16px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;overscroll-behavior:none;min-height:100vh;transition:background-color .25s ease,color .25s ease;-webkit-font-smoothing:antialiased}
@@ -481,6 +484,11 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 .search-box:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.12)}
 .search-box input{flex:1;font-size:15px;color:var(--text);background:transparent}
 .search-box .search-icon{font-size:16px;color:var(--t3)}
+.search-box input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.search-box .search-clear{display:none;width:22px;height:22px;flex-shrink:0;border-radius:50%;border:none;
+  background:var(--glass-bg-strong);color:var(--t2);font-size:11px;line-height:1;align-items:center;justify-content:center}
+.search-box.has-q .search-clear{display:flex}
+.search-box .search-clear:active{transform:scale(.9)}
 
 .filter-tags{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .filter-tags::-webkit-scrollbar{display:none}
@@ -1839,9 +1847,10 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
     <!-- Page 2: Bills -->
     <div class="page" id="page-bills">
       <div class="page-fade" aria-hidden="true"><i class="pf-a"></i><i class="pf-b"></i><i class="pf-c"></i><i class="pf-d"></i></div>
-      <div class="search-box">
+      <div class="search-box" id="searchBox">
         <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="搜索记录..." oninput="App.searchDebounced()">
+        <input type="search" id="searchInput" placeholder="搜备注 / 分类 / 金额，如「打车 23」「&gt;100」" enterkeyhint="search" oninput="App.searchDebounced()">
+        <button type="button" class="search-clear" id="searchClear" aria-label="清除搜索" onclick="App._resetBillFilter()">✕</button>
       </div>
       <div class="filter-tags" id="filterTags"></div>
       <div class="bill-list" id="billList"></div>
@@ -2034,7 +2043,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v5.0</div>
+        <div class="author-ver">碎银记 v5.1</div>
       </div>
     </div>
   </div>
@@ -2063,7 +2072,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
   </button>
 
   <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
   <!-- Modal Overlay -->
   <div class="modal-overlay" id="modalOverlay" onclick="App._overlayTap(event)"><!-- 裁切进行中(_crop非空)禁止遮罩误关，防止拖图时指尖滑出丢掉裁切 -->
@@ -2343,7 +2352,9 @@ const App={
     const out={dup:[],future:[],amount:[],cat:[],time:[]};
     const seen=Object.create(null);
     recs.forEach(r=>{
-      const key=[r.date,r.type,Number(r.amt).toFixed(2),(r.note||'').trim()].join('|');
+      // 重复判定必须带上时间：同一天吃两顿同样价格的午饭是真实场景，
+      // 只有「日期+时间+方向+金额+备注」全同才算重复，避免把真账当垃圾删掉
+      const key=[r.date,r.time||'',r.type,Number(r.amt).toFixed(2),(r.note||'').trim()].join('|');
       if(seen[key])out.dup.push({keep:seen[key],drop:r});
       else seen[key]=r;
       if(r.date&&r.date>today)out.future.push(r);
@@ -2375,7 +2386,7 @@ const App={
     const html='<h3>账本自检</h3>'
       +'<p class="bak-lead">只在本机扫描，不上传任何数据。检查重复记录、未来日期、异常金额、失效分类与非法时间五类问题。</p>'
       +'<div class="doc-summary '+(total?'warn':'ok')+'">'+(total?('发现 '+total+' 项待处理'):'✓ 账本结构正常，未发现问题')+'</div>'
-      +row('📄','重复记录',is.dup,'同日期、同方向、同金额、同备注，通常是同一张截图或同一份账单导入两次；修复保留最早一条',true)
+      +row('📄','重复记录',is.dup.map(x=>x.drop),'同日期、同时间、同方向、同金额、同备注，通常是同一张截图或同一份账单导入两次；修复保留最早一条',true)
       +row('📅','未来日期',is.future,'记账日期晚于今天，会让本月统计虚高；修复为今天',true)
       +row('💰','异常金额',is.amount,'金额为 0、负数或大于 100 万；程序无法替你猜正确金额，请在账单页点开这笔修改',false)
       +row('🏷️','失效分类',is.cat,'自定义分类被删除后，旧记录还引用着它；修复为「未分类」',true)
@@ -2391,23 +2402,31 @@ const App={
     const is=this.scanLedger();
     const today=dstr(new Date());
     const cats=new Set([...EC,...IC,...this.getCustomCats().map(c=>c.k)]);
-    const drop=new Set(is.dup.map(x=>x.drop.id));
     const n={dup:0,future:0,cat:0,time:0};
     // 修复前留底：直接覆盖当天快照，与「立即备份」同一份存储位，不额外占配额
     try{
       localStorage.setItem('xzb_snap_'+today,JSON.stringify({day:today,t:Date.now(),r:this.getRecords(),s:this.getSettings(),u:this.getUser()}));
     }catch(e){}
-    const out=[];
+    // 第一遍做规范化（未来日期 / 失效分类 / 非法时间），第二遍才去重。
+    // 顺序不能反：一条 2099 年的记录改成今天后会和新记录变得一模一样，
+    // 先查重会漏掉这种「修完才产生的重复」。
+    const norm=[];
     this.getRecords().forEach(r=>{
-      if(drop.has(r.id)){n.dup++;return}
       let x=r,changed=false;
       if(r.date&&r.date>today){x=Object.assign({},x,{date:today});changed=true;n.future++;}
       if(r.cat&&!cats.has(r.cat)){x=Object.assign({},x,{cat:''});changed=true;n.cat++;}
       if(x.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)){x=Object.assign({},x,{time:''});changed=true;n.time++;}
-      out.push(changed?x:r);
+      norm.push(changed?x:r);
+    });
+    const seen=Object.create(null),out=[];
+    norm.forEach(r=>{
+      const key=[r.date,r.time||'',r.type,Number(r.amt).toFixed(2),(r.note||'').trim()].join('|');
+      if(seen[key]){n.dup++;return}
+      seen[key]=1;out.push(r);
     });
     this.saveRecords(out);
     this.renderBills();
+    this.renderDoctorLabel();
     const done=n.dup+n.future+n.cat+n.time;
     this.showToast(done?('已修复 '+done+' 项，账本还剩 '+this._ledgerIssueCount(this.scanLedger())+' 项待确认'):'没有可自动修复的问题');
     this.showLedgerDoctor();
@@ -2884,7 +2903,7 @@ const App={
 
   // ===== Welcome Announcement =====
   _showWelcome(force){
-    const ver='5.0.0';
+    const ver='5.1.0';
     const s=this.getSettings();
     if(!force&&s.welcomeVer===ver)return;
     const open=()=>this.showModal(this._welcomeHTML(),'tall');
@@ -2929,7 +2948,7 @@ const App={
       '</div></div>'+
 
       '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:6px 12px;margin-bottom:7px;border:1px solid rgba(98,89,214,.15);font-size:11px;line-height:1.6;color:var(--t2)">'+
-      '<b style="color:var(--p)">🆕 v5.0 国赛版</b> · AI 全链路加固 · 🎈 悬浮球贴边半隐藏 · 介绍页更紧凑'+
+      '<b style="color:var(--p)">🆕 v5.1 国赛参赛版</b> · 账本自检 · 搜索多词与金额筛选 · 识别结果可逐项核对'+
       '</div>'+
 
       '<div style="background:var(--glass-bg);border-radius:12px;padding:5px 6px;margin-bottom:8px;border:1px solid var(--glass-border)">'+
@@ -3976,6 +3995,16 @@ const App={
       '<span class="modal-title">'+title+'</span>'+
       '<button class="modal-close" onclick="App.closeModal()">✕</button>'+
       '</div><div class="modal-body">'+bodyHtml+'</div>';
+    // 无障碍：弹层声明为对话框并接管焦点，屏幕阅读器能读到标题，Tab 不再跑到背景页面
+    c.setAttribute('role','dialog');
+    c.setAttribute('aria-modal','true');
+    c.setAttribute('tabindex','-1');
+    if(title)c.setAttribute('aria-label',title);
+    const mclose=c.querySelector('.modal-close');
+    if(mclose)mclose.setAttribute('aria-label','关闭');
+    this._lastFocus=document.activeElement;
+    // 焦点落在弹层容器而不是输入框：手机上打开弹窗不会立刻弹出键盘
+    setTimeout(()=>{try{c.focus({preventScroll:true})}catch(e){}},60);
     document.body.style.overflow='hidden';
   },
   // 遮罩点击关闭：只认「点在遮罩本身」，且弹窗刚打开的一小段时间内忽略——
@@ -4017,6 +4046,10 @@ const App={
     document.body.style.overflow='';
     if(this._modalTimer)clearTimeout(this._modalTimer); // 竞态：关闭后立刻开新弹窗时，旧定时器会把新弹窗的 show 类也摘掉
     this._modalTimer=setTimeout(()=>{o.classList.remove('show','closing')},200);
+    // 关窗后把焦点还给打开它的元素（悬浮球 / 列表按钮），键盘与读屏用户不会丢失位置
+    const back=this._lastFocus;
+    this._lastFocus=null;
+    if(back&&back.focus){try{back.focus({preventScroll:true})}catch(e){}}
   },
 
   // ===== Record Page =====
@@ -4501,6 +4534,8 @@ const App={
     const tokens=this._searchTokens();
     const search=tokens.join(' ');
     const filterKey=this.filterKey;
+    const sbox=document.getElementById('searchBox');
+    if(sbox)sbox.classList.toggle('has-q',!!search);
 
     let filtered=records;
     // Search
@@ -4562,6 +4597,7 @@ const App={
       this._renderBillEmpty(empty,records.length,search,filterKey);
     }else{
       empty.style.display='none';
+      if(empty.innerHTML)empty.innerHTML='';
       // 少量记录才播逐条入场动画；上千条时 1500 个并发动画会把首屏卡死
       const animate=filtered.length<=40;
       this._tb={today:dstr(new Date()),yesterday:dstr(new Date(Date.now()-86400000))};  // 时间徽标日期按次刷新
