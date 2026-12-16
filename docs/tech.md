@@ -1,6 +1,6 @@
 # 碎银记 技术文档
 
-**版本**：v5.0（国赛参赛版）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
+**版本**：v5.1（国赛参赛版，versionCode 74）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
 **作品形态**：Android APK + 单文件网页版　|　**代码仓库**：github.com/wangnichen/sui-yin-ji
 
 ---
@@ -9,7 +9,9 @@
 
 碎银记是一款纯本地运行的记账应用。它不要求注册、不连接云端、不引入前端框架，账本数据只写入设备本地的 localStorage，卸载即删除。应用把 OCR 与语言模型直接放进手机：拍一张小票即可识别金额与分类，说一句「昨天打车花了 23」即可生成账目，AI 理财报告与三师会诊全部在本机推理，断网可用。
 
-本文档说明其技术架构、核心实现、Prompt 与 AI 协同过程、可复现性与工程化取舍，供评审复现与核查。
+v5.1 在保持上述架构不变的前提下，补上了「可解释」与「可自愈」两件事：搜索支持多词与金额比较；账本自检能在本机找出五类脏数据并可回滚修复；AI 解析结果展示依据、置信度与来源；今日碎语把「记账」变成有反馈的习惯。
+
+本文档说明其技术架构、核心实现、意图控制与 AI 协同过程、可复现性与工程化取舍，供评审复现与核查。
 
 ## 2. 运行形态与总体架构
 
@@ -20,7 +22,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（约 10285 行、597KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 469MB 模型塞进 HTML。
+主程序为单文件 `index.html`（约 10,638 行、620KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 469MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -243,9 +245,77 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 - 降级：`body.lg-lite` 下四带半径减半（12/7/4px，最弱带隐藏）；`body.perf-low` 彻底移除合成层，只留不透明度渐变；不支持 `backdrop-filter` 的 WebView 用 `@supports not` 回退为渐变蒙层；横屏与 320 宽下 `--topbar-h` 同步收缩
 - 在线介绍页复用同一方案：`.nav-fade` 4 层模糊带 + `::before` tint 渐变，并把 `@supports` 回退放在深色媒体查询之前，避免回退样式覆盖深色配色；另加阅读进度条、分区滚动入场（尊重 `prefers-reduced-motion`）、数据数字滚动与导航当前分区高亮，全部原生 JS、零外部请求
 
+### 4.17 搜索 2.0：把自然条件翻译成过滤谓词（v5.1）
+
+账单搜索从「子串匹配」升级为「条件解析」。输入先经 `_searchTokens()` 切成 token，再逐条匹配 `_matchSearch()`：
+
+| 输入形态 | 解析结果 | 说明 |
+| --- | --- | --- |
+| `打车` | 关键词 | 在分类名、备注、金额文本中匹配 |
+| `打车 周三` | 关键词 AND 关键词 | 多词之间取交集，词序不限 |
+| `>100` `&lt;50` `&gt;=` `&lt;=` | 金额比较 | 按绝对值比较，可与关键词混用 |
+| `>50 午饭` | 金额 + 关键词 | 同时满足才命中 |
+
+命中文本用 `<mark class="q-hit">` 高亮，列表下方显示 `x / total 条`。空态分两种：账本本身没有数据时提示去记一笔；有数据但条件没命中时提供「清除条件」按钮，避免用户误以为账本丢了。
+
+### 4.18 账本自检：可回滚的数据修复（v5.1）
+
+`scanLedger()` 只在本机遍历账本，输出五类问题：
+
+| 类型 | 判定 | 修复策略 |
+| --- | --- | --- |
+| 重复记录 | 日期 + 时间 + 方向 + 金额 + 备注 五元组同时相同 | 保留最早一条 |
+| 未来日期 | 日期晚于今天 | 改为今天 |
+| 异常金额 | 金额 ≤ 0、非数字或超出合理区间 | 只报告，不自动修改 |
+| 失效分类 | 分类 id 不在当前分类表中 | 归入未分类 |
+| 非法时间 | 时间字段无法解析 | 规范化为空时间 |
+
+关键顺序：`fixLedgerIssues()` 先规范化（补默认字段、清洗 NaN 与非法时间），再去重——否则规范化之后才相等的两条记录会残留，用户需要点两次修复才能清干净。修复前自动覆盖当天快照，可在「数据备份与恢复」中回滚。「我的」页右侧直接显示待处理数量。
+
+### 4.19 今日碎语：零成本的反馈层（v5.1）
+
+`_dayNoteLines()` 用当天账本、昨天同日数据、连续天数、预算节奏与心情生成候选文案，`renderDayNote()` 按「日期种子 + 轮播序号」取其中一条，因此同一天内容固定、点击可换。DOM 写入带签名缓存（日期 + 记录数 + 存储签名 + 序号），账目不变时完全不重排。
+
+它不调用模型、不发网络请求，成本约等于一次数组遍历，却把「记完就走」变成「记完想看一眼」。
+
+### 4.20 AI 解析可解释 + 无障碍（v5.1）
+
+- 解析结果结构为 `{why[], conf, src}`：依据逐条列出（时间词、金额词、分类词典命中），置信度低于 75% 时用橙色确认态并聚焦金额输入框，`src` 区分「本地规则引擎」与「端侧 Qwen2.5-0.5B」；结果只预填表单，不直接写账本。
+- 弹层补 `role="dialog"` / `aria-modal` / `aria-label`，打开时把焦点移入、关闭时归还触发元素；仅键盘导航时显示 `:focus-visible` 焦点环；toast 使用 `role="status" aria-live="polite"` 并移到底部，避免遮挡今日收支。
+- `checkStreak()` 增加签名缓存，滚动与输入时不再重复计算连续天数。
+
 ## 5. Prompt 与 AI 协同过程
 
-完整对话记录见 `docs/06-ai-log.md`，以下为四条主线的摘要。
+### 5.1 意图控制：五道闸门
+
+AI 参与了这个项目的方案、代码、文案与自测脚本。但「让 AI 写代码」与「让 AI 在约束里写代码」是两件事——前者会得到一堆正确却不能用（联网、要构建、要依赖）的方案。因此每一次对话的第一段固定写死五条硬约束，任何一条不满足就退回重做。
+
+<div style="border:1px solid #d9d6ea;border-radius:10px;padding:14px 16px;background:#faf9fe;margin:6px 0 8px;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<div style="font-size:11px;letter-spacing:.14em;color:#6a6680;margin-bottom:10px">意图控制链路 · 每一步都可被验证</div>
+<div style="display:flex;gap:6px;align-items:stretch;flex-wrap:nowrap">
+<div style="flex:1 1 0;min-width:0;border:1px solid #d9d6ea;border-radius:8px;padding:9px;background:#fff"><div style="font-size:10px;color:#5b51d8;letter-spacing:.1em">01</div><b style="font-size:11.5px">意图</b><div style="font-size:10px;color:#5c5870;line-height:1.5;margin-top:3px">先写「用户要解决什么」，能不用模型就不用</div></div>
+<div style="align-self:center;color:#a9a5b8;font-size:11px">→</div>
+<div style="flex:1 1 0;min-width:0;border:1px solid #d9d6ea;border-radius:8px;padding:9px;background:#fff"><div style="font-size:10px;color:#5b51d8;letter-spacing:.1em">02</div><b style="font-size:11.5px">约束闸门</b><div style="font-size:10px;color:#5c5870;line-height:1.5;margin-top:3px">五条硬约束写进提示词前置，不满足即退回</div></div>
+<div style="align-self:center;color:#a9a5b8;font-size:11px">→</div>
+<div style="flex:1 1 0;min-width:0;border:1px solid #d9d6ea;border-radius:8px;padding:9px;background:#fff"><div style="font-size:10px;color:#5b51d8;letter-spacing:.1em">03</div><b style="font-size:11.5px">分派</b><div style="font-size:10px;color:#5c5870;line-height:1.5;margin-top:3px">规则引擎优先，未命中才交给端侧模型</div></div>
+<div style="align-self:center;color:#a9a5b8;font-size:11px">→</div>
+<div style="flex:1 1 0;min-width:0;border:1px solid #d9d6ea;border-radius:8px;padding:9px;background:#fff"><div style="font-size:10px;color:#5b51d8;letter-spacing:.1em">04</div><b style="font-size:11.5px">校验</b><div style="font-size:10px;color:#5c5870;line-height:1.5;margin-top:3px">功能自测 + 2000 条压测 + 飞行模式 + 零报错</div></div>
+<div style="align-self:center;color:#a9a5b8;font-size:11px">→</div>
+<div style="flex:1 1 0;min-width:0;border:1px solid #d9d6ea;border-radius:8px;padding:9px;background:#f2f0fb"><div style="font-size:10px;color:#5b51d8;letter-spacing:.1em">05</div><b style="font-size:11.5px">交付</b><div style="font-size:10px;color:#5c5870;line-height:1.5;margin-top:3px">可解释输出 + 一次可追溯提交</div></div>
+</div>
+</div>
+
+| 闸门 | 具体要求 | 违反时的处理 | 落地证据 |
+| --- | --- | --- | --- |
+| 零外部请求 | 不引入 CDN、字体、图标库、云端 API、埋点 | 方案直接废弃，重新提问 | 控制台网络面板零业务请求 |
+| 数据不出设备 | 账目只写 localStorage 与本地文件 | 改成端侧推理或本地规则 | 全仓检索无业务上传调用 |
+| 单文件可运行 | 前端保持一个 `index.html`，不引入构建 | 拒绝拆分与打包方案 | 620KB 单文件 |
+| 断网可用 | 模型随包分发；不可用时降级 | 增加本地规则与手动回退 | 飞行模式实测 |
+| 可回滚 | 自动改数据前先存快照 | 增加快照与恢复入口 | 账本自检修复前快照 |
+
+### 5.2 三条主线的迭代摘要
+
+完整对话记录见 `docs/06-ai-log.md`，三组核心功能的逐轮 Prompt 见 `docs/10-prompts.md`。
 
 | 迭代 | 原始问题 | Prompt 要点 | AI 输出 | 人工纠偏与验证 |
 | --- | --- | --- | --- | --- |
@@ -254,6 +324,9 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 | 3. AI 悬浮球 | 需要一个常驻入口聚合 AI 能力 | 要求点开即六入口、液态玻璃、不额外占 GPU | 单元素球体 + `contain` + 反光降级 + 弹层接力 | 390/320/深色三档回归，六卡完整、零 error、零外部请求 |
 | 4. 参赛材料 | 省赛/国赛材料齐备、可复现 | 对照官方清单逐项核对，缺什么补什么 | 材料清单、AI 对话记录、复现声明、发布流水线 | 版本号、截图、APK 包内页面 MD5 三方对齐 |
 | 5. 命名与场景 | 仓库命名杂乱、缺少 AA 与冲动消费场景 | 只留「阶段名 + vX.Y」，功能要能形成闭环 | 版本里程碑体系、AA 分账、心愿冷静期 | 全仓编号清零；两条新链路自动化回归通过 |
+| 6. 端侧 OCR | 拍照记账不许联网 | 模型随包、本地推理、失败回退、单文件 | ONNX Runtime Web + PP-OCRv6 tiny | 六步流程拆分；飞行模式可用；识别只预填不直接入账 |
+| 7. 意图解析 | 每句话都走模型，慢且不可解释 | 规则优先、模型兜底、输出带依据与置信度 | 本地规则引擎 + 严格 JSON | 低置信度橙色确认；来源字段区分规则/模型 |
+| 8. 账本自检 | AI 按金额判重导致误删 | 五元组判重、异常金额只报告、修复前快照 | 五类检查 + 一键修复 | 注入 2 条脏数据检出 2/2，修复后回到 48 条 |
 
 协同方式不是「让 AI 一次写完」，而是：**先给可验证的现象与约束，再要最小改动，最后用数据验收**。每次 AI 输出都必须落到一个可复现的检查上（尺寸、帧耗时、console 错误、MD5），否则不合并。
 
@@ -297,7 +370,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='73'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='74' versionName='5.1'
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致
@@ -311,7 +384,7 @@ md5sum index.html                                       # 两行一致
 - **性能预算**：滚动帧耗时中位 ≤16.7ms、p90 ≤20ms；首屏 DOMContentLoaded <500ms；DOM 节点 <600；常驻玻璃层 ≤6。
 - **降级优先**：任何视觉增强都有对应的关闭路径，低端机、后台、减少动态、高对比度四种场景均验证过。
 - **隐私**：无账号、无遥测、无上报；模型与账本都在本机；卸载即删除。
-- **可维护**：单文件意味着改一处即可验证全链路，但也要求严格的分区注释与版本记录；仓库保留 60+ 次细粒度提交，每次对应一个功能或一次 AI 协同。
+- **可维护**：单文件意味着改一处即可验证全链路，但也要求严格的分区注释与版本记录；仓库保留 130+ 次细粒度提交，每次对应一个功能或一次 AI 协同。
 
 ## 8. 测试与实测
 
@@ -324,6 +397,10 @@ md5sum index.html                                       # 两行一致
 | AA 分账 | 300 元 4 人 + 20 附加费 → 每人 80.00、垫付待收 240.00；两条落账路径金额正确 |
 | 心愿冷静期 | 冷却倒计时、放弃累计省钱、到期入账三条路径均正确 |
 | 悬浮球滚动 | 滚动中 `orb-scroll` 生效，停滚 500ms 恢复，拖拽中不触发 |
+| 搜索 2.0（v5.1） | `>20` 命中 21/48 条；`打车` 命中 2/48 条并高亮；空结果区分两种空态 |
+| 账本自检（v5.1） | 注入 1 条重复 + 1 条 2099 年日期 → 检出 2/2；修复后回到 48 条；二次检查 0 |
+| 今日碎语（v5.1） | 与今日收支同源（¥86.50），点击换句正常，同日固定 |
+| 2000 条账目压测 | 账单渲染 4.6–7.3ms，搜索 ~3ms，统计 ~40ms，页面切换 ~20ms，DOM 735 节点 |
 | console | 零 error |
 | 网络 | 零外部请求，零失败请求 |
 | 滚动帧耗时 | 中位 16.7ms，p90 16.9ms，最大 19.9ms |
@@ -335,19 +412,29 @@ md5sum index.html                                       # 两行一致
 - iOS Safari 的 `backdrop-filter` 与固定定位组合偶有闪烁，Dock 因此不使用边缘折射环。
 - 极低端机（1GB 内存、4 核以下）关闭全部模糊后为实底界面，功能完整但无玻璃效果。
 - 签名 keystore 不随仓库分发，评审重新构建需自备 keystore；不影响对已发布 APK 的安装与体验。
+- v5.1 使用新建发布证书，与 v5.0 及更早版本不是同一把密钥，覆盖安装前需先导出 JSON 备份。
+- 网页版不含 469MB 端侧模型：记账、统计、预算、搜索、账本自检、今日碎语与财务体检均可用，AI 对话与拍照识别需安装 APK。
 
 ## 附录 A：仓库结构
 
 ```
-index.html                 主程序（单文件）
-build_apk.sh               无 Gradle 构建脚本
+index.html                 主程序（单文件，约 10,638 行）
+build_apk.sh               无 Gradle 构建脚本（aapt2 → javac → d8 → apksigner）
 android/                   原生壳、资源、assets
   app/src/main/assets/offline-ai/
-                            AI 运行时、OCR 模型、LLM 权重
-docs/                      技术文档、性能说明、Prompt 历史
-docs/                   提交材料与截图
+                           AI 运行时、OCR 模型、LLM 权重
+docs/                      技术文档、复现指南、Prompt 历史、介绍页
+  00-guide.md              参赛材料清单与提交检查
+  05-script.md             5 分钟演示解说词
+  06-ai-log.md             十五个完整 AI 迭代
+  07-reproduce.md          10 分钟极速复现与一致性校验
+  09-intro.html            作品介绍页（自包含，可离线打开）
+  10-prompts.md            三组核心功能的 Prompt 迭代记录
+  tech.md / tech.pdf       技术文档与本 PDF
+screenshots/               24 张 390×844 真机尺寸截图
+demo/                      演示字幕
 CHANGELOG.md               版本记录（现象 / 根因 / 修复 / 实测）
-README.md                  项目说明与复现指南
+README.md                  项目说明与评审快速通道
 ```
 
 ## 附录 B：术语
