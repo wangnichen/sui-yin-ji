@@ -29,3 +29,9 @@ node_modules/
 
 # 评审/上传附件与临时材料，不入库（含竞赛要求截图等原始素材）
 .attachments/
+
+# 交付产物（体积大，只随 Release 发布，不入库）
+碎银记V*.html
+碎银记V*.zip
+*-contest-materials.zip
+SuiYinJi_v*.apk
