@@ -407,6 +407,15 @@ body.dk .type-toggle .tt-slider{background:#3C3C49;border-color:rgba(255,255,255
 body.dk .ts-expense{color:#FF6961}
 body.dk .ts-income{color:#32D74B}
 .ts-divider{width:1px;height:30px;background:var(--border)}
+/* 今日碎语：一条轻量玻璃短语，把今天的账翻成人话；点一下换一句 */
+.day-note{position:relative;margin:0 0 14px;padding:9px 14px 9px 15px;border-radius:14px;
+  border:1px solid var(--glass-border);background:var(--glass-bg);
+  font-size:12.5px;line-height:1.6;color:var(--t2);
+  transition:transform .2s var(--spring-bounce),border-color .2s}
+.day-note::before{content:'';position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(var(--p),var(--p2))}
+.day-note:active{transform:scale(.985);border-color:var(--p)}
+.day-note:empty{display:none}
 .type-toggle button{position:relative;z-index:1;flex:1;padding:10px;border:none;border-radius:calc(var(--r) - 2px);font-size:15px;font-weight:600;background:transparent;color:var(--t2);cursor:pointer;transition:color .3s var(--spring-bounce);touch-action:none}
 .type-toggle button.active{background:transparent;color:var(--p);box-shadow:none}
 
@@ -1715,6 +1724,12 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
 .aiw-d{color:var(--t3);font-size:11px;flex:1;min-width:0}
 .ai-why-src{font-size:10.5px;color:var(--t3);margin-top:6px;padding-top:6px;border-top:1px dashed var(--glass-border)}
 .ai-warn{font-size:11.5px;color:var(--orange);line-height:1.6;margin:-4px 0 10px}
+.doc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.doc-actions.single{grid-template-columns:1fr}
+.doc-btn{height:44px;border-radius:14px;border:none;font-family:inherit;font-size:13.5px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 6px 16px rgba(98,89,214,.24);cursor:pointer}
+.doc-btn.ghost{background:var(--glass-bg);color:var(--p);border:1px solid var(--glass-border);box-shadow:none}
+.doc-btn:active{transform:scale(.97)}
 /* ===== 订阅管家：每月固定扣款清单 ===== */
 .sub-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .sub-main{flex:1;min-width:0}
@@ -1780,6 +1795,9 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
         <button class="expense active" onclick="App.setType('expense')">支出</button>
         <button class="income" onclick="App.setType('income')">收入</button>
       </div>
+      <!-- 今日碎语：把今天的账翻成一句人话。纯本地规则生成，不调用模型、不发请求；
+           点一下换一句，同一天内顺序固定，不会每次刷新都变 -->
+      <div class="day-note" id="dayNote" role="button" tabindex="0" aria-label="今日碎语，点击换一句" onclick="App.nextDayNote()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.nextDayNote()}"></div>
       <!-- 技巧提示轮播条：点一下换下一条，过几秒自动换 -->
       <div class="tip-ticker" id="tipTicker" role="button" tabindex="0" aria-label="功能小技巧，点击切换下一条">
         <span class="tip-badge">✦</span>
@@ -2391,11 +2409,11 @@ const App={
       +row('💰','异常金额',is.amount,'金额为 0、负数或大于 100 万；程序无法替你猜正确金额，请在账单页点开这笔修改',false)
       +row('🏷️','失效分类',is.cat,'自定义分类被删除后，旧记录还引用着它；修复为「未分类」',true)
       +row('🕒','非法时间',is.time,'时间字段不是 HH:MM；修复为清空时间（按日期归类）',true)
-      +'<div style="display:flex;gap:10px;margin-top:16px">'
-      +'<button type="button" class="btn-primary" style="flex:1;background:var(--t2)" onclick="App.showLedgerDoctor()">重新检查</button>'
-      +(total?'<button type="button" class="btn-primary" style="flex:1" onclick="App.fixLedgerIssues()">一键修复可修项</button>':'')
-      +'</div>'
-      +'<p style="font-size:11px;color:var(--t3);margin:10px 0 0;line-height:1.7">修复前会自动覆盖当天快照，可在「数据备份与恢复」里回滚。</p>';
+      +'<div class="doc-actions'+(total?'':' single')+'">'
+      +(total?'<button type="button" class="doc-btn ghost" onclick="App.showLedgerDoctor()">重新检查</button>'
+        +'<button type="button" class="doc-btn" onclick="App.fixLedgerIssues()">一键修复</button>'
+        :'<button type="button" class="doc-btn ghost" onclick="App.showLedgerDoctor()">重新检查</button>')
+      +'</div>'+      +'<p style="font-size:11px;color:var(--t3);margin:10px 0 0;line-height:1.7">修复前会自动覆盖当天快照，可在「数据备份与恢复」里回滚。</p>';
     this.showModal(html);
   },
   fixLedgerIssues(){
@@ -2792,7 +2810,9 @@ const App={
     }):r;
     return this._recs;
   },
-  saveRecords(r){this._save('r',r)},
+  // 账本一变就顺手刷新「今日碎语」：它带有内容签名缓存，数据没变时是一次字符串比较，
+  // 不会因为每次保存都重排 DOM
+  saveRecords(r){this._save('r',r);this.renderDayNote()},
   getSettings(){return this._load('s',{budget:0,goals:[]})},
   saveSettings(s){this._save('s',s)},
   getUser(){return this._load('u',{name:'',email:'',av:''})},
@@ -4109,6 +4129,63 @@ const App={
     const inc=recs.filter(r=>r.type==='income').reduce((s,r)=>s+r.amt,0);
     expEl.textContent='¥'+exp.toFixed(2);
     incEl.textContent='¥'+inc.toFixed(2);
+    this.renderDayNote();
+  },
+  // ===== 今日碎语 =====
+  // 记账页每天最上面那句话：不调用模型，用当天账本 + 昨天对比 + 连续天数 + 预算节奏拼出来。
+  // 目的不是"炫技"，而是让用户记完一笔就想看一眼——这是记账类产品最稀缺的正反馈。
+  _dayNoteLines(){
+    const today=dstr(new Date()),yest=dstr(new Date(Date.now()-86400000));
+    const recs=this.getRecords();
+    const t=recs.filter(r=>r.date===today);
+    const exp=t.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amt,0);
+    const yExp=recs.filter(r=>r.date===yest&&r.type==='expense').reduce((s,r)=>s+r.amt,0);
+    const L=[];
+    if(!t.length){
+      L.push('今天还没记账 · 花 10 秒记一笔，月底就少一次「钱去哪了」');
+      L.push('空白的今天也是一天 📖 想起来就补一笔，日期能改');
+    }else{
+      const n=t.length;
+      if(yExp>0&&Math.abs(yExp-exp)>=0.01){
+        L.push('今天 '+n+' 笔共 ¥'+exp.toFixed(2)+'，比昨天'+(exp<yExp?'少':'多')+' ¥'+Math.abs(yExp-exp).toFixed(2)+(exp<yExp?' 🍃':' 🌧️'));
+      }else{
+        L.push('今天 '+n+' 笔共 ¥'+exp.toFixed(2)+'，每一笔都算数');
+      }
+      const top=t.filter(r=>r.type==='expense').sort((a,b)=>b.amt-a.amt)[0];
+      if(top){
+        const c=this.getCatData(top.cat);
+        L.push('今日最大一笔：'+(top.cat?c.i+' '+c.n:'未分类')+' ¥'+top.amt.toFixed(2)+(exp>0?' · 占今天 '+Math.round(top.amt/exp*100)+'%':''));
+      }
+      const streak=this.checkStreak(recs);
+      if(streak>1)L.push('连续记账 '+streak+' 天 🔥 习惯比省钱更难攒');
+      const st=this.getSettings();
+      if(st.budget>0){
+        const daily=st.budget/30;
+        if(exp>daily*1.5)L.push('今天已经花掉日均可花的 '+Math.round(exp/daily*100)+'%，明天收着点预算还追得回来');
+      }
+      if(t.every(r=>r.mood==='sad'))L.push('今天每一笔都点了「后悔」… 记下来本身就已经赢了一半 🫂');
+    }
+    if(!L.length)L.push('碎银在流动，账本在生长');
+    return L;
+  },
+  renderDayNote(){
+    const el=document.getElementById('dayNote');
+    if(!el)return;
+    // 同一天 + 同一份账本 + 同一个轮播序号 → 不重写 DOM，避免滚动与输入时反复触发排版
+    const sig=dstr(new Date())+'|'+this.getRecords().length+'|'+(this._raw.r===null?'∅':this._raw.r)+'|'+(this._dayNoteIdx||0);
+    if(sig===this._dayNoteSig)return;
+    this._dayNoteSig=sig;
+    const L=this._dayNoteLines();
+    const daySeed=Math.floor(new Date(dstr(new Date())+'T00:00:00').getTime()/86400000);
+    el.textContent=L[(((daySeed%L.length)+L.length+((this._dayNoteIdx||0)%L.length))%L.length)];
+  },
+  nextDayNote(){
+    const L=this._dayNoteLines();
+    if(L.length<2){this.showToast(L[0]||'今天还没有账可讲');return;}
+    this._dayNoteIdx=(this._dayNoteIdx||0)+1;
+    this._dayNoteSig='';
+    this.renderDayNote();
+    this.haptic('light');
   },
   renderMoodSelector(){
     const box=document.getElementById('moodSelector');
@@ -7508,6 +7585,12 @@ const App={
   // ===== Achievements =====
   checkStreak(records){
     if(records.length===0)return 0;
+    // 「今日碎语」和成就页都会调它，每次都要遍历全账本。账本没变、日期没变时直接复用，
+    // 2000 条账目下可以省掉每轮渲染一次 O(n) 建 Set 的开销。
+    const full=this.getRecords();
+    const cacheable=records.length===full.length;
+    const sig=dstr(new Date())+'|'+(this._raw.r===null?'∅':this._raw.r);
+    if(cacheable&&this._streakSig===sig&&this._streakVal!=null)return this._streakVal;
     // date 兜底：脏记录（无 date/格式不对）不能中断整个 streak 计算
     const dates=new Set(records.filter(r=>r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r=>r.date));
     const sorted=[...dates].sort().reverse();
@@ -7522,6 +7605,7 @@ const App={
       if(dstr(d)===dstr(expected))streak++;
       else break;
     }
+    if(cacheable){this._streakSig=sig;this._streakVal=streak;}
     return streak;
   },
   checkBudgetStreak(records,settings){
