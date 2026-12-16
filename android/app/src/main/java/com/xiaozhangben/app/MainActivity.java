@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "http://" + APP_HOST + "/index.html";
     private static final String LEGACY_URL = "file:///android_asset/index.html";
     // LLM 模型体积（用于释放进度计算；模型替换时需同步更新）
-    private static final long MODEL_ASSET_SIZE = 491400032L;
+    private static final long MODEL_ASSET_SIZE = 675710816L;
 
     private WebView webView;
     private SharedPreferences prefs;

@@ -23,7 +23,7 @@
 | 三组 Prompt 迭代记录 | [docs/10-prompts.md](docs/10-prompts.md) |
 | 仓库主页 | <https://github.com/wangnichen/sui-yin-ji> |
 
-最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 469MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
+最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 645MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
 
 ## 从 7 月 19 日 22:09 说起
 
@@ -80,7 +80,7 @@
 - **v5.1 新增 · AI 解析可解释**：每条解析结果都标明「解析依据 / 置信度 / 来源（本地规则引擎 或 端侧 Qwen2.5-0.5B）」，置信度低于 75% 用橙色提示先确认再入账
 - **v5.1 新增 · 无障碍与性能**：弹层 `role=dialog` + 焦点接管与归还、键盘焦点环、toast 读屏播报；2000 条账目下账单渲染 4.6–7.3ms、搜索 ~3ms、统计 ~40ms
 - **记账核心**：支出 / 收入、分类（可不选＝真未分类）、备注、日期补记、预算、储蓄目标
-- **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q4_K_M，469MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
+- **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q8_0，645MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
 - **AI 三师会诊（多 Agent 财务看板）**：记账师 / 分析师 / 毒舌教练三位端侧顾问依次会诊同一账本，泳道看板呈现流水线状态与逐 token 流式输出，主持人自动合并为 3 条行动清单
 - **AI 悬浮球 + AI 中枢**：像系统悬浮球一样**按住拖动、松手贴边停靠（正常 56px，不缩放不半隐）**，位置与所在边记住，横竖屏自动回夹；**「我的 → 悬浮球」可一键开关，并提供紫曜 / 鎏金 / 青瓷 / 暮夜四套玻璃皮肤**；**打开中枢关闭后、拖拽被系统手势打断时都会自动回贴边**；**页面滚动时只轻微变淡、不再忽大忽小**；球面图标为「玻璃硬币」——¥ 主字刻在球面、右上四芒金星点出 AI 灵感；球体走全站同一套 **SDF 液态玻璃折射**（圆形位移图 + 三通道色散 + 菲涅尔高光，高光跟手、拖拽轻微形变），低配/门控失败自动退回普通玻璃；点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口，带**模型状态与一键预热**、上次使用记忆
 - **作品名片与分享**：开机欢迎页新增「在线介绍文档 / GitHub 仓库」两行，**点击整行复制、↗ 直接打开**；「分享碎银记」可分别分享软件网页版、介绍网站与仓库，Android 走系统分享面板，其他环境自动复制链接；顶栏「作品介绍」方块点击直接弹出这张名片
@@ -119,7 +119,7 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v5.1 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1) `SuiYinJi_v5.1.apk` | versionCode 74，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v5.1 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1) `SuiYinJi_v5.1.apk` | versionCode 74，内置端侧模型，约 663MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 意图控制图、系统架构、端侧 AI、Prompt 与 AI 协同、可复现性（≤30 页） |
@@ -222,7 +222,7 @@ $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
 | APK 构建 | Android SDK platforms | android-34 | javac 编译 android.jar |
 | APK 构建 | adb | platform-tools | 仅安装调试用 |
 | 可选：AI 运行时重组 | Node.js + esbuild | Node 18+ | `node tools/build-offline-ai.mjs` |
-| 可选：端侧模型 | model.gguf（469MB）、PP-OCR 模型 | — | 体积大不入库，放置路径见 `android/app/src/main/assets/offline-ai/README.md` |
+| 可选：端侧模型 | model.gguf（645MB）、PP-OCR 模型 | — | 体积大不入库，放置路径见 `android/app/src/main/assets/offline-ai/README.md` |
 
 ### 环境变量模板
 

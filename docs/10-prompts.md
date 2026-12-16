@@ -44,7 +44,7 @@ AI 给出的方案是调用第三方 OCR 云服务（表单上传图片 → 返�
 
 AI 给出 ONNX Runtime Web + PP-OCRv6 tiny（det + rec 两个模型）的 WASM 方案，并说明需要 `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` 才能启用多线程。
 
-**问题**：方案的模型加载路径按 `file://` 写，而多线程 WASM 在 `file://` 下不可用；同时 469MB 的 LLM 会被误加载。
+**问题**：方案的模型加载路径按 `file://` 写，而多线程 WASM 在 `file://` 下不可用；同时 645MB 的 LLM 会被误加载。
 
 **人工纠偏**：
 - 原生壳改为本地 http 源承载页面（`127.0.0.1` 随机端口），并在首次升级时把旧 `file://` 的 localStorage 导出再导入，保证存量数据不丢（`index.html` 顶部那段迁移脚本就是这次加的）；

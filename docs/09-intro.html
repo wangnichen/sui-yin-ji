@@ -550,9 +550,9 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
         <p class="lead">零账号 · 零云端 · 零外部请求。拍一张小票、说一句话、导入一份官方账单，端侧 0.5B 模型就在这台手机里完成识别与解析——飞行模式下依然可用，账目数据不出设备。</p>
         <div class="hero-stats">
           <div class="stat"><div class="n"><span data-count="0">0</span></div><div class="k">业务网络请求</div></div>
-          <div class="stat"><div class="n"><span data-count="469">469</span><i>MB</i></div><div class="k">随包端侧模型</div></div>
+          <div class="stat"><div class="n"><span data-count="645">645</span><i>MB</i></div><div class="k">随包端侧模型</div></div>
           <div class="stat"><div class="n"><span data-count="10638">10,638</span><i>行</i></div><div class="k">单文件前端</div></div>
-          <div class="stat"><div class="n"><span data-count="132">132</span><i>次</i></div><div class="k">可追溯提交</div></div>
+          <div class="stat"><div class="n"><span data-count="140">140</span><i>+ 次</i></div><div class="k">可追溯提交</div></div>
         </div>
         <div class="cta-row">
           <a class="btn btn-primary" href="app.html">
@@ -562,7 +562,7 @@ footer{border-top:1px solid var(--line);padding:52px 0 64px;position:relative;z-
           <a class="btn btn-ghost" href="https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1">下载 APK</a>
           <a class="btn btn-ghost" href="https://github.com/wangnichen/sui-yin-ji">源码仓库</a>
         </div>
-        <p class="hero-note">APK 约 487MB（含 469MB 端侧模型）· versionCode 74 · MIT License · 安卓 8.0+ / 现代浏览器</p>
+        <p class="hero-note">APK 约 663MB（含 645MB 端侧 Q8_0 模型）· versionCode 74 · MIT License · 安卓 8.0+ / 现代浏览器</p>
       </div>
 
       <div class="hero-visual reveal in">
@@ -1004,7 +1004,7 @@ python3 -m http.server 8080</pre>
         <div class="lh"><b>智能层</b>端侧 AI</div>
         <div class="lb">
           <span class="mod hot">本地规则引擎（优先）</span>
-          <span class="mod">Qwen2.5-0.5B-Instruct Q4_K_M</span>
+          <span class="mod">Qwen2.5-0.5B-Instruct Q8_0</span>
           <span class="mod">PP-OCRv6 tiny（det + rec）</span>
           <span class="mod">wllama / llama.cpp WASM</span>
           <span class="mod">ONNX Runtime Web</span>
@@ -1070,7 +1070,7 @@ python3 -m http.server 8080</pre>
     <div class="sec-no"><b>07</b> 历程 · 获奖 · 原创</div>
     <div class="sec-head reveal">
       <h2 class="sec-title">从 7 月 19 日 22:09 的第一行代码，到 v5.1。</h2>
-      <p class="sec-lead">132 次提交，没有一次是「一次性倒进去的大礼包」。每条提交都写清改了什么、为什么改；每次 AI 协作都保留原始 Prompt、输出、纠偏与验证。</p>
+      <p class="sec-lead">140 余次提交，没有一次是「一次性倒进去的大礼包」。每条提交都写清改了什么、为什么改；每次 AI 协作都保留原始 Prompt、输出、纠偏与验证。</p>
     </div>
 
     <div class="tl-cols">
@@ -1127,8 +1127,8 @@ python3 -m http.server 8080</pre>
     </table>
 
     <div class="limits">
-      <div class="limit reveal"><b>网页版不含 469MB 模型</b>在线体验可用记账、统计、预算、演示账本与财务体检；端侧大模型请安装 APK。</div>
-      <div class="limit reveal"><b>APK 体积较大</b>模型随包分发是离线可用的前提，代价是约 487MB；下载页已注明。</div>
+      <div class="limit reveal"><b>网页版不含 645MB 模型</b>在线体验可用记账、统计、预算、演示账本与财务体检；端侧大模型请安装 APK。</div>
+      <div class="limit reveal"><b>APK 体积较大</b>模型随包分发（Q8_0）是离线可用的前提，代价是约 663MB；下载页已注明。</div>
       <div class="limit reveal"><b>签名与旧版不同</b>v5.1 使用新建的发布证书，覆盖安装前需先导出备份；Release 说明中已标注。</div>
       <div class="limit reveal"><b>仅适配 Android 与桌面浏览器</b>未做 iOS 原生适配；移动端 Safari 的 WebAssembly 能力有限，AI 功能以安卓为准。</div>
     </div>

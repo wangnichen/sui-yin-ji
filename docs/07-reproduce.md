@@ -52,7 +52,7 @@ unzip -p suiyinji.apk assets/index.html | md5sum && md5sum index.html
 | wllama（llama.cpp WASM） | 随仓库 `offline-ai/` | 仓库内置 | MIT |
 | ONNX Runtime Web | 随仓库 `offline-ai/ocr/ort/` | 仓库内置 | MIT |
 | PP-OCRv6 tiny 检测 / 识别 | 随仓库 | PaddleOCR | Apache-2.0 |
-| Qwen2.5-0.5B-Instruct Q4_K_M | 491,400,032 字节 | HuggingFace / ModelScope | Apache-2.0 |
+| Qwen2.5-0.5B-Instruct Q8_0 | 675,710,816 字节 | HuggingFace / ModelScope | Apache-2.0 |
 
 > LLM 主权重因体积与分发许可不随 Git 仓库提交，需按 `android/app/src/main/assets/offline-ai/README.md` 放置；发布包与 APK 中已内置。
 
