@@ -1,8 +1,8 @@
 # 碎银记
 
-**v5.0 参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
+**v5.1 参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
 
-**v5.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
+**v5.1 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
 
 **🏆 2026 年度全国大学生计算机应用能力与数字素养大赛暨第九届传智杯 · AI 创新应用挑战赛 B 组省赛三等奖**（证书编号 CZB10039G013701，指导教师 朱慧）
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
@@ -17,8 +17,10 @@
 | --- | --- |
 | 在线作品介绍（7 项要求 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
 | 直接体验网页版（零安装，含演示账本） | <https://wangnichen.github.io/sui-yin-ji/app.html> |
-| 直接下载 APK（点击即下） | [SuiYinJi_v5.0.apk](https://github.com/wangnichen/sui-yin-ji/releases/latest/download/SuiYinJi_v5.0.apk) |
-| 安装 APK / 下载完整包 | [Release v5.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) |
+| 直接下载 APK（点击即下） | [SuiYinJi_v5.1.apk](https://github.com/wangnichen/sui-yin-ji/releases/latest/download/SuiYinJi_v5.1.apk) |
+| 安装 APK / 下载完整包 | [Release v5.1](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1) |
+| 10 分钟极速复现 | [docs/07-reproduce.md](docs/07-reproduce.md) |
+| 三组 Prompt 迭代记录 | [docs/10-prompts.md](docs/10-prompts.md) |
 | 仓库主页 | <https://github.com/wangnichen/sui-yin-ji> |
 
 最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 469MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
@@ -41,6 +43,7 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 | 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
+| 2026-12-16 | v5.1：搜索 2.0、账本自检、今日碎语、AI 解析依据与置信度、无障碍与性能优化 |
 
 130 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
@@ -71,6 +74,11 @@
 
 ## 功能一览
 
+- **v5.1 新增 · 搜索 2.0**：多词同时命中（空格分隔即 AND）、金额比较（`>100` / `<50` / `>=`）、命中高亮，并把「没有数据」与「没有命中」分成两种空态——搜不到时给「清除条件」而不是让你怀疑账本空了
+- **v5.1 新增 · 账本自检**：只在本机扫描 5 类问题（重复记录、未来日期、异常金额、失效分类、非法时间）；重复按「日期 + 时间 + 方向 + 金额 + 备注」五元组判定，异常金额只报告不自动改，修复前自动覆盖当天快照，随时可回滚
+- **v5.1 新增 · 今日碎语**：记账页每天一句只属于你的账本旁白（昨天对比 / 今日最大一笔 / 连续天数 / 预算节奏 / 心情），纯本地规则生成、点击换一句、按天固定
+- **v5.1 新增 · AI 解析可解释**：每条解析结果都标明「解析依据 / 置信度 / 来源（本地规则引擎 或 端侧 Qwen2.5-0.5B）」，置信度低于 75% 用橙色提示先确认再入账
+- **v5.1 新增 · 无障碍与性能**：弹层 `role=dialog` + 焦点接管与归还、键盘焦点环、toast 读屏播报；2000 条账目下账单渲染 4.6–7.3ms、搜索 ~3ms、统计 ~40ms
 - **记账核心**：支出 / 收入、分类（可不选＝真未分类）、备注、日期补记、预算、储蓄目标
 - **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q4_K_M，469MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
 - **AI 三师会诊（多 Agent 财务看板）**：记账师 / 分析师 / 毒舌教练三位端侧顾问依次会诊同一账本，泳道看板呈现流水线状态与逐 token 流式输出，主持人自动合并为 3 条行动清单
@@ -111,12 +119,13 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 73，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v5.1 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1) `SuiYinJi_v5.1.apk` | versionCode 74，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
-| 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
-| 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
+| 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 意图控制图、系统架构、端侧 AI、Prompt 与 AI 协同、可复现性（≤30 页） |
+| 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 10 分钟极速复现、环境与依赖、环境变量模板、一致性校验 |
 | AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十五个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| Prompt 迭代记录 | [`docs/10-prompts.md`](docs/10-prompts.md) | 三组核心功能的完整提示词链：截图 OCR / 对话解析 / 账本自检 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
 | 截图 | [`screenshots/`](screenshots/) | 二十张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报 / 分段选择器 / 文件备份） |
@@ -162,26 +171,26 @@ export KS_PASS=你的keystore密码
 adb install suiyinji.apk
 ```
 
-### 方式三：直接用 V5.0.zip（无需构建）
+### 方式三：直接用 V5.1.zip（无需构建）
 
-不想装 JDK / Android SDK 的话，[Release v5.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) 已提供构建好的产物：
+不想装 JDK / Android SDK 的话，[Release v5.1](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.1) 已提供构建好的产物：
 
 ```bash
 # 1. 下载（浏览器打开亦可）
-curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJi_v5.0.apk
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.1/SuiYinJi_v5.1.apk
 
 # 2. 校验签名与版本号
-apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='73'
+apksigner verify --print-certs SuiYinJi_v5.1.apk
+aapt2 dump badging SuiYinJi_v5.1.apk | head -2      # 应显示 versionCode='74' versionName='5.1'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
-unzip -p SuiYinJi_v5.0.apk assets/index.html | md5sum
+unzip -p SuiYinJi_v5.1.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `V5.0.html`，或解压 `V5.0.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
+网页版同理：直接打开 Release 里的 `碎银记V5.1.html`，或解压 `碎银记V5.1.zip` 按目录取用（`web/`、`apk/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
 
-> **升级安装注意**：v5.0 使用 APK Signature Scheme v3 密钥轮换，签名链为 v3.0 旧证书 → v4.0/v5.0 新证书（证明文件随仓库提供：`android/signing-lineage.bin`）。**Android 9 及以上可直接从 v3.0 或 v4.0 覆盖安装，账本保留**；Android 8 及更早不支持密钥轮换，需先在「我的 → 数据备份与恢复」导出备份，再卸载安装并导入。
+> **升级安装注意**：v5.1 使用新建的发布证书签名，与 v5.0 及更早版本不是同一把密钥。**从旧版升级请先在「我的 → 数据备份与恢复」导出 JSON 备份，再卸载安装 v5.1 并导入**，账本与预算、心愿、借还、订阅等扩展数据都会随备份恢复。原始签名材料不随仓库分发，这也是「开源但不含私钥」的常规做法。
 
 ### 常见问题（构建踩坑）
 
@@ -275,11 +284,12 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 ## 版本历史
 
-版本号即里程碑：**v5.0 国赛参赛版（当前）**、**v4.0 历史版本（国赛初版 / 省赛版）**，更早的版本按 vX.Y 排列。
+版本号即里程碑：**v5.1 国赛参赛版（当前）**、**v5.0 国赛初版**、**v4.0 省赛版**，更早的版本按 vX.Y 排列。
 
 | 版本 | 阶段 | 主题 |
 | --- | --- | --- |
-| [v5.0](CHANGELOG.md#v5-0) | 国赛参赛版（当前发布） | AI / OCR / 头像全链路巡检、演示账本与报告修复、介绍页压缩 |
+| [v5.1](CHANGELOG.md#v5-1) | 国赛参赛版（当前发布） | 搜索 2.0、账本自检、今日碎语、AI 解析依据与置信度、无障碍与性能优化、介绍页重做 |
+| [v5.0](CHANGELOG.md#v5-0) | 历史版本（已被 v5.1 取代） | AI / OCR / 头像全链路巡检、演示账本与报告修复、介绍页压缩 |
 | [v4.0（国赛初版）](CHANGELOG.md#v4-0-g) | 历史版本（已被 v5.0 取代） | 心愿冷静期、AA 分账、借还记录、连续记账打卡、悬浮球滚动让路 |
 | [v4.0（省赛）](CHANGELOG.md#v4-0-s) | 省赛参赛版 | AI 悬浮球与 AI 中枢、液态玻璃、参赛材料体系、订阅管家、月度战报 |
 | [v3.6](CHANGELOG.md#v3-6) | AI 中枢 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达 |
