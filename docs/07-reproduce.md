@@ -1,7 +1,28 @@
 # 复现性声明
 
-> 作品：碎银记 v5.0（国赛参赛版）
+> 作品：碎银记 v5.1（国赛参赛版，versionCode 74）
 > 声明：本文档所列环境、依赖、命令与校验方法均在本机实际执行过，评审可按下列步骤从公开仓库复现出与发布包一致的网页版与 APK。
+
+## 〇、10 分钟极速复现（评委专用）
+
+只有 10 分钟、不想读长文档时，按这 4 步走即可，每一步都有可观察的预期结果。
+
+| 用时 | 做什么 | 预期结果 |
+| --- | --- | --- |
+| 0–1 分 | 打开 <https://wangnichen.github.io/sui-yin-ji/app.html>（或本地 `python3 -m http.server 8080`） | 首屏为记账页，无登录、无网络请求 |
+| 1–3 分 | 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 账单页搜 `>20` | 48 笔演示账目；0–100 分体检；搜索结果带 `x / 48 条` |
+| 3–6 分 | 「我的 → 账本自检」→ 点「一键修复」→ 「数据备份与恢复」 | 检出重复 / 未来日期等问题，修复可回滚 |
+| 6–10 分 | 构建 APK（下方命令），校验版本号与包内页面 MD5 | `versionCode='74' versionName='5.1'`，MD5 与仓库 `index.html` 一致 |
+
+```bash
+git clone https://github.com/wangnichen/sui-yin-ji.git && cd sui-yin-ji
+export ANDROID_HOME=/path/to/android-sdk JAVA_HOME=/path/to/jdk-17 KS_PASS=你的密码
+./build_apk.sh
+aapt2 dump badging suiyinji.apk | head -2
+unzip -p suiyinji.apk assets/index.html | md5sum && md5sum index.html
+```
+
+> 没有 JDK / Android SDK 时，直接下载 Release 里的 `SuiYinJi_v5.1.apk` 做第 6–10 分钟的校验即可。
 
 ## 一、复现目标
 
@@ -78,7 +99,7 @@ python3 -m http.server 8080
 # 浏览器打开 http://localhost:8080
 ```
 
-预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v5.0。
+预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v5.1。
 
 ### 5.2 Android APK
 
@@ -95,7 +116,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='73' versionName='5.0'
+# 期望：versionCode='74' versionName='5.1'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk
