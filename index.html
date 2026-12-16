@@ -61,7 +61,7 @@
 :root{
   --p:#6259D6;--p2:#8B7BE8;
   --bg:#F2F2F7;--bg-top:#F8F7FD;--bg-bottom:#ECECF4;--card:#FFFFFF;--card2:#F7F7FA;
-  --text:#1D1D1F;--t2:#86868B;--t3:#AEAEB2;
+  --text:#1D1D1F;--t2:#66666F;--t3:#7F7F89;
   --red:#FF3B30;--green:#34C759;--blue:#007AFF;--orange:#FF9500;
   --border:#E6E4F2;--r:26px;--r-lg:32px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
   --shadow:0 1px 2px rgba(16,16,32,.05),0 10px 26px rgba(16,16,32,.06);--safe:env(safe-area-inset-bottom,20px);
@@ -85,7 +85,7 @@
   --lg-blur-sm:blur(9px) saturate(145%);  /* 低配设备用的更轻模糊 */
 }
 /* 深色：冷黑底 + 紫调卡片，主色提亮到 #8B82F0——深色下紫要能"发光"，但不能糊成一片雾 */
-body.dk{--bg:#0C0C12;--bg-top:#0E0E17;--bg-bottom:#08080D;--card:#1A1A21;--card2:#26262F;--text:#F2F2F7;--t2:#A6A6B0;--t3:#7E7E8A;--border:#34303F;--shadow:0 1px 2px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.4);--scrim-rgb:12,12,18;
+body.dk{--bg:#0A0A10;--bg-top:#0D0D15;--bg-bottom:#07070C;--card:#17171F;--card2:#23232D;--text:#F2F2F7;--t2:#C7C7D1;--t3:#9B9BA7;--border:#2C2A38;--shadow:0 1px 2px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.4);--scrim-rgb:10,10,16;
   --p:#8B82F0;--p2:#A99BF5;--g1:linear-gradient(135deg,#7B72E8,#A99BF5);
   --glass-bg:rgba(139,132,230,.075);
   --glass-bg-strong:rgba(139,132,230,.11);
@@ -2227,17 +2227,52 @@ const App={
     return v;
   },
   _save(k,v){
-    this._val[k]=v;
-    try{const s=JSON.stringify(v);localStorage.setItem('xzb_'+k,s);this._raw[k]=s;}
-    catch(e){
-      this._raw[k]=null;  // 写入失败时下次读回旧缓存值
-      // 配额写满/隐私模式：存储层已拒写，必须明确警告，否则 UI 照常提示「成功」，
-      // 重启后数据回滚，用户感知为「记账丢数据」
-      const quota=e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014);
-      this.showToast(quota?'⚠️ 存储空间已满，本次修改未保存，请导出备份':'⚠️ 保存失败，请检查存储权限');
+    const key='xzb_'+k,oldRaw=this._raw[k];
+    let s='';
+    try{
+      s=JSON.stringify(v);
+      // 单键超过 4.2MB 时不再尝试写入：接近 5MB 总配额，写一半失败会让旧快照也失去一致性
+      if(s.length>4200000)throw {name:'QuotaExceededError',code:22,oversize:true};
+      localStorage.setItem(key,s);
+      this._val[k]=v;this._raw[k]=s;
+      this._storageWarned=false;
+    }catch(e){
+      // 写失败必须回退到「最后一次已持久化」的状态，不能让界面假装保存成功
+      this._raw[k]=oldRaw==null?null:oldRaw;
+      this._recs=null;this._recSig=null;
+      try{this._val[k]=oldRaw==null?null:JSON.parse(oldRaw)}catch(_){this._val[k]=null}
+      const quota=e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014||e.oversize);
+      if(!this._storageWarned){
+        this._storageWarned=true;
+        this.showModal('<h3>本次修改没有保存</h3>'+
+          '<div style="font-size:13px;color:var(--t2);line-height:1.8">'+
+          (quota?'本机存储空间或单份备份已接近上限。':'浏览器拒绝了本地存储写入。')+
+          '请先导出一份 JSON 备份，再清理旧快照或删除不再需要的大额附件。<br>在恢复存储空间前，建议先复制当前备注与金额，避免退出页面后丢失。</div>'+
+          '<button class="btn-primary" style="margin-top:14px" onclick="App.closeModal();setTimeout(()=>App.exportBackupFile(),260)">立即导出备份</button>'+
+          '<button class="btn-primary" style="margin-top:8px;background:var(--card2);color:var(--text)" onclick="App.closeModal()">我知道了</button>','sheet');
+      }
+      this._ver++;
+      return false;
     }
     this._ver++;                  // 任一数据变更 → 全局版本号 +1，切页渲染据此跳过无变化的重建
     this.autoSnapshot();          // 每天第一次写数据前留一份完整快照
+    this._maybeStorageWarning();
+    return true;
+  },
+  _maybeStorageWarning(){
+    if(this._storageWarned)return;
+    try{
+      let bytes=0;
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i)||'';
+        if(k.indexOf('xzb_')===0)bytes+=(localStorage.getItem(k)||'').length;
+      }
+      // 5MB 配额按 UTF-16 估算；超过约 82% 就提前提醒，别等记账时才失败
+      if(bytes>4100000){
+        this._storageWarned=true;
+        this.showToast('本地存储已接近上限，建议导出备份并清理旧快照');
+      }
+    }catch(e){}
   },
   // ===== 本地自动快照=====
   // 记账工具最不可接受的故障是「账没了」：换机、误删、清理站点数据都会丢账本。
@@ -2434,19 +2469,24 @@ const App={
   // 从文本消费备份：校验格式 → 预览 → 确认后覆盖
   _consumeBackupText(text){
     let o=null;
-    try{o=JSON.parse(text)}catch(e){}
+    const raw=String(text||'');
+    if(raw.length>32*1024*1024){this.showToast('备份超过 32MB，已拒绝解析');return}
+    try{o=JSON.parse(raw)}catch(e){}
     if(!o||o.format!=='suiyinji-backup'||!Array.isArray(o.r)){
       this.showToast('这不是碎银记备份文件');
       return;
     }
+    if(o.r.length>20000){this.showToast('备份记录超过 20000 笔，请先拆分后再恢复');return}
     const m=o.meta||{};
     const range=(m.range&&m.range[0])?(m.range[0]+' ~ '+m.range[1]):'日期未知';
     const when=o.exportedAt?String(o.exportedAt).slice(0,16).replace('T',' '):'未知';
     const cur=this.getRecords().length;
+    const validCount=o.r.filter(r=>r&&typeof r==='object'&&Number(r.amt)>0).length;
+    if(!validCount){this.showToast('备份里没有金额有效的记录');return}
     this._pendingBackup=o;
     const html='<h3>恢复这份备份？</h3>'
       +'<div class="bak-preview">'
-      +'<div class="bp-row"><span>记录</span><b>'+(o.r.length)+' 笔</b></div>'
+      +'<div class="bp-row"><span>记录</span><b>'+validCount+' / '+o.r.length+' 笔有效</b></div>'
       +'<div class="bp-row"><span>范围</span><b>'+this.escapeHtml(range)+'</b></div>'
       +'<div class="bp-row"><span>导出于</span><b>'+this.escapeHtml(when)+'</b></div>'
       +'<div class="bp-row"><span>当前账本</span><b>'+cur+' 笔</b></div>'
@@ -2482,8 +2522,10 @@ const App={
       }
       this.closeModal();
       this._renderedVer={};               // 数据整体换过：让四页在下次进入时全部重建
+      this._ccSubKey=null;
       this.switchPage('record');
       this.updateTodaySummary();
+      if(this.updateDateTime)this.updateDateTime();
       this.showToast('已恢复 '+o.r.length+' 笔记录与全部设置 ✅');
     }catch(e){this.showToast('恢复失败：'+(e.message||'未知错误').slice(0,30))}
   },
@@ -2614,8 +2656,12 @@ const App={
       if(o.s)this.saveSettings(o.s);
       if(o.u)this.saveUser(o.u);
       this._renderedVer={};
+      this._ccSubKey=null;
       this.closeModal();
+      this.switchPage('record');
       this.renderPageIfNeeded(this.curPage);
+      this.updateTodaySummary();
+      if(this.updateDateTime)this.updateDateTime();
       this.showToast('已恢复 '+o.r.length+' 笔记录 ✅');
     }catch(e){this.showToast('恢复失败：存储空间不足')}
   },
@@ -2665,7 +2711,7 @@ const App={
     }):r;
     return this._recs;
   },
-  saveRecords(r){this._save('r',r)},
+  saveRecords(r){return this._save('r',r)},
   getSettings(){return this._load('s',{budget:0,goals:[]})},
   saveSettings(s){this._save('s',s)},
   getUser(){return this._load('u',{name:'',email:'',av:''})},
@@ -3580,7 +3626,7 @@ const App={
           this._ccStreakVal=this.checkStreak(recs);
         }
         const streakTxt=this._ccStreakVal>=2?' · 🔥连续'+this._ccStreakVal+'天':'';
-        cc.sub.textContent=(this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(1)):'今日尚未记账')+streakTxt;
+        cc.sub.textContent=(this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(2)):'今日尚未记账')+streakTxt;
       }
       if(cc.poem){
         const poems=['一寸光阴一寸金','劝君惜取少年时','碎银几两，可解万种慌张','人间烟火气，最抚凡人心','记账一时爽，\n一直记一直爽','积少成多，聚沙成塔'];
@@ -4212,7 +4258,7 @@ const App={
       const idx=records.findIndex(r=>r.id===this.editId);
       if(idx>=0){
         records[idx]={...records[idx],amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime};
-        this.saveRecords(records);
+        if(this.saveRecords(records)===false){this._recs=null;this.renderRecordPage();return}
         // 商户分类记忆：用户改过的分类记下来，下次同一商户自动套用
         if(note&&cat)this.learnMerchant(note,cat);
         this.haptic('success');
@@ -4223,7 +4269,9 @@ const App={
     }else{
       const record={id:'r_'+ts,amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime,ts};
       records.push(record);
-      this.saveRecords(records);
+      if(this.saveRecords(records)===false){
+        records.pop();this._recs=null;this.renderRecordPage();this.updateTodaySummary();return;
+      }
       if(note&&cat)this.learnMerchant(note,cat);
       this.haptic('success');
       this.showToast('记好了 ✓');
@@ -7158,7 +7206,7 @@ const App={
       g.drawImage(c.img,cx-half,cy-half,half*2,half*2,0,0,S,S);
       const u=this.getUser();
       u.av=cv.toDataURL('image/jpeg',.82);
-      this.saveUser(u);
+      if(this.saveUser(u)===false){this.showToast('头像未保存：存储空间不足，请先导出备份');return}
       this._crop=null;
       this._ptrs=null;
       if(this._cropRAF){cancelAnimationFrame(this._cropRAF);this._cropRAF=0;}
@@ -7235,9 +7283,10 @@ const App={
   },
   saveUserForm(){
     const u=this.getUser();
-    u.name=document.getElementById('ufName').value.trim();
-    u.email=document.getElementById('ufEmail').value.trim();
-    this.saveUser(u);
+    u.name=document.getElementById('ufName').value.trim().slice(0,20);
+    u.email=document.getElementById('ufEmail').value.trim().slice(0,80);
+    if(u.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)){this.showToast('邮箱格式不太对，可留空');return}
+    if(this.saveUser(u)===false)return;
     this.closeModal();
     this.renderUser();
     this.showToast('已保存');
@@ -9223,6 +9272,7 @@ const App={
     const n=this.getRecords().length;
     const last=this.getSettings().aiLast||'';
     const ready=!!this._aiLlm;
+    const bundled=this._aiModelBundled();
     // 线性图标统一用 SVG：不依赖系统 emoji 字体，各机型渲染一致，也更像"AI 工具面板"
     const I={
       consult:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.4L9 5.5l3.5 13L15 12h6"/></svg>',
@@ -9238,13 +9288,13 @@ const App={
     const html='<h3>AI 中枢</h3>'
       +'<div class="ai-hub-hero"><span class="ico">'+this.gem(26)+'</span>'
       +'<div><div class="t">碎银 AI</div><div class="s">离线推理 · 数据不出手机</div></div>'
-      +'<span class="ai-hub-live">● '+(ready?'模型已就绪':'本机运行')+'</span></div>'
+      +'<span class="ai-hub-live">● '+(ready?'模型已就绪':(bundled?'本地规则可用':'规则模式'))+'</span></div>'
       +'<div class="ai-warm-row">'
       +(ready
         ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
-        :(this._aiModelBundled()
-          ?'<span>模型按需加载，首次约 10–30 秒（视机型）</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
-          :'<span>网页版不含 469MB 大模型。文字 / 账单导入可直接用；拍照识别需把 offline-ai（含 OCR 小模型）放到网页同级。端侧大模型请用 Android 版</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">尝试加载</button>'))
+        :(bundled
+          ?'<span>规则秒答可直接用；0.5B 模型按需加载，首次约 10–30 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
+          :'<span>网页版当前使用<b>本地规则引擎</b>：钱花哪了、预算、收入结余等问题 0 秒回答；文字 / 账单导入与财务体检也可直接用。完整 OCR 与 0.5B 会诊请使用 Android 版</span><button type="button" onclick="App.openExternal(App.REPO_URL+\'/releases/tag/v5.0\')">获取 APK</button>'))
       +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
@@ -9707,7 +9757,10 @@ const App={
     this.saveSettings(s);
     this.closeModal();
     this._renderedVer={};
+    this._ccSubKey=null;
     this.renderQuickStrip();
+    this.updateTodaySummary();
+    if(this.updateDateTime)this.updateDateTime();
     this.showToast('演示账本已载入：48 笔记录');
     setTimeout(()=>{this.switchPage('stats')},300);
   },
@@ -9727,8 +9780,11 @@ const App={
     this.saveSettings(s);
     this.closeModal();
     this._renderedVer={};
+    this._ccSubKey=null;
     this.renderQuickStrip();
     this.renderPageIfNeeded(this.curPage);
+    this.updateTodaySummary();
+    if(this.updateDateTime)this.updateDateTime();
     this.showToast('演示数据已清除，你的账目没有被动过');
   },
   _saveOrb(st){

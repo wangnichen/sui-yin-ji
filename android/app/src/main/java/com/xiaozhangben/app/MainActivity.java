@@ -1,12 +1,18 @@
 package com.xiaozhangben.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,8 +24,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -28,15 +36,20 @@ import java.io.OutputStream;
 import java.io.RandomAccessFile;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends Activity {
 
     private static final int PICK_FILE = 1001;
     private static final int IMAGE_PICK = 1002;
     private static final int TAKE_PHOTO = 1003;
+    private static final int REQUEST_WRITE_DOWNLOADS = 1004;
     // 账单导入放宽到 4MB：微信/支付宝一年的流水 CSV 可能超过 1MB（原先会被静默截断）
     private static final int MAX_FILE_SIZE = 4 * 1024 * 1024;
-    private static final int MAX_IMAGE_SIZE = 1024 * 1024 * 2;
+    // 相册原图不再按 2MB 截断：先采样解码，再统一缩放到最长边 1600、JPEG 85
+    private static final int MAX_IMAGE_EDGE = 1600;
+    private static final int IMAGE_JPEG_QUALITY = 85;
 
     // 本地资源承载源：端侧离线 AI（Web Worker / WASM / fetch）需要 http 源。
     // 通过 shouldInterceptRequest 全部映射回 APK assets，不出网络、不联网。
@@ -50,6 +63,10 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private volatile String modelStatus = "idle"; // idle / progress:N / ready / error
     private Thread modelThread;
+
+    // saveFile 的 JS 桥方法运行在 Binder 线程；等待授权结果时不能阻塞 UI 线程。
+    private final Object storagePermissionLock = new Object();
+    private CountDownLatch writePermissionLatch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -272,7 +289,38 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_WRITE_DOWNLOADS) return;
+
+        boolean granted = grantResults != null && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        CountDownLatch latch;
+        synchronized (storagePermissionLock) {
+            latch = writePermissionLatch;
+            writePermissionLatch = null;
+        }
+        if (latch != null) latch.countDown();
+
+        if (!granted) {
+            boolean canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && shouldShowRequestPermissionRationale(
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            String message = canAskAgain
+                    ? "已拒绝存储权限，无法保存到下载目录"
+                    : "存储权限被拒绝；如需保存到下载目录，请在系统设置中允许存储权限";
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        synchronized (storagePermissionLock) {
+            if (writePermissionLatch != null) {
+                writePermissionLatch.countDown();
+                writePermissionLatch = null;
+            }
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -309,21 +357,30 @@ public class MainActivity extends Activity {
     }
 
     private void handleImagePick(Uri uri) {
+        File input = null;
         try {
-            byte[] bytes = readStream(uri, MAX_IMAGE_SIZE);
-            if (bytes == null || bytes.length == 0) {
+            // 不再把整张原图读进 byte[]，也不按 2MB 拒绝 5-10MB 照片。
+            input = copyImageUriToCache(uri);
+            if (input.length() == 0) {
                 notifyJs("App._onFileError(\"图片为空\");");
                 return;
             }
-            String base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
-            notifyJs("window._pendingImageBase64=\"" + base64 + "\";");
-            notifyJs("App._onImageReady(window._pendingImageBase64);");
+            byte[] jpeg = processImageFile(input);
+            if (jpeg == null) {
+                notifyJs("App._onFileError(\"图片解码失败，请换一张重试\");");
+                return;
+            }
+            dispatchProcessedImage(jpeg);
+        } catch (OutOfMemoryError e) {
+            notifyJs("App._onFileError(\"图片过大，无法处理\");");
         } catch (Exception e) {
-            notifyJs("App._onFileError(\"图片读取失败\");");
+            notifyJs("App._onFileError(\"图片读取失败，请换一张重试\");");
+        } finally {
+            if (input != null) input.delete();
         }
     }
 
-    /** 相机拍照完成：降采样到 2048px 长边、JPEG 压缩后回传（OCR 足够清晰，又不撑爆 WebView 内存） */
+    /** 相机拍照完成：即使相机写入全尺寸原图，也走与相册相同的 EXIF/采样/缩放/压缩流程。 */
     private void handleCameraShot() {
         File shot = null;
         try {
@@ -331,6 +388,7 @@ public class MainActivity extends Activity {
             File[] files = dir.listFiles();
             if (files != null) {
                 for (File f : files) {
+                    if (!f.isFile()) continue;
                     if (shot == null || f.lastModified() > shot.lastModified()) shot = f;
                 }
             }
@@ -338,29 +396,162 @@ public class MainActivity extends Activity {
                 notifyJs("App._onFileError(\"照片为空\");");
                 return;
             }
-            android.graphics.BitmapFactory.Options opt = new android.graphics.BitmapFactory.Options();
-            opt.inJustDecodeBounds = true;
-            android.graphics.BitmapFactory.decodeFile(shot.getAbsolutePath(), opt);
-            int maxDim = 2048, scale = 1;
-            while (Math.max(opt.outWidth, opt.outHeight) / scale > maxDim) scale *= 2;
-            opt.inJustDecodeBounds = false;
-            opt.inSampleSize = Math.max(scale, 1);
-            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(shot.getAbsolutePath(), opt);
-            if (bmp == null) {
+            byte[] jpeg = processImageFile(shot);
+            if (jpeg == null) {
                 notifyJs("App._onFileError(\"照片解码失败\");");
                 return;
             }
-            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-            bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, bos);
-            bmp.recycle();
-            String base64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
-            notifyJs("window._pendingImageBase64=\"" + base64 + "\";");
-            notifyJs("App._onImageReady(window._pendingImageBase64);");
-            shot.delete();
+            dispatchProcessedImage(jpeg);
+        } catch (OutOfMemoryError e) {
+            notifyJs("App._onFileError(\"照片过大，无法处理\");");
         } catch (Exception e) {
             notifyJs("App._onFileError(\"照片读取失败\");");
+        } finally {
             if (shot != null) shot.delete();
         }
+    }
+
+    /** 将 content:// 原图流式复制到私有缓存，避免原图 byte[] 与解码 Bitmap 同时占用内存。 */
+    private File copyImageUriToCache(Uri uri) throws IOException {
+        InputStream in = getContentResolver().openInputStream(uri);
+        if (in == null) throw new IOException("open image failed");
+
+        File dir = new File(getCacheDir(), "image-input");
+        if (!dir.exists() && !dir.mkdirs() && !dir.isDirectory()) {
+            try { in.close(); } catch (IOException ignored) {}
+            throw new IOException("create image cache dir failed");
+        }
+        File outFile = File.createTempFile("pick_", ".img", dir);
+        boolean ok = false;
+        OutputStream out = null;
+        try {
+            out = new FileOutputStream(outFile);
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            out.flush();
+            ok = true;
+            return outFile;
+        } finally {
+            if (out != null) {
+                try { out.close(); } catch (IOException ignored) {}
+            }
+            try { in.close(); } catch (IOException ignored) {}
+            if (!ok) outFile.delete();
+        }
+    }
+
+    /**
+     * 先只读边界并计算 2 的幂 inSampleSize，再解码、校正 EXIF、缩放和统一转 JPEG。
+     * 返回 null 表示无法解码；不放大原本就小于 1600px 的图片。
+     */
+    private byte[] processImageFile(File file) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+
+        long maxOriginalEdge = Math.max(bounds.outWidth, bounds.outHeight);
+        int sampleSize = 1;
+        // 采样后的长边通常不超过约 3200px，避免直接为 5-10MB 原图分配整块 ARGB 内存。
+        while (sampleSize < Integer.MAX_VALUE / 2
+                && maxOriginalEdge / ((long) sampleSize * 2) >= MAX_IMAGE_EDGE) {
+            sampleSize *= 2;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = false;
+        options.inSampleSize = sampleSize;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        Bitmap decoded = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+        if (decoded == null) return null;
+
+        Bitmap transformed = null;
+        try {
+            int orientation = readExifOrientation(file);
+            boolean swapDimensions = orientation == ExifInterface.ORIENTATION_ROTATE_90
+                    || orientation == ExifInterface.ORIENTATION_ROTATE_270
+                    || orientation == ExifInterface.ORIENTATION_TRANSPOSE
+                    || orientation == ExifInterface.ORIENTATION_TRANSVERSE;
+            int sourceWidth = decoded.getWidth();
+            int sourceHeight = decoded.getHeight();
+            int orientedMaxEdge = Math.max(
+                    swapDimensions ? sourceHeight : sourceWidth,
+                    swapDimensions ? sourceWidth : sourceHeight);
+
+            Matrix matrix = exifMatrix(orientation);
+            if (orientedMaxEdge > MAX_IMAGE_EDGE) {
+                float scale = (float) MAX_IMAGE_EDGE / (float) orientedMaxEdge;
+                matrix.postScale(scale, scale);
+            }
+
+            transformed = Bitmap.createBitmap(
+                    decoded, 0, 0, sourceWidth, sourceHeight, matrix, true);
+            if (transformed == null) return null;
+
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            if (!transformed.compress(Bitmap.CompressFormat.JPEG, IMAGE_JPEG_QUALITY, bos)) {
+                return null;
+            }
+            return bos.toByteArray();
+        } finally {
+            // createBitmap 在矩阵为恒等变换时可能返回源 Bitmap，避免重复 recycle。
+            if (transformed != null && transformed != decoded) transformed.recycle();
+            decoded.recycle();
+        }
+    }
+
+    private int readExifOrientation(File file) {
+        try {
+            ExifInterface exif = new ExifInterface(file.getAbsolutePath());
+            return exif.getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+        } catch (Exception ignored) {
+            return ExifInterface.ORIENTATION_NORMAL;
+        }
+    }
+
+    /** 将 EXIF 的旋转/镜像方向变换为 Bitmap 矩阵；未知值按正向处理。 */
+    private Matrix exifMatrix(int orientation) {
+        Matrix matrix = new Matrix();
+        switch (orientation) {
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL:
+                matrix.setScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_180:
+                matrix.setRotate(180f);
+                break;
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                matrix.setRotate(180f);
+                matrix.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_TRANSPOSE:
+                matrix.setRotate(90f);
+                matrix.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_90:
+                matrix.setRotate(90f);
+                break;
+            case ExifInterface.ORIENTATION_TRANSVERSE:
+                matrix.setRotate(-90f);
+                matrix.postScale(-1f, 1f);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_270:
+                matrix.setRotate(-90f);
+                break;
+            case ExifInterface.ORIENTATION_NORMAL:
+            case ExifInterface.ORIENTATION_UNDEFINED:
+            default:
+                break;
+        }
+        return matrix;
+    }
+
+    private void dispatchProcessedImage(byte[] jpeg) {
+        String base64 = android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP);
+        notifyJs("window._pendingImageBase64=\"" + base64 + "\";");
+        // 保持原回调签名：JS 从 window._pendingImageBase64 读取，第二参数 MIME 仍由 JS 按 JPEG 识别。
+        notifyJs("App._onImageReady(window._pendingImageBase64);");
     }
 
     private byte[] readStream(Uri uri, int maxSize) throws IOException {
@@ -421,6 +612,82 @@ public class MainActivity extends Activity {
         if (wv != null) {
             runOnUiThread(() -> wv.evaluateJavascript(script, null));
         }
+    }
+
+    /**
+     * 仅 API 23-28 写公共 Downloads 需要运行时授权；API 29+ 的 MediaStore 分支不会调用。
+     * 授权对话框在主线程展示，JS 桥接线程最多等待 60 秒，保持 saveFile 同步返回协议。
+     */
+    private boolean ensureLegacyDownloadPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            // 正常 JS 桥在后台线程；此分支仅防御主线程直接调用，绝不能在主线程等待授权。
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQUEST_WRITE_DOWNLOADS);
+            Toast.makeText(this, "请允许存储权限后再次导出", Toast.LENGTH_LONG).show();
+            return false;
+        }
+
+        final CountDownLatch latch;
+        boolean startRequest = false;
+        synchronized (storagePermissionLock) {
+            if (writePermissionLatch == null) {
+                writePermissionLatch = new CountDownLatch(1);
+                startRequest = true;
+            }
+            latch = writePermissionLatch;
+        }
+
+        if (startRequest) {
+            runOnUiThread(() -> {
+                boolean finished = isFinishing();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1
+                        && isDestroyed()) {
+                    finished = true;
+                }
+                if (finished) {
+                    finishPermissionRequest(latch);
+                    return;
+                }
+                try {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                            REQUEST_WRITE_DOWNLOADS);
+                } catch (Exception e) {
+                    finishPermissionRequest(latch);
+                }
+            });
+        }
+
+        boolean interrupted = false;
+        try {
+            while (true) {
+                try {
+                    if (!latch.await(60, TimeUnit.SECONDS)) break;
+                    break;
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+            synchronized (storagePermissionLock) {
+                if (writePermissionLatch == latch) writePermissionLatch = null;
+            }
+        }
+
+        return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void finishPermissionRequest(CountDownLatch latch) {
+        synchronized (storagePermissionLock) {
+            if (writePermissionLatch == latch) writePermissionLatch = null;
+        }
+        latch.countDown();
     }
 
     @Override
@@ -532,8 +799,14 @@ public class MainActivity extends Activity {
                     return "下载目录/" + fileName;
                 }
 
+                if (!ensureLegacyDownloadPermission()) {
+                    return "ERROR: 存储权限被拒绝或授权等待超时，无法写入下载目录";
+                }
+
                 File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                if (!downloadsDir.exists()) downloadsDir.mkdirs();
+                if (!downloadsDir.exists() && !downloadsDir.mkdirs() && !downloadsDir.isDirectory()) {
+                    return "ERROR: 无法创建下载目录";
+                }
 
                 File outFile = new File(downloadsDir, fileName);
                 writeFileSafe(outFile, bytes);
@@ -542,6 +815,8 @@ public class MainActivity extends Activity {
                     new String[]{outFile.getAbsolutePath()}, new String[]{mimeType}, null);
 
                 return outFile.getAbsolutePath();
+            } catch (SecurityException e) {
+                return "ERROR: 缺少存储权限，无法写入下载目录";
             } catch (Exception e) {
                 return "ERROR: " + e.getMessage();
             }
