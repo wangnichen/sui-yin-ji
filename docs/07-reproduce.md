@@ -56,7 +56,6 @@ export JAVA_HOME=/path/to/jdk-17
 
 # 签名材料（不随仓库分发，需自备）
 export KS_FILE=$PWD/android/release.keystore
-export KS_ALIAS=suyinji
 export KS_PASS=你的签名密码
 ```
 
@@ -95,7 +94,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='75' versionName='5.0'
+# 期望：versionCode='76' versionName='5.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk

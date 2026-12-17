@@ -5,22 +5,19 @@ set -e
 # ANDROID_HOME  Android SDK 路径（需 build-tools/34.0.0 与 platforms/android-34）
 # JAVA_HOME     JDK 17+ 路径
 # KS_FILE       keystore 路径（默认 android/release.keystore，需自行生成，不入库）
-# KS_ALIAS      keystore 别名（默认 suyinji）
 # KS_PASS       keystore 密码（必填）
 ANDROID_HOME="${ANDROID_HOME:?请设置 ANDROID_HOME 指向 Android SDK}"
 JAVA_HOME="${JAVA_HOME:?请设置 JAVA_HOME 指向 JDK 17+}"
+export PATH="$JAVA_HOME/bin:$PATH"   # 确保 apksigner 与 javac/d8 一样使用 JDK 17
 KS_FILE="${KS_FILE:-$(cd "$(dirname "$0")" && pwd)/android/release.keystore}"
-KS_ALIAS="${KS_ALIAS:-suyinji}"
 KS_PASS="${KS_PASS:?请设置 KS_PASS（签名密码）。首次构建请先自行生成 keystore，见 README 构建一节}"
 # ====== 可选：密钥轮换（v3.0 的旧证书 → v5.0 新证书） ======
 # LINEAGE      轮换证明文件；默认使用仓库内 android/signing-lineage.bin（不含私钥，可公开）
 # OLD_KS_FILE  v3.0 旧 keystore（不入库，仅发布者持有）
 # OLD_KS_PASS  旧 keystore 密码
-# OLD_KS_ALIAS 旧 keystore 别名（默认 suiyinji）
 LINEAGE="${LINEAGE:-$(cd "$(dirname "$0")" && pwd)/android/signing-lineage.bin}"
 OLD_KS_FILE="${OLD_KS_FILE:-}"
 OLD_KS_PASS="${OLD_KS_PASS:-}"
-OLD_KS_ALIAS="${OLD_KS_ALIAS:-suiyinji}"
 
 BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0
 PLATFORM=$ANDROID_HOME/platforms/android-34
@@ -28,7 +25,7 @@ APP_ROOT="$(cd "$(dirname "$0")" && pwd)"
 PROJECT=$APP_ROOT/android
 OUTPUT=$APP_ROOT
 
-VERSION_CODE=75
+VERSION_CODE=76
 VERSION_NAME="5.0"
 
 # ====== 清理 ======
@@ -82,12 +79,11 @@ if [ -f "$LINEAGE" ] && [ -n "$OLD_KS_FILE" ] && [ -n "$OLD_KS_PASS" ]; then
   $BUILD_TOOLS/apksigner sign \
     --ks "$OLD_KS_FILE" \
     --ks-pass "pass:$OLD_KS_PASS" \
-    --ks-key-alias "$OLD_KS_ALIAS" \
+    --key-pass "pass:$OLD_KS_PASS" \
     --next-signer \
     --ks "$KS_FILE" \
     --ks-pass "pass:$KS_PASS" \
     --key-pass "pass:$KS_PASS" \
-    --ks-key-alias "$KS_ALIAS" \
     --lineage "$LINEAGE" \
     --rotation-min-sdk-version 28 \
     --out $OUTPUT/suiyinji.apk \
@@ -97,7 +93,6 @@ else
     --ks "$KS_FILE" \
     --ks-pass "pass:$KS_PASS" \
     --key-pass "pass:$KS_PASS" \
-    --ks-key-alias "$KS_ALIAS" \
     --out $OUTPUT/suiyinji.apk \
     $PROJECT/build/apk/base.apk
 fi

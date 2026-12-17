@@ -79,6 +79,9 @@ ok('对话即记账动作层存在（解析→确认卡→写入→撤销）',
   /_aiChatAction\(q\)\{/.test(html)&&/_aiParseChatRecord\(text\)\{/.test(html)&&
   /_aiRenderActionCard\(msgs,act\)\{/.test(html)&&/_aiConfirmAction\(id\)\{/.test(html)&&/_aiUndoAction\(id\)\{/.test(html));
 ok('对话即记账先确认再写入（确认按钮文案）',/确认记账/.test(html)&&/确认后才写入账本/.test(html)&&/帮我记一笔：昨天打车 23/.test(html));
+ok('极简写法「打车 23」可直接解析，并排除问句与预算等指令',
+  html.includes('极简写法：「打车 23」')&&html.includes('[^\\d¥￥]{1,10}')&&html.includes('预算|目标|省'));
+ok('对话确认成功后的 toast 同样可撤销',html.includes("showToast('记好了 ✓','撤销',()=>this._aiUndoAction(id))"));
 ok('实时隐私审计读取 Resource Timing 并展示外部域名请求',/_privacyAudit\(\)\{/.test(html)&&/getEntriesByType\('resource'\)/.test(html)&&/外部域名请求/.test(html));
 ok('本地秒答覆盖环比/最贵一周/少花推演/拿铁因子',
   html.includes('上月|上个月|环比')&&html.includes('哪一周|哪周|最贵的一周|一周花')&&

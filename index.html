@@ -6552,6 +6552,12 @@ const App={
       const it=this._aiParseChatRecord(raw);
       if(it)return it;
     }
+    // 极简写法：「打车 23」「午饭18.5元」「工资 5000」——备注在前、金额在后，无需动词
+    if(raw.length<=16&&/^[^\d¥￥]{1,10}\s*[¥￥]?\s*\d+(?:\.\d{1,2})?\s*(?:元|块)?$/.test(raw)&&
+       !/(多少|几笔|几天|几号|哪|什么|怎么|吗|呢|统计|分析|建议|预算|目标|省|剩|额度|超支|存|还|花呗|白条|账单|收入|支出|\?|？)/.test(raw)){
+      const it=this._aiParseChatRecord(raw);
+      if(it)return it;
+    }
     return null;
   },
   _aiParseChatRecord(text){
@@ -6664,7 +6670,7 @@ const App={
       if(row)row.innerHTML='<span class="ai-act-done">✓ 已记入账本</span><button type="button" class="ai-act-btn" style="flex:0 0 72px" onclick="App._aiUndoAction(\''+id+'\')">撤销</button>';
     }
     this.haptic('success');
-    this.showToast('记好了 ✓');
+    this.showToast('记好了 ✓','撤销',()=>this._aiUndoAction(id));
     this.updateTodaySummary();
     this.renderRecordPage();
     if(this.curPage==='bills')this.renderBills();
@@ -6947,7 +6953,7 @@ const App={
         }
         const sta=addStep('🧾','识别为记账指令（本地规则）');
         endStep(sta,false,'缺少金额');
-        atext.textContent='想记一笔的话，把金额和用途一起告诉我，例如：帮我记一笔 昨天打车 23。';
+        atext.textContent='想记一笔的话，把金额和用途一起告诉我，例如：帮我记一笔 昨天打车 23，或直接输入 打车 23。';
         msgs.scrollTop=msgs.scrollHeight;
         return;
       }
@@ -9571,7 +9577,7 @@ const App={
       +'<button type="button" class="ai-sect-btn" id="aiConsultBtn" onclick="App._aiConsultToggle()">🩺 三师会诊</button></div>';
     html+='<div class="ai-chat-box">';
     html+='<div id="aiChatView">';
-    html+='<div id="aiChatMsgs" role="log" aria-live="polite"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网<br>也可以说「帮我记一笔 昨天打车 23」</div></div>';
+    html+='<div id="aiChatMsgs" role="log" aria-live="polite"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网<br>也可以说「帮我记一笔 昨天打车 23」或直接输入「打车 23」</div></div>';
     html+='<div class="ai-chips" role="group" aria-label="快捷问题">'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'帮我记一笔：昨天打车 23\')">🧾 帮我记一笔</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月钱花哪儿了？\')">💸 钱花哪儿了</button>'

@@ -41,8 +41,9 @@
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 | 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
+| 2026-12-17 | v5.0：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
 
-134 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+135 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -79,7 +80,7 @@
 - **AI 对话与报告增强**：14 类问题本地秒答（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比 / 奶茶外卖等专项词 / 比上月同期 / 最贵一天 / 最贵一周 / 少花 X% 推演 / 拿铁因子），10 个快捷问题；理财报告新增「本月最该做的一件事」，直接算出最大分类压 10% 能省多少钱；三师会诊的兜底结论改为按账本数据生成
 - **省钱实验室（What-if 推演）**：选一个分类、拖动 10%–50%，实时算出每月 / 每年能多存多少，换算成奶茶与食堂，并自动关联预算与存钱目标；可选「AI 教练点评」，Android 版由端侧模型生成一句可执行建议
 - **端侧 AI 体检**：一屏展示当前模型（Qwen3.5-0.8B · IQ4_XS，约 470MB）、OCR、推理引擎、上下文与「外部域名请求 0 条（Resource Timing 实时审计）」；点「开始自检」让模型在本机回一句「推理正常」并显示耗时，把「断网可用」变成可验证的演示
-- **对话即记账（确认后才写入）**：在「问问 AI」里说「帮我记一笔：昨天打车 23」，本地规则 0 秒解析出类型 / 金额 / 分类 / 日期并弹出确认卡，点「确认记账」才写入账本，写错可当场撤销；解析不出金额时只给示例，不加载 470MB 模型，模型不直接改账本
+- **对话即记账（确认后才写入）**：在「问问 AI」里说「帮我记一笔：昨天打车 23」，本地规则 0 秒解析出类型 / 金额 / 分类 / 日期并弹出确认卡，也可以直接输入「打车 23」；点「确认记账」才写入账本，写错可当场撤销（确认成功的 toast 同样带「撤销」）；解析不出金额时只给示例，不加载 470MB 模型，模型不直接改账本
 - **拿铁因子与记账撤销**：统计页自动识别当月「单笔 ≤30 元、同分类 ≥5 笔」的小额高频支出并给出减半后的年省金额；记账成功后 5 秒内可一键撤销，撤销会同步刷新今日收支、账单与统计
 - **订阅管家**：会员、月租、话费这类每月固定扣款集中管理，记名称/金额/扣款日；到期点「记一笔」按当天入账，本月已记自动置灰防重复，主页显示每月合计
 - **主动消费洞察**：记账当下做同分类异常检测（超过均值 2.5σ 且金额 ≥50 元时提示），统计页汇总本月异常；自动发现跨 3 个月稳定出现的固定支出（房租、会员），一键加入订阅管家。全部端侧统计，不依赖模型
@@ -115,12 +116,12 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
-| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 75，内置端侧模型，约 488MB |
+| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 76，内置端侧模型，约 488MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十五个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十七个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
 | 截图 | [`screenshots/`](screenshots/) | 二十三张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报 / 分段选择器 / 文件备份 / 省钱实验室 / 端侧 AI 体检 / 对话即记账） |
@@ -176,7 +177,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='75'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='76'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v5.0.apk assets/index.html | md5sum
@@ -251,7 +252,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 640KB、10,975 行）
+├─ 单文件前端 index.html（约 640KB、10,981 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）
@@ -283,7 +284,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 | 版本 | 阶段 | 主题 |
 | --- | --- | --- |
-| [v5.0](CHANGELOG.md#v5-0) | 国赛参赛版（当前发布） | AI / OCR / 头像全链路巡检、演示账本与报告修复、介绍页压缩 |
+| [v5.0](CHANGELOG.md#v5-0) | 国赛参赛版（当前发布） | Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
 | [v4.0（国赛初版）](CHANGELOG.md#v4-0-g) | 历史版本（已被 v5.0 取代） | 心愿冷静期、AA 分账、借还记录、连续记账打卡、悬浮球滚动让路 |
 | [v4.0（省赛）](CHANGELOG.md#v4-0-s) | 省赛参赛版 | AI 悬浮球与 AI 中枢、液态玻璃、参赛材料体系、订阅管家、月度战报 |
 | [v3.6](CHANGELOG.md#v3-6) | AI 中枢 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达 |

@@ -20,7 +20,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（10,975 行、655,110 字节，约 640KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
+主程序为单文件 `index.html`（10,981 行、655,687 字节，约 640KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -230,7 +230,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.15 版本命名体系
 
-对外只保留「里程碑 + 语义版本」两层：**v5.0 国赛参赛版（当前）**、**v4.0 国赛初版 / 省赛版（历史）**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 75），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+对外只保留「里程碑 + 语义版本」两层：**v5.0 国赛参赛版（当前）**、**v4.0 国赛初版 / 省赛版（历史）**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 76），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 
 ### 4.16 澎湃式顶栏：渐变玻璃与渐进模糊（versionCode 68 引入）
 
@@ -242,15 +242,16 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 - **渐进模糊分带**：四个页面滚动容器顶部各放一个 `position:sticky;top:0;height:110px` 的 `.page-fade`，内含 4 层绝对定位的模糊带（`.pf-a..pf-d`，blur 24→15→8→3.5px、各自上下羽化的 mask、相邻带重叠 8–26px）——backdrop-filter 逐层叠合形成连续的模糊梯度；顶栏 scrim 底边与容器顶边的 tint alpha 同为 .42、同色相接，玻璃从状态栏一路贯通到内容区，无接缝无色差
 - **关键实现约束**：`#app` 的 `contain:layout style` 与 `.pages` 的横向 `transform` 会使 `.page` 兄弟层的 `backdrop-filter` 采样不到滚动内容（已用最小复现验证）。因此模糊层必须放在每个滚动容器内部（sticky），而不是外层覆盖
 - 降级：`body.lg-lite` 下四带半径减半（12/7/4px，最弱带隐藏）；`body.perf-low` 彻底移除合成层，只留不透明度渐变；不支持 `backdrop-filter` 的 WebView 用 `@supports not` 回退为渐变蒙层；横屏与 320 宽下 `--topbar-h` 同步收缩
-- 在线介绍页复用同一方案：`.nav-fade` 4 层模糊带 + `::before` tint 渐变，并把 `@supports` 回退放在深色媒体查询之前，避免回退样式覆盖深色配色；另加阅读进度条、分区滚动入场（尊重 `prefers-reduced-motion`）、数据数字滚动与导航当前分区高亮，全部原生 JS、零外部请求
+- 在线介绍页复用同一方案：`.nav-fade` 4 层模糊带 + `::before` tint 渐变，并把 `@supports` 回退放在深色媒体查询之前，避免回退样式覆盖深色配色；另加阅读进度条、分区滚动入场（尊重 `prefers-reduced-motion`）、数据数字滚动与导航当前分区高亮，全部原生 JS、零外部请求；首屏三张代表截图直接内嵌 `<img>`（不依赖底部脚本与画廊懒加载），左 −8°、中 +8°、右 −8° 错落成「VI」，慢网或禁用 JS 时也首屏可见
 
-### 4.17 对话即记账：确认卡动作层（versionCode 75）
+### 4.17 对话即记账：确认卡动作层（versionCode 75 引入，v76 增补极简写法）
 
 「问问 AI」不只是问答，也能执行记账动作，但遵循「先解析、再确认、后写入」：
 
 1. **意图与字段解析（本地规则，0 秒）**：`_aiChatAction()` 识别「帮我记一笔 / 记一下 / 记个账」等动词，或 24 字以内、含金额与消费/入账词的短句；`_aiParseChatRecord()` 解析类型（发红包仍算支出）、金额、分类（`catForNote` + `catByKeywords`）、日期（今天/昨天/前天/MM-DD/YYYY年M月D日）与 HH:MM 时间，先屏蔽日期与时间再匹配金额，避免把 2026 或 12:30 当金额；
 2. **确认卡**：`_aiRenderActionCard()` 在对话流里渲染确认卡（类型 / 金额 / 分类 / 日期 / 备注 + 确认记账 / 取消），备注与分类名全部 `escapeHtml`；动作路径不挂思考时间线、不加载 470MB 模型；
-3. **写入与撤销**：只有点击「确认记账」才调用 `_aiConfirmAction()` 写入并刷新今日汇总、账单与统计，写错可点卡片上的「撤销」；取消或缺少金额时不产生任何写入，也不把请求丢给模型硬猜。
+3. **写入与撤销**：只有点击「确认记账」才调用 `_aiConfirmAction()` 写入并刷新今日汇总、账单与统计，写错可点卡片上的「撤销」；取消或缺少金额时不产生任何写入，也不把请求丢给模型硬猜；
+4. **v76 增补**：支持无动词的极简写法（备注在前、金额在后，≤16 字，如「打车 23」「午饭18.5元」「工资 5000」），并排除问句与预算、存钱、账单等指令；确认成功的 toast 也带「撤销」，确认卡与 toast 两处均可撤销。
 
 这样既保留了对话式记账的顺手，又避免模型幻觉直接污染账本——模型不直接改数据，改数据的是确定性代码，并且必须经过用户确认。
 
@@ -292,7 +293,6 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 export ANDROID_HOME=/path/to/android-sdk
 export JAVA_HOME=/path/to/jdk-17
 export KS_FILE=$PWD/android/release.keystore
-export KS_ALIAS=suyinji
 export KS_PASS=你的签名密码
 ```
 
@@ -314,7 +314,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='75'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='76'
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum   # 619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
@@ -342,10 +342,10 @@ md5sum index.html                                       # 两行一致
 | AA 分账 | 300 元 4 人 + 20 附加费 → 每人 80.00、垫付待收 240.00；两条落账路径金额正确 |
 | 心愿冷静期 | 冷却倒计时、放弃累计省钱、到期入账三条路径均正确 |
 | 悬浮球滚动 | 滚动中 `orb-scroll` 生效，停滚 500ms 恢复，拖拽中不触发 |
-| 对话即记账 | 「帮我记一笔：昨天打车 23」→ 确认卡（支出 / 23.00 / 交通 / 昨天 / 打车）→ 确认后记录数 +1、撤销后恢复；取消与缺金额提示正常 |
+| 对话即记账 | 「帮我记一笔：昨天打车 23」→ 确认卡（支出 / 23.00 / 交通 / 昨天 / 打车）→ 确认后记录数 +1、撤销后恢复；极简写法「打车 23」同样出确认卡，确认后的 toast 撤销后记录数恢复；取消与缺金额提示正常 |
 | 省钱实验室 | 默认选弹性分类；20% / 50% 切换实时更新月省、年省、奶茶/食堂换算；端侧 AI 教练点评实测返回一句建议 |
 | 模型体检 | Qwen3.5-0.8B 在无头 Chrome + wllama 实测加载成功；自检回复「推理正常」；外部域名请求实时审计 0 条 |
-| 规则回归 | 31/31 PASS（含模型常量前后端一致、model.gguf SHA-256、思考模式开关、新入口与动作层） |
+| 规则回归 | 33/33 PASS（含模型常量前后端一致、model.gguf SHA-256、思考模式开关、新入口与动作层、极简写法与 toast 撤销） |
 | console | 零 error |
 | 网络 | 零外部请求，零失败请求 |
 | 滚动帧耗时 | 中位 16.7ms，p90 16.9ms，最大 19.9ms |

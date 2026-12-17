@@ -26,7 +26,7 @@
 | 1:40–2:25 | 对话即记账 + 三师会诊 | 点「帮我记一笔」出现确认卡 → 确认记账 → 撤销；展示三师会诊泳道 |
 | 2:25–2:50 | 省钱实验室 + 模型体检 | 选分类、切换 50% 看月省/年省；模型体检本机自检「推理正常」+ 外部域名请求 0 条 |
 | 2:50–3:00 | 数据安全 | 本地 7 天快照、导出与换机迁移 |
-| 3:00–5:00 | **AI 协同过程重现** | 打开 `06-ai-log.md` 迭代十六：Qwen3.5 选型、思考模式纠偏、新功能落地与 31 项规则回归、Git 提交 |
+| 3:00–5:00 | **AI 协同过程重现** | 打开 `06-ai-log.md` 迭代十六：Qwen3.5 选型、思考模式纠偏、新功能落地与 33 项规则回归、Git 提交 |
 
 **必录镜头**：飞行模式 / 断网状态下完成一次拍照记账，证明端侧推理真实可用；AI 协同段至少 2 分钟，可用 `06-ai-log.md` 与仓库 Git 历史分屏录制。
 
@@ -49,14 +49,14 @@ export KS_PASS=你的签名密码
 ./build_apk.sh          # aapt2 → javac → d8 → apksigner
 ```
 
-产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 75，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
+产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 76，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
 
 免构建校验发布包：
 
 ```bash
 curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJi_v5.0.apk
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='75'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='76'
 ```
 
 > 签名 keystore 不随仓库分发。评审若需重新构建，请自备 keystore 并替换脚本中的签名参数；不影响对现有 APK 的安装与体验。
