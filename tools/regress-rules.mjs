@@ -4,6 +4,7 @@
    说明：不启动浏览器、不依赖 npm；覆盖金额/方向/日期/分隔符与备份清洗。 */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -67,11 +68,18 @@ ok('前端与原生模型体积常量一致',!!aiModel&&javaModelSize===+aiModel
 const ggufPath=path.join(root,'android/app/src/main/assets/offline-ai/llm/model.gguf');
 if(fs.existsSync(ggufPath)){
   ok('model.gguf 实际体积与常量一致',fs.statSync(ggufPath).size===(aiModel&&+aiModel[3]),String(fs.statSync(ggufPath).size));
+  const modelSha=crypto.createHash('sha256').update(fs.readFileSync(ggufPath)).digest('hex');
+  ok('model.gguf SHA-256 与文档一致',modelSha==='619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff',modelSha.slice(0,16));
 }
 ok('Qwen3.5 思考模式已在全部调用点关闭',(html.match(/chat_template_kwargs:\{enable_thinking:false\}/g)||[]).length>=6);
 ok('省钱实验室入口与方法存在',/showSavingsLab\(\)/.test(html)&&/_labCalc\(\)/.test(html)&&/_labAIComment\(\)/.test(html));
 ok('端侧 AI 体检入口与自检方法存在',/showModelCheck\(\)/.test(html)&&/_modelSelfTest\(\)/.test(html));
 ok('记账成功支持 5 秒撤销',/showToast\('记好了 ✓','撤销'/.test(html));
+ok('对话即记账动作层存在（解析→确认卡→写入→撤销）',
+  /_aiChatAction\(q\)\{/.test(html)&&/_aiParseChatRecord\(text\)\{/.test(html)&&
+  /_aiRenderActionCard\(msgs,act\)\{/.test(html)&&/_aiConfirmAction\(id\)\{/.test(html)&&/_aiUndoAction\(id\)\{/.test(html));
+ok('对话即记账先确认再写入（确认按钮文案）',/确认记账/.test(html)&&/确认后才写入账本/.test(html)&&/帮我记一笔：昨天打车 23/.test(html));
+ok('实时隐私审计读取 Resource Timing 并展示外部域名请求',/_privacyAudit\(\)\{/.test(html)&&/getEntriesByType\('resource'\)/.test(html)&&/外部域名请求/.test(html));
 ok('本地秒答覆盖环比/最贵一周/少花推演/拿铁因子',
   html.includes('上月|上个月|环比')&&html.includes('哪一周|哪周|最贵的一周|一周花')&&
   html.includes('少花|省|减少|压缩')&&html.includes('小额|拿铁|零碎|几十块'));

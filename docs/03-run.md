@@ -21,11 +21,12 @@
 | 时间 | 演示内容 | 要点 |
 | --- | --- | --- |
 | 0:00–0:20 | 问题引入 | 云端记账要登录上传 vs 碎银记打开即用 |
-| 0:20–1:10 | AI 悬浮球 + 快捷记账 | 点右下角玻璃球展开六入口；**按住拖动、松手贴边半隐藏、再点展开**演示系统级手感；点「吹头发」一秒记账，切统计页看结果 |
-| 1:10–2:00 | 拍照记账 | 飞行模式下拍小票，OCR 本地识别，自动填金额/分类/时间 |
-| 2:00–2:50 | 对话记账 + 三师会诊 | 说「昨天打车花了 23」；展示三师会诊泳道与预算管家 |
-| 2:50–3:00 | 数据安全 | 本地 7 天快照与回滚 |
-| 3:00–5:00 | **AI 协同过程重现** | 打开对话记录，展示 Prompt、AI 输出、人工纠偏、自动化验收与 Git 提交 |
+| 0:20–1:00 | AI 悬浮球 + 八入口 + 快捷记账 | 点右下角玻璃球展开八入口；**按住拖动、松手贴边半隐藏、再点展开**演示系统级手感；点「吹头发」一秒记账，切统计页看拿铁因子与分类 |
+| 1:00–1:40 | 拍照记账 | 飞行模式下拍小票，OCR 本地识别，自动填金额/分类/时间 |
+| 1:40–2:25 | 对话即记账 + 三师会诊 | 点「帮我记一笔」出现确认卡 → 确认记账 → 撤销；展示三师会诊泳道 |
+| 2:25–2:50 | 省钱实验室 + 模型体检 | 选分类、切换 50% 看月省/年省；模型体检本机自检「推理正常」+ 外部域名请求 0 条 |
+| 2:50–3:00 | 数据安全 | 本地 7 天快照、导出与换机迁移 |
+| 3:00–5:00 | **AI 协同过程重现** | 打开 `06-ai-log.md` 迭代十六：Qwen3.5 选型、思考模式纠偏、新功能落地与 31 项规则回归、Git 提交 |
 
 **必录镜头**：飞行模式 / 断网状态下完成一次拍照记账，证明端侧推理真实可用；AI 协同段至少 2 分钟，可用 `06-ai-log.md` 与仓库 Git 历史分屏录制。
 
@@ -48,14 +49,14 @@ export KS_PASS=你的签名密码
 ./build_apk.sh          # aapt2 → javac → d8 → apksigner
 ```
 
-产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 74，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
+产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 75，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
 
 免构建校验发布包：
 
 ```bash
 curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJi_v5.0.apk
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='73'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='75'
 ```
 
 > 签名 keystore 不随仓库分发。评审若需重新构建，请自备 keystore 并替换脚本中的签名参数；不影响对现有 APK 的安装与体验。
@@ -65,7 +66,7 @@ aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # versionCode='73'
 | 现象 | 原因与处理 |
 | --- | --- |
 | 网页版打开空白 | 浏览器版本过低或禁用了脚本，换 Chrome 90+ |
-| 端侧 AI 首次使用较慢 | 模型按需加载，约 3–10 秒，之后常驻内存 |
+| 端侧 AI 首次使用较慢 | 模型按需加载，约 10–30 秒（视机型而定），之后常驻内存 |
 | 手机提示「未知来源」 | Android 正常安全提示，允许即可 |
 | 导入 CSV 失败 | 请确认是微信/支付宝官方导出的账单文件，编码 UTF-8 或 GBK 均可 |
 | 构建报 `Not an RSA private key` | JDK 版本过高（如 25）读 PKCS12 私钥不兼容；改用 JDK 17 |

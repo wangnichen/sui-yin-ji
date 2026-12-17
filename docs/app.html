@@ -6534,6 +6534,164 @@ const App={
     // 压缩到 200 字：prompt 越短端侧小模型 prefill 越快（原 500 字在手机上要多花十几秒）
     return out.slice(0,200);
   },
+  // ===== 对话即记账：从一句话到一笔账的 Agent 动作层 =====
+  // 规则先解析出结构化结果，聊天里弹出确认卡，用户点「确认记账」才写入账本（写错可当场撤销）。
+  // 没命中或没有金额时不加载 470MB 模型，直接给出示例，保持 0 秒响应与零幻觉。
+  _aiPendingActions:null,
+  _aiChatAction(q){
+    const raw=String(q||'').trim();
+    if(!raw)return null;
+    const hasVerb=/(?:帮我)?记(?:一?笔|一下|上|个?账)|新增一笔|记个账|记账[:：]/.test(raw);
+    if(hasVerb){
+      const it=this._aiParseChatRecord(raw);
+      return it||{ok:false,reason:'nomatch'};
+    }
+    // 没说「记」，但像一笔短账：长度≤24、含金额与消费/入账词、且不像问句
+    if(raw.length<=24&&/\d/.test(raw)&&/(花了|花|用了|付了|收到|到账|工资)/.test(raw)&&
+       !/(多少|几笔|几天|几号|哪|什么|怎么|吗|呢|统计|分析|建议|预算|省|剩下|还剩|\?|？)/.test(raw)){
+      const it=this._aiParseChatRecord(raw);
+      if(it)return it;
+    }
+    return null;
+  },
+  _aiParseChatRecord(text){
+    let s=String(text||'').trim();
+    if(!s)return null;
+    // 去掉句首动词，只留账目描述
+    s=s.replace(/^(?:请|帮我|麻烦)?\s*(?:记(?:一?笔|一下|上|个?账)?|新增一笔|记个账)\s*[:：,，]?\s*/,'').trim();
+    if(!s)return null;
+    const today=new Date();
+    const todayStr=dstr(today);
+    let date=todayStr;
+    if(/昨天|昨日/.test(s)){const d=new Date(today);d.setDate(d.getDate()-1);date=dstr(d);}
+    else if(/前天/.test(s)){const d=new Date(today);d.setDate(d.getDate()-2);date=dstr(d);}
+    const dm=s.match(/(20\d{2})[-年\/.](\d{1,2})[-月\/.](\d{1,2})/);
+    if(dm){
+      const c=dm[1]+'-'+('0'+dm[2]).slice(-2)+'-'+('0'+dm[3]).slice(-2);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=todayStr&&c>='2000-01-01')date=c;
+    }else{
+      const dm2=s.match(/(?:^|[^\d])(\d{1,2})[月\/-](\d{1,2})日?/);
+      if(dm2){
+        const c=today.getFullYear()+'-'+('0'+dm2[1]).slice(-2)+'-'+('0'+dm2[2]).slice(-2);
+        if(/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=todayStr)date=c;
+      }
+    }
+    // 时间 HH:MM
+    let time='';
+    const tm=s.match(/(?:^|[^\d])([01]?\d|2[0-3])[:：]([0-5]\d)(?!\d)/);
+    if(tm)time=('0'+tm[1]).slice(-2)+':'+tm[2];
+    // 金额：¥/元/块优先，其次裸数字；先把日期与时间从候选串里抹掉，避免把 2026、12:30 当金额
+    const sMask=s
+      .replace(/\d{4}[-年\/.]\d{1,2}[-月\/.]\d{1,2}日?/g,' ')
+      .replace(/(?:^|[^\d])\d{1,2}[月\/-]\d{1,2}日?/g,' ')
+      .replace(/([01]?\d|2[0-3])[:：][0-5]\d(?!\d)/g,' ');
+    let amtMatch=sMask.match(/(?:¥|￥)\s*(\d+(?:\.\d{1,2})?)\s*(?:元|块)?/);
+    if(!amtMatch)amtMatch=sMask.match(/(\d+(?:\.\d{1,2})?)\s*(?:元|块)/);
+    if(!amtMatch){
+      const re=/(\d+(?:\.\d{1,2})?)/g;let m;
+      while((m=re.exec(sMask))){
+        const before=sMask.slice(Math.max(0,m.index-2),m.index);
+        const after=sMask.slice(m.index+m[0].length);
+        if(/^[:\d]/.test(before)&&/^\d/.test(after))continue;   // 时间 / 长数字
+        if(/^\s*(?:年|月|日|号|%|点|时)/.test(after))continue;   // 日期 / 百分比
+        if(/^[.\d]/.test(after))continue;
+        amtMatch=m;break;
+      }
+    }
+    if(!amtMatch)return null;
+    const amtRaw=parseFloat(amtMatch[1]);
+    if(!isFinite(amtRaw)||amtRaw<=0||amtRaw>1e7)return null;
+    let type='expense';
+    if(/(发红包|给红包|包红包)/.test(s))type='expense';
+    else if(/(收入|到账|工资|薪水|红包|退款|返还|收益|利息|分红|盈利|赚|收到|收款)/.test(s))type='income';
+    const amount=Math.round(Math.abs(amtRaw)*100)/100;
+    // 备注：去掉日期/时间/金额/语气词，保留用途或商户
+    let note=s
+      .replace(/(?:今天|昨天|昨日|前天)\s*/g,'')
+      .replace(/\d{4}[-年\/.]\d{1,2}[-月\/.]\d{1,2}日?/g,'')
+      .replace(/(?:^|[^\d])\d{1,2}[月\/-]\d{1,2}日?/g,'')
+      .replace(/([01]?\d|2[0-3])[:：][0-5]\d(?!\d)/g,'')
+      .replace(/[¥￥]\s*\d+(?:\.\d{1,2})?\s*(?:元|块)?/g,'')
+      .replace(/[-+]?\d+(?:\.\d{1,2})?\s*(?:元|块)?/g,'')
+      .replace(/(?:花了|用了|付了|到账|收入|支出)\s*/g,'')
+      .replace(/\s+/g,' ').replace(/^[：:，,\s]+|[：:，,\s]+$/g,'').trim();
+    if(!note)note=s.slice(0,20);
+    note=note.slice(0,20);
+    const cat=this.alignCat(type,this.catForNote(note)||catByKeywords(note+' '+s)||'');
+    return {ok:true,amount:amount,type:type,cat:cat,date:date,time:time,note:note};
+  },
+  _aiRenderActionCard(msgs,act){
+    const id='act_'+Date.now();
+    this._aiPendingActions=this._aiPendingActions||{};
+    this._aiPendingActions[id]={state:'pending',amount:act.amount,type:act.type,cat:act.cat,date:act.date,time:act.time,note:act.note};
+    const isInc=act.type==='income';
+    const cat=act.cat?this.getCatData(act.cat):null;
+    const dateLabel=act.date===dstr(new Date())?'今天':act.date.slice(5);
+    const col=isInc?'var(--green)':'var(--red)';
+    const card=document.createElement('div');
+    card.className='ai-bubble a ai-action';
+    card.setAttribute('data-act',id);
+    card.innerHTML='<div class="ai-act-title">🧾 识别到一笔账，确认后才写入账本</div>'+
+      '<div class="ai-act-grid">'+
+        '<span class="ak">类型</span><span class="av" style="color:'+col+'">'+(isInc?'＋ 收入':'－ 支出')+'</span>'+
+        '<span class="ak">金额</span><span class="av tabnum" style="font-size:15px;color:'+col+'">'+(isInc?'+':'-')+'¥'+act.amount.toFixed(2)+'</span>'+
+        '<span class="ak">分类</span><span class="av">'+(cat?cat.i+' '+this.escapeHtml(cat.n):'未分类')+'</span>'+
+        '<span class="ak">日期</span><span class="av">'+this.escapeHtml(dateLabel+(act.time?' '+act.time:''))+'</span>'+
+        '<span class="ak">备注</span><span class="av">'+(act.note?this.escapeHtml(act.note):'—')+'</span>'+
+      '</div>'+
+      '<div class="ai-act-row">'+
+        '<button type="button" class="ai-act-btn primary" onclick="App._aiConfirmAction(\''+id+'\')">确认记账</button>'+
+        '<button type="button" class="ai-act-btn" onclick="App._aiCancelAction(\''+id+'\')">取消</button>'+
+      '</div>';
+    msgs.appendChild(card);
+    msgs.scrollTop=msgs.scrollHeight;
+    return id;
+  },
+  _aiConfirmAction(id){
+    const act=this._aiPendingActions&&this._aiPendingActions[id];
+    if(!act||act.state!=='pending')return;
+    const ts=Date.now();
+    const rec={id:'r_'+ts,amt:act.amount,cat:this.alignCat(act.type,act.cat||''),date:act.date,note:act.note||'',type:act.type,mood:null,time:act.time||'',ts:ts};
+    const records=this.getRecords();
+    records.push(rec);records.sort(recSort);
+    if(this.saveRecords(records)===false)return;
+    this._recs=null;
+    if(rec.note&&rec.cat)this.learnMerchant(rec.note,rec.cat);
+    act.state='done';act.recordId=rec.id;
+    const card=document.querySelector('.ai-action[data-act="'+id+'"]');
+    if(card){
+      const row=card.querySelector('.ai-act-row');
+      if(row)row.innerHTML='<span class="ai-act-done">✓ 已记入账本</span><button type="button" class="ai-act-btn" style="flex:0 0 72px" onclick="App._aiUndoAction(\''+id+'\')">撤销</button>';
+    }
+    this.haptic('success');
+    this.showToast('记好了 ✓');
+    this.updateTodaySummary();
+    this.renderRecordPage();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+  },
+  _aiUndoAction(id){
+    const act=this._aiPendingActions&&this._aiPendingActions[id];
+    if(!act||act.state!=='done')return;
+    const rest=this.getRecords().filter(r=>r.id!==act.recordId);
+    if(this.saveRecords(rest)===false)return;
+    this._recs=null;act.state='undone';
+    const card=document.querySelector('.ai-action[data-act="'+id+'"]');
+    if(card){const row=card.querySelector('.ai-act-row');if(row)row.innerHTML='<span class="ai-act-cancel">已撤销，这笔不会计入账本</span>';}
+    this.showToast('已撤销这一笔');
+    this.updateTodaySummary();
+    this.renderRecordPage();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+  },
+  _aiCancelAction(id){
+    const act=this._aiPendingActions&&this._aiPendingActions[id];
+    if(!act||act.state!=='pending')return;
+    act.state='cancelled';
+    const card=document.querySelector('.ai-action[data-act="'+id+'"]');
+    if(card){const row=card.querySelector('.ai-act-row');if(row)row.innerHTML='<span class="ai-act-cancel">已取消，未写入账本</span>';}
+  },
+
   // ===== 本地秒答=====
   // 用户最高频的四类问题（花哪了 / 最多 / 预算还剩 / 怎么省）完全可以由账本直接算出来，
   // 结果确定、0 秒返回 —— 比让 0.8B 小模型跑 90 秒还答非所问强得多。实测真机就是这么翻车的。
@@ -6776,6 +6934,23 @@ const App={
       const st2=addStep('🧩','构建离线上下文');
       const hist=this._aiChatHist.slice(-2);
       endStep(st2,true,hist.length+' 轮历史');
+      // 2.2 对话即记账：识别「帮我记一笔 昨天打车 23」→ 给出确认卡，点确认才写入，0 秒、不加载模型
+      const act=this._aiChatAction(q);
+      if(act){
+        if(act.ok){
+          // 动作路径不需要思考时间线：直接给确认卡，0 秒、不加载模型
+          if(think.parentNode)think.parentNode.removeChild(think);
+          if(ab.parentNode)ab.parentNode.removeChild(ab);
+          this._aiRenderActionCard(msgs,act);
+          msgs.scrollTop=msgs.scrollHeight;
+          return;
+        }
+        const sta=addStep('🧾','识别为记账指令（本地规则）');
+        endStep(sta,false,'缺少金额');
+        atext.textContent='想记一笔的话，把金额和用途一起告诉我，例如：帮我记一笔 昨天打车 23。';
+        msgs.scrollTop=msgs.scrollHeight;
+        return;
+      }
       // 2.5 本地秒答：高频问题直接用账本算，0 秒返回
       // 真机实测 0.5B 回答「我这个月钱花哪儿了」会复读问题、耗时 92s，这类问题规则答案更快更准
       const quick=this._aiQuickAnswer(q);
@@ -9334,6 +9509,17 @@ const App={
       +'.ai-bubble{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.55;word-break:break-word;white-space:pre-wrap}'
       +'.ai-bubble.u{align-self:flex-end;background:var(--p);color:#fff;border-bottom-right-radius:4px}'
       +'.ai-bubble.a{align-self:flex-start;background:var(--card,var(--glass-bg-strong));border:1px solid var(--glass-border-strong);color:var(--text);border-bottom-left-radius:4px}'
+      // ===== 对话即记账：确认卡（先解析、再确认、可撤销）=====
+      +'.ai-action{width:100%;max-width:100%;padding:10px 12px!important;background:var(--card,var(--glass-bg-strong))!important;border:1px solid var(--glass-border-strong)!important;border-bottom-left-radius:4px}'
+      +'.ai-act-title{font-size:11.5px;color:var(--t2);margin-bottom:6px}'
+      +'.ai-act-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;margin-bottom:8px}'
+      +'.ai-act-grid .ak{color:var(--t3)}'
+      +'.ai-act-grid .av{font-weight:600;word-break:break-all}'
+      +'.ai-act-row{display:flex;align-items:center;gap:8px}'
+      +'.ai-act-btn{flex:1;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--glass-bg);color:var(--text);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}'
+      +'.ai-act-btn.primary{background:var(--p);color:#fff;border:none}'
+      +'.ai-act-done{flex:1;font-size:11.5px;color:var(--green);font-weight:600}'
+      +'.ai-act-cancel{font-size:11.5px;color:var(--t3)}'
       +'.ai-think{align-self:flex-start;background:var(--bg,transparent);border:1px dashed var(--border);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;max-width:88%}'
       +'.ai-think-step{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--t3);transition:color .3s}'
       +'.ai-think-step.on{color:var(--p)}'
@@ -9385,8 +9571,9 @@ const App={
       +'<button type="button" class="ai-sect-btn" id="aiConsultBtn" onclick="App._aiConsultToggle()">🩺 三师会诊</button></div>';
     html+='<div class="ai-chat-box">';
     html+='<div id="aiChatView">';
-    html+='<div id="aiChatMsgs" role="log" aria-live="polite"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网</div></div>';
+    html+='<div id="aiChatMsgs" role="log" aria-live="polite"><div class="ai-empty">👋 问我任何关于你账本的问题<br>AI 模型完全运行在本机，无需联网<br>也可以说「帮我记一笔 昨天打车 23」</div></div>';
     html+='<div class="ai-chips" role="group" aria-label="快捷问题">'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'帮我记一笔：昨天打车 23\')">🧾 帮我记一笔</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月钱花哪儿了？\')">💸 钱花哪儿了</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月花最多的是什么？\')">🏆 花最多的是</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'给我一些省钱建议吧\')">💡 怎么省钱</button>'
@@ -9692,6 +9879,24 @@ const App={
 
   // ===== 端侧 AI 体检：把「真的在本机跑」变成可验证的一屏 =====
   _modelCheck:null,_modelBusy:false,
+  // 实时隐私审计：读取 Resource Timing，统计本次会话实际加载的外部域名资源。
+  // 不是信任口号——同源页面 + 内联资源下，外部域名请求应当为 0。
+  _privacyAudit(){
+    const out={total:0,external:[]};
+    try{
+      const list=(typeof performance!=='undefined'&&performance.getEntriesByType)?performance.getEntriesByType('resource'):[];
+      out.total=list.length;
+      const hosts={};
+      list.forEach(function(e){
+        try{
+          const u=new URL(e.name);
+          if(!/^(data|blob|file):/i.test(u.protocol)&&u.origin!==location.origin)hosts[u.host]=1;
+        }catch(_){}
+      });
+      out.external=Object.keys(hosts);
+    }catch(_){}
+    return out;
+  },
   showModelCheck(){
     const M=this.AI_MODEL;
     const ready=!!this._aiLlm;
@@ -9700,6 +9905,10 @@ const App={
     const mb=(M.bytes/1048576).toFixed(1);
     const stateTxt=ready?'已就绪（常驻内存）':(bundled?'按需加载（首次约 10–30 秒）':'规则模式（网页版不含模型）');
     const last=this._modelCheck;
+    const pa=this._privacyAudit();
+    const netTxt=pa.external.length
+      ? ('⚠ 实时审计发现 '+pa.external.length+' 个外部域名：'+pa.external.slice(0,2).join('、'))
+      : ('0 条（实时审计：本次会话'+(pa.total?(' '+pa.total+' 个资源全部来自本机/同源'):'未加载任何外部资源')+'）');
     const row=(k,v)=>'<div class="mc-row"><span class="mk">'+k+'</span><span class="mv">'+v+'</span></div>';
     const html='<h3>🩺 端侧 AI 体检</h3>'+
       '<div class="lab-hero"><span class="lh-ico">🧬</span><div><div class="lh-t">'+this.escapeHtml(M.name)+'</div><div class="lh-s">'+this.escapeHtml(M.quant)+' 量化 · '+mb+' MB · 本地 WASM 推理</div></div></div>'+
@@ -9709,7 +9918,7 @@ const App={
         row('推理引擎','wllama（llama.cpp WASM）· ONNX Runtime Web')+
         row('上下文窗口','1024 tokens · 本机 '+(navigator.hardwareConcurrency||th+1)+' 核')+
         row('当前状态',this.escapeHtml(stateTxt))+
-        row('联网请求','0 次（模型与账本都在本机）')+
+        row('外部域名请求',this.escapeHtml(netTxt))+
       '</div>'+
       '<div class="lab-actions" style="margin-top:12px">'+
         '<button type="button" class="primary" id="mcTestBtn" onclick="App._modelSelfTest()">'+(last?'再自检一次':'开始自检')+'</button>'+

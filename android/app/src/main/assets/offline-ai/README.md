@@ -14,10 +14,14 @@
 
 ## 需手动放置：`llm/model.gguf`
 
-1. 在 HuggingFace 或 ModelScope 搜索 **Qwen3.5-0.8B-GGUF**，选择 `Qwen3.5-0.8B-IQ4_XS.gguf`（Unsloth 量化）；
+1. 下载 **Qwen3.5-0.8B-IQ4_XS.gguf**（Unsloth 量化）：
+   - HuggingFace：`https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-IQ4_XS.gguf`
+   - 镜像：`https://hf-mirror.com/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-IQ4_XS.gguf`
+   - ModelScope 搜索 `Qwen3.5-0.8B-GGUF`
 2. 下载后放置为 `android/app/src/main/assets/offline-ai/llm/model.gguf`；
-3. 校验：文件字节数应与 [MainActivity.java](../../java/com/xiaozhangben/app/MainActivity.java) 中的
-   `MODEL_ASSET_SIZE` 常量一致（`492605696`，约 470MB）；
+3. 校验：文件大小 `492605696` 字节（约 470MB），SHA-256 为
+   `619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff`；同时与 [MainActivity.java](../../java/com/xiaozhangben/app/MainActivity.java)
+   的 `MODEL_ASSET_SIZE` 常量一致；
 4. 重新执行 `./build_apk.sh`，模型会随 APK 打包，首次启动由 Native 释放到应用私有目录。
 
 > 模型架构为 `qwen35`，wllama 运行时已内置 `qwen35.cpp` 支持；调用时需传 `chat_template_kwargs:{enable_thinking:false}` 关闭思考模式（否则会先输出很长的 reasoning 内容）。

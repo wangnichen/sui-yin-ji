@@ -31,7 +31,7 @@
 | wllama（llama.cpp WASM） | 随仓库 `offline-ai/` | 仓库内置 | MIT |
 | ONNX Runtime Web | 随仓库 `offline-ai/ocr/ort/` | 仓库内置 | MIT |
 | PP-OCRv6 tiny 检测 / 识别 | 随仓库 | PaddleOCR | Apache-2.0 |
-| Qwen3.5-0.8B IQ4_XS | 492,605,696 字节 | HuggingFace / ModelScope | Apache-2.0 |
+| Qwen3.5-0.8B IQ4_XS | 492,605,696 字节；SHA-256 `619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff` | HuggingFace / ModelScope（`unsloth/Qwen3.5-0.8B-GGUF/Qwen3.5-0.8B-IQ4_XS.gguf`） | Apache-2.0 |
 
 > LLM 主权重因体积与分发许可不随 Git 仓库提交，需按 `android/app/src/main/assets/offline-ai/README.md` 放置；发布包与 APK 中已内置。
 
@@ -95,7 +95,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='73' versionName='5.0'
+# 期望：versionCode='75' versionName='5.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk
@@ -104,6 +104,10 @@ apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html
 # 两行必须一致
+
+# 4. 模型体积与 SHA-256
+unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum
+# 期望：619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff  -
 ```
 
 ## 七、已知差异与说明
@@ -118,7 +122,8 @@ md5sum index.html
 1. 手机开启飞行模式，或电脑断开网络；
 2. 打开已安装的 APK，进入「拍照识别」或「问问 AI」；
 3. 完成一次识别或对话，账目成功写入；
-4. 全程抓包应无任何外发请求。
+4. 打开「模型体检」→「开始自检」，模型本机回复「推理正常」并显示耗时，「外部域名请求」显示 0 条；
+5. 全程抓包应无任何外发请求。
 
 ## 九、声明
 
