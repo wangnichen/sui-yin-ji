@@ -58,5 +58,23 @@ ok('演示数据后强制刷新今日汇总',/ _doLoadDemo\(\)\{[\s\S]*?updateTo
 ok('顶部渐隐层不占布局',/\.page-fade\{position:sticky;top:0;height:0/.test(html));
 ok('签名轮换文件存在',fs.existsSync(path.join(root,'android/signing-lineage.bin')));
 
+// 端侧模型事实一致：前端 AI_MODEL 常量 ↔ MainActivity.MODEL_ASSET_SIZE ↔ 实际 model.gguf
+const javaSrc=fs.readFileSync(path.join(root,'android/app/src/main/java/com/xiaozhangben/app/MainActivity.java'),'utf8');
+const aiModel=/\{name:'([^']+)',quant:'([^']+)',bytes:(\d+),params:'([^']+)'\}/.exec(html);
+const javaModelSize=+(/MODEL_ASSET_SIZE\s*=\s*(\d+)L/.exec(javaSrc)||[])[1];
+ok('前端声明了端侧模型常量',!!aiModel);
+ok('前端与原生模型体积常量一致',!!aiModel&&javaModelSize===+aiModel[3],`${aiModel&&aiModel[3]} vs ${javaModelSize}`);
+const ggufPath=path.join(root,'android/app/src/main/assets/offline-ai/llm/model.gguf');
+if(fs.existsSync(ggufPath)){
+  ok('model.gguf 实际体积与常量一致',fs.statSync(ggufPath).size===(aiModel&&+aiModel[3]),String(fs.statSync(ggufPath).size));
+}
+ok('Qwen3.5 思考模式已在全部调用点关闭',(html.match(/chat_template_kwargs:\{enable_thinking:false\}/g)||[]).length>=6);
+ok('省钱实验室入口与方法存在',/showSavingsLab\(\)/.test(html)&&/_labCalc\(\)/.test(html)&&/_labAIComment\(\)/.test(html));
+ok('端侧 AI 体检入口与自检方法存在',/showModelCheck\(\)/.test(html)&&/_modelSelfTest\(\)/.test(html));
+ok('记账成功支持 5 秒撤销',/showToast\('记好了 ✓','撤销'/.test(html));
+ok('本地秒答覆盖环比/最贵一周/少花推演/拿铁因子',
+  html.includes('上月|上个月|环比')&&html.includes('哪一周|哪周|最贵的一周|一周花')&&
+  html.includes('少花|省|减少|压缩')&&html.includes('小额|拿铁|零碎|几十块'));
+
 console.log(`RULES ${pass} PASS / ${fail} FAIL`);
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}

@@ -36,8 +36,8 @@
 | 08 | `08-video.md` | 5 分钟 1080p 录制的镜头清单、素材位置、剪辑参数 |
 | 09 | `09-intro.md` / `09-intro.html` | 作品介绍文档：按赛事 7 项要求组织，HTML 为自包含在线版 |
 | — | `app.html` | 在线可玩网页版（GitHub Pages），评委浏览器直接打开，含演示账本 |
-| — | `screenshots/` | 二十张真机尺寸截图（390×844），含欢迎页、AI 中枢、借还、AA、心愿、分类管理、订阅、战报、演示账本与财务体检 |
-| — | `apk/suiyinji.apk` | Android 安装包，versionCode 73，内置端侧模型 |
+| — | `screenshots/` | 二十二张真机尺寸截图（390×844），含欢迎页、AI 中枢、借还、AA、心愿、分类管理、订阅、战报、演示账本与财务体检 |
+| — | `apk/suiyinji.apk` | Android 安装包，versionCode 74，内置端侧模型 |
 | — | `web/index.html` | 单文件网页版，浏览器直接打开 |
 | — | `source/` | 完整源码、Android 壳工程与构建脚本 |
 | — | `demo/subtitle.srt` | 字幕 33 条，覆盖 0:00–5:00；录制参数见 `08-video.md` |

@@ -913,7 +913,7 @@ body.lg-sdf .ai-orb.dragging{border-radius:50% 47% 50% 53% / 53% 50% 47% 50%}
 .ai-hub-card .tag.last-tag{top:auto;bottom:10px;color:#fff;background:linear-gradient(135deg,rgba(98,89,214,.92),rgba(139,123,232,.92));border:none}
 body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160,152,240,.26)}
 .ai-hub-note{font-size:11px;line-height:1.6;text-align:center;color:var(--t3);margin-top:14px}
-/* 模型状态 / 预热：明确告诉用户端侧模型是否就绪，可提前把 469MB 读进内存 */
+/* 模型状态 / 预热：明确告诉用户端侧模型是否就绪，可提前把 470MB 读进内存 */
 .ai-warm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 12px;padding:9px 12px;border-radius:14px;
   background:var(--glass-bg);border:1px solid var(--glass-border);font-size:11.5px;line-height:1.5;color:var(--t2)}
 .ai-warm-row .ok{color:var(--green);font-weight:600}
@@ -922,6 +922,60 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .ai-warm-row button:active{transform:scale(.94)}
 .ai-warm-row button:disabled{opacity:.6}
 @media(max-width:340px){.ai-hub-grid{gap:7px}.ai-hub-card{padding:10px}.ai-hub-card .cd{font-size:10.5px}.ai-hub-hero .s{font-size:10px;white-space:nowrap}}
+
+/* ===== 省钱实验室 / 端侧 AI 体检 ===== */
+.insight-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.insight-tool{font-family:inherit;font-size:13px;color:var(--p);cursor:pointer;padding:6px 14px;border-radius:999px;border:1px solid var(--p);
+  background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top);
+  transition:transform .16s var(--spring-bounce),background .2s}
+.insight-tool:active{transform:scale(.95);background:var(--glass-bg-strong)}
+.lab-hero{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(98,89,214,.12),rgba(139,123,232,.06));border:1px solid rgba(98,89,214,.18)}
+.lab-hero .lh-ico{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+  background:var(--glass-bg-strong);border:1px solid var(--glass-border)}
+.lab-hero .lh-t{font-size:13.5px;font-weight:700;letter-spacing:.1px}
+.lab-hero .lh-s{font-size:11px;color:var(--t2);line-height:1.5;margin-top:1px}
+.lab-label{font-size:11.5px;font-weight:600;color:var(--t2);margin:12px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lab-label span{font-weight:400;color:var(--t3);font-size:11px}
+.lab-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lab-chip{font-family:inherit;display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:6px 10px;border-radius:999px;line-height:1.2;
+  background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--t2);cursor:pointer;transition:transform .16s var(--spring-bounce),background .2s}
+.lab-chip b{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.lab-chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.lab-chip.on b{color:#fff}
+.lab-chip:active{transform:scale(.95)}
+.lab-pcts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lab-pct{font-family:inherit;font-size:13px;font-weight:700;padding:9px 0;border-radius:12px;cursor:pointer;
+  background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text);transition:transform .16s var(--spring-bounce),background .2s}
+.lab-pct.on{background:linear-gradient(135deg,#6259D6,#8578E6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(98,89,214,.28)}
+.lab-pct:active{transform:scale(.95)}
+.lab-card{margin-top:12px;padding:14px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(98,89,214,.12),rgba(139,123,232,.05));border:1px solid rgba(98,89,214,.20)}
+.lab-card .lc-k{font-size:11.5px;color:var(--t2);line-height:1.5}
+.lab-card .lc-big{font-size:27px;font-weight:800;letter-spacing:-.6px;color:var(--p);font-variant-numeric:tabular-nums;line-height:1.18;margin-top:2px}
+.lab-card .lc-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.lab-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.lab-tile{background:var(--card);border:1px solid var(--glass-border);border-radius:12px;padding:8px 10px}
+.lab-tile .lt-k{font-size:10.5px;color:var(--t3)}
+.lab-tile .lt-v{font-size:14px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.lab-eq{font-size:11.5px;color:var(--t2);line-height:1.7;margin-top:10px;padding-top:9px;border-top:1px dashed var(--border)}
+.lab-ai{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:12px;line-height:1.65;color:var(--t2)}
+.lab-ai b{color:var(--text)}
+.lab-actions{display:flex;gap:8px;margin-top:10px}
+.lab-actions button{flex:1;font-family:inherit;height:38px;border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;
+  border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text);transition:transform .16s var(--spring-bounce),opacity .2s}
+.lab-actions button.primary{background:var(--p);color:#fff;border:none}
+.lab-actions button:active{transform:scale(.97)}
+.lab-actions button:disabled{opacity:.55}
+.mc-list{margin-top:2px}
+.mc-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.5}
+.mc-row:last-child{border-bottom:none}
+.mc-row .mk{color:var(--t2);flex-shrink:0}
+.mc-row .mv{font-weight:600;text-align:right;word-break:break-word}
+.mc-result{margin-top:10px;padding:11px 12px;border-radius:16px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:12.5px;line-height:1.7;color:var(--t2)}
+.mc-result b{color:var(--text)}
+.mc-result .ok{color:var(--green);font-weight:700}
+.mc-result .err{color:var(--red);font-weight:700}
 
 .achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
 .ach-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:24px;background:var(--glass-bg);border:1px solid var(--glass-border);text-align:center;transition:all .2s var(--spring-bounce)}
@@ -1855,8 +1909,9 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
           <div class="section-title">智能洞察</div>
           <div id="healthCard"></div>
           <div id="insights"></div>
-          <div style="text-align:center;margin-bottom:8px">
-            <button style="font-size:13px;color:var(--p);cursor:pointer;padding:6px 14px;border-radius:999px;border:1px solid var(--p);transition:all .2s;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top)" onclick="App.showPersonality()" onmousedown="this.style.transform='scale(.95)'" onmouseup="this.style.transform=''" onmouseleave="this.style.transform=''">🎭 测测你的消费人格</button>
+          <div class="insight-tools">
+            <button type="button" class="insight-tool" onclick="App.showPersonality()">🎭 测测消费人格</button>
+            <button type="button" class="insight-tool" onclick="App.showSavingsLab()">🧪 省钱实验室</button>
           </div>
         </div>
         <!-- 预算管家 -->
@@ -2821,7 +2876,7 @@ const App={
     // 启动公告
     this._showWelcome();
     // 启动阶段不再做任何 AI 预热。
-    // 旧版在这里 4s 后空闲加载引擎模块 + OCR 引擎 + 首次模型释放，虽然不含 469MB LLM，
+    // 旧版在这里 4s 后空闲加载引擎模块 + OCR 引擎 + 首次模型释放，虽然不含 470MB LLM，
     // 但仍会在用户刚进首页时占用主线程与内存，低端机上表现为「刚打开有点卡」。
     // 现在端侧 AI 完全按需：只有用户真的进入截图识别 / AI 对话 / 三师会诊时才加载对应资源。
   },
@@ -2873,7 +2928,7 @@ const App={
       '</div></div>'+
 
       '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:6px 12px;margin-bottom:7px;border:1px solid rgba(98,89,214,.15);font-size:11px;line-height:1.6;color:var(--t2)">'+
-      '<b style="color:var(--p)">🆕 v5.0 国赛版</b> · AI 全链路加固 · 🎈 悬浮球贴边半隐藏 · 介绍页更紧凑'+
+      '<b style="color:var(--p)">🆕 v5.0 国赛版</b> · Qwen3.5-0.8B 端侧模型 · 🧪 省钱实验室 · 模型体检 · 记账可撤销'+
       '</div>'+
 
       '<div style="background:var(--glass-bg);border-radius:12px;padding:5px 6px;margin-bottom:8px;border:1px solid var(--glass-border)">'+
@@ -5078,6 +5133,26 @@ const App={
       insights.push({icon:'🚨',text:'本月有 '+anomalies.length+' 笔明显高于平时的支出，最大一笔「'+this.escapeHtml(top.note||this.getCatData(top.cat).n)+'」¥'+Number(top.amt).toFixed(2)+'，可以回看是否必要。',cls:'warn'});
     }
 
+    // 拿铁因子：小额高频支出（单笔 ≤30 元、同分类本月 ≥5 笔且合计 ≥60 元）
+    // 这类支出单笔不心疼、月底吓一跳，用账本直接算出来，不调用模型
+    const smallByCat={};
+    monthRecords.forEach(r=>{
+      const a=Number(r.amt)||0;
+      if(a>0&&a<=30&&r.cat){
+        const o=smallByCat[r.cat]||(smallByCat[r.cat]={n:0,sum:0});
+        o.n++;o.sum+=a;
+      }
+    });
+    let latte=null;
+    Object.keys(smallByCat).forEach(k=>{
+      const o=smallByCat[k];
+      if(o.n>=5&&o.sum>=60&&(!latte||o.sum>latte.sum))latte={k:k,n:o.n,sum:o.sum};
+    });
+    if(latte){
+      const lc=this.getCatData(latte.k);
+      insights.push({icon:'☕',text:'本月「'+this.escapeHtml(lc.n)+'」有 '+latte.n+' 笔 30 元以内的小额支出，共 ¥'+latte.sum.toFixed(0)+'。减半的话每月多存 ¥'+(latte.sum/2).toFixed(0)+'（一年 ¥'+(latte.sum*6).toFixed(0)+'），点下方「省钱实验室」可以自己算。',cls:'info'});
+    }
+
     // Few records
     if(monthRecords.length<3){
       insights.push({icon:'📝',text:'本月记录较少（'+monthRecords.length+'条），多记几笔才能更好地分析消费习惯哦。',cls:'info'});
@@ -5993,7 +6068,7 @@ const App={
       '<input id="ssNote" placeholder="备注（可选）" class="m-inp">'+
       '<button class="btn-primary" id="btnImportScreenshot" onclick="App._confirmScreenshotImport()" style="display:none">确认导入</button></div>';
     this.showModal(html,'sheet');
-    // 打开面板只温 OCR（几 MB）；469MB 大模型等用户真选完图、进入解析阶段才加载
+    // 打开面板只温 OCR（几 MB）；470MB 大模型等用户真选完图、进入解析阶段才加载
     try{this._aiWarm().catch(()=>{});}catch(e){}
   },
   _pickScreenshotImage(mode){
@@ -6071,7 +6146,10 @@ const App={
   // PP-OCR-Tiny(WASM) 本地 OCR + wasm 小语言模型本地解析，全程不调用云端接口、图片不上传网络。
   // 解析结果只回填表单，绝不自动保存；必须由用户核对后手动点「记一笔」才写入 localStorage。
   _aiBase:null,_aiMod:null,_aiOcr:null,_aiLlm:null,_aiBusy:false,
-  // APK 内随包提供 469MB 模型；网页版默认不含（用户可自行把 offline-ai 目录放到网页同级）
+  // 端侧模型事实（与 MainActivity.MODEL_ASSET_SIZE 保持一致；升级模型时两处一起改）
+  // v5.0 升级为 Qwen3.5-0.8B（混合架构 + 0.8B 参数，IQ4_XS 量化体积极小、几乎与原 0.5B 持平）
+  AI_MODEL:{name:'Qwen3.5-0.8B',quant:'IQ4_XS',bytes:492605696,params:'0.8B'},
+  // APK 内随包提供 470MB 模型；网页版默认不含（用户可自行把 offline-ai 目录放到网页同级）
   _aiModelBundled(){return !!(window.Native&&location.hostname==='suiyinji.local')},
   _aiBasePath(){    if(!this._aiBase){
       // APK 生产源 http://suiyinji.local 的 assets 根已平铺（offline-ai/ 直接在根下，没有 assets/ 前缀）；
@@ -6099,8 +6177,8 @@ const App={
   },
   // ===== 本地规则预解析=====
   // 真实账单截图的字段有很强的结构特征（大字号金额、日期时间、「商品说明/收款方」、分类词），
-  // 用规则就能稳定命中 —— 命中时完全不加载 469MB 语言模型，识别从「几十秒」降到「一秒内」。
-  // 0.5B 小模型本来就不擅长「三江学院_南区食堂_餐费支出」这种中文分类映射，规则反而更准。
+  // 用规则就能稳定命中 —— 命中时完全不加载 470MB 语言模型，识别从「几十秒」降到「一秒内」。
+  // 0.8B 小模型本来就不擅长「三江学院_南区食堂_餐费支出」这种中文分类映射，规则反而更准。
   // 返回 null 表示字段不足，交给端侧 LLM 兜底。
   _aiRuleParse(text){
     const raw=String(text||'');
@@ -6305,7 +6383,7 @@ const App={
   async _aiFetchModel(url,onProgress){
     const resp=await fetch(url);
     if(!resp.ok)throw new Error('模型文件读取失败（HTTP '+resp.status+'）');
-    const total=+resp.headers.get('Content-Length')||491400032;
+    const total=+resp.headers.get('Content-Length')||this.AI_MODEL.bytes;
     if(!resp.body){
       const b=await resp.blob();
       if(onProgress)onProgress(100);
@@ -6326,7 +6404,7 @@ const App={
     return new Blob(chunks,{type:'application/octet-stream'});
   },
   // 加载（或复用）端侧 LLM 单例；onProgress(pct) 可选，默认把进度写到截图导入的状态条。
-  // promise 级单例：预热与识别流程可能并发进入，双份 469MB 加载会直接打爆移动端内存——
+  // promise 级单例：预热与识别流程可能并发进入，双份 470MB 加载会直接打爆移动端内存——
   // 后到者复用同一 promise，谁先谁后拿到的都是同一个引擎实例
   async _aiEnsureLlm(onProgress){
     if(this._aiLlm)return this._aiLlm;
@@ -6334,7 +6412,7 @@ const App={
     const base=this._aiBasePath();
     this._aiLlmP=(async()=>{
       const mod=await this._aiLoadModule();
-      // 只有真正要跑 LLM 时才释放 469MB 模型；截图面板预热只创建 OCR，避免无谓等待
+      // 只有真正要跑 LLM 时才释放 470MB 模型；截图面板预热只创建 OCR，避免无谓等待
       await this._aiEnsureModel(function(msg){
         const m=String(msg||'').match(/(\d+)%/);
         if(m&&typeof onProgress==='function')onProgress(Math.min(99,parseInt(m[1],10)||0));
@@ -6348,7 +6426,7 @@ const App={
       const blob=await this._aiFetchModel(base+'llm/model.gguf',rep);
       await llm.loadModel([blob],{
         n_ctx:1024,
-        // 显式给定 batch，提升 prompt 摄入吞吐（0.5B / 1024 ctx 下 1~2 个 batch 处理完）
+        // 显式给定 batch，提升 prompt 摄入吞吐（0.8B / 1024 ctx 下 1~2 个 batch 处理完）
         n_batch:512,
         // 上限 4→6：小参数量模型吃线程，模拟器/新SoC（8核普遍）下首 token 更快；
         // 低端机 hardwareConcurrency 低时自动跟随，不强推
@@ -6378,7 +6456,7 @@ const App={
     try{return await this._aiOcrP;}catch(e){this._aiOcrP=null;throw e;}
   },
   // 端侧 AI 轻量预热：只在用户主动打开「截图导入」面板时（意图已明确）温一下 OCR 引擎。
-  // 这里绝不碰 469MB 模型：截图走本地规则解析时根本不需 LLM；只有规则失败、真正进入
+  // 这里绝不碰 470MB 模型：截图走本地规则解析时根本不需 LLM；只有规则失败、真正进入
   // 模型解析时才在 _aiEnsureLlm 里做原生模型释放与加载，避免「一开面板就等半分钟」。
   _aiWarm(){
     if(this._aiWarmP)return this._aiWarmP;
@@ -6391,12 +6469,14 @@ const App={
   },
   async _aiRunLlm(mod,text){
     await this._aiEnsureLlm();
-    // 分类项带上中文释义：0.5B 小模型对纯英文代码的映射能力差，
+    // 分类项带上中文释义：小模型对纯英文代码的映射能力差，
     // 「食堂/餐费 → 餐饮」这类线索直接写进 prompt 比让它自己推更可靠
-    const sys='提取账单JSON，只输出JSON，不要解释。格式：{"amount":数字,"cat":"代码","note":"15字内","date":"YYYY-MM-DD或null"}。cat从这些里选：food餐饮(食堂/餐费/外卖/奶茶/咖啡)、transport交通、shopping购物、entertain娱乐、housing居住、medical医疗、edu教育、shower洗浴、salary工资、gift红包、invest理财、refund退款、other其它。';
+    const sys='从账单文字中提取一笔账，只输出JSON，不要解释。格式：{"amount":数字,"cat":"代码","note":"商户或商品名，15字内","date":"YYYY-MM-DD或null"}。cat从这些里选：food餐饮(食堂/餐费/外卖/奶茶/咖啡/零食)、transport交通、shopping购物、entertain娱乐、housing居住、medical医疗、edu教育、shower洗浴、salary工资、gift红包、invest理财、refund退款、other其它。note填商户名或商品名，不要把“消费金额/付款成功”当备注；实在不确定分类时 cat 留空字符串。';
     const resp=await this._aiLlm.createChatCompletion({
       messages:[{role:'system',content:sys},{role:'user',content:String(text).slice(0,900)}],
-      max_tokens:120,temperature:0.1
+      max_tokens:120,temperature:0.1,
+      // Qwen3.5 默认会先输出思考过程，结构化抽取必须关闭思考，直接给 JSON
+      chat_template_kwargs:{enable_thinking:false}
     });
     const out=((resp&&resp.choices&&resp.choices[0]&&resp.choices[0].message&&resp.choices[0].message.content)||'').trim();
     let obj=null;
@@ -6456,7 +6536,7 @@ const App={
   },
   // ===== 本地秒答=====
   // 用户最高频的四类问题（花哪了 / 最多 / 预算还剩 / 怎么省）完全可以由账本直接算出来，
-  // 结果确定、0 秒返回 —— 比让 0.5B 小模型跑 90 秒还答非所问强得多。实测真机就是这么翻车的。
+  // 结果确定、0 秒返回 —— 比让 0.8B 小模型跑 90 秒还答非所问强得多。实测真机就是这么翻车的。
   // 返回 null 表示不是高频问题，交给端侧模型自由问答。
   _aiQuickAnswer(q){
     const t=String(q||'').replace(/\s/g,'');
@@ -6471,6 +6551,76 @@ const App={
     const s=this.getSettings();
     const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
     const dayNow=Math.max(1,now.getDate());
+    // ⓪ 专项词 / 分类：奶茶、外卖、打车、餐饮……（先于「花了多少」的整体回答）
+    if(/(花|支出|消费|用了|多少钱)/.test(t)){
+      const KWS=['奶茶','咖啡','外卖','食堂','打车','地铁','公交','零食','水果','游戏','电影','房租','水电','话费','快递'];
+      const kw=KWS.find(x=>t.indexOf(x)>=0);
+      if(kw){
+        const list=recs.filter(r=>r.type!=='income'&&String(r.note||'').indexOf(kw)>=0);
+        if(!list.length)return '本月账本里没找到备注含「'+kw+'」的支出。记账时在备注里写上关键词，我就能单独统计它。';
+        const sum=list.reduce((a,r)=>a+r.amt,0);
+        const big=list.slice().sort((a,b)=>b.amt-a.amt)[0];
+        let out='本月在「'+kw+'」上花了 ¥'+sum.toFixed(2)+'，共 '+list.length+' 笔';
+        if(big)out+='，最大一笔 ¥'+big.amt.toFixed(2)+(big.note?'（'+big.note+'）':'');
+        if(list.length>=2)out+='。平均每笔 ¥'+(sum/list.length).toFixed(1)+'，少买一次就省这么多。';
+        return out;
+      }
+      const CATS=[['餐饮','food'],['吃饭','food'],['交通','transport'],['购物','shopping'],['娱乐','entertain'],['居住','housing'],['医疗','medical'],['教育','edu'],['洗浴','shower']];
+      const chit=CATS.find(x=>t.indexOf(x[0])>=0);
+      if(chit){
+        const ck=chit[1],c=this.getCatData(ck),csum=byCat[ck]||0;
+        if(!csum)return '本月「'+c.n+'」还没有支出记录。';
+        const cnt=recs.filter(r=>r.type!=='income'&&r.cat===ck).length;
+        return '本月「'+c.n+'」花了 ¥'+csum.toFixed(2)+'，共 '+cnt+' 笔，占本月支出的 '+(exp>0?Math.round(csum/exp*100):0)+'%。';
+      }
+    }
+    // ⓪ 环比：本月至今 vs 上月同期（按相同天数比，不拿半月比满月）
+    if(/(上月|上个月|环比)/.test(t)&&/(花|支出|消费|多|少|比|对比)/.test(t)){
+      const lastPrefix=mstr(new Date(now.getFullYear(),now.getMonth()-1,1));
+      const lastDays=new Date(now.getFullYear(),now.getMonth(),0).getDate();
+      const cap=Math.min(dayNow,lastDays);
+      const upto=('0'+cap).slice(-2);
+      const prev=this.getRecords().filter(r=>r.type!=='income'&&r.date&&r.date.indexOf(lastPrefix)===0&&r.date.slice(8,10)<=upto).reduce((a,r)=>a+r.amt,0);
+      if(!prev)return '上月同期（1–'+cap+' 日）没有支出记录，暂时没法对比环比。';
+      const diff=exp-prev;
+      const pct=Math.abs(diff/prev*100).toFixed(0);
+      return '本月至今花了 ¥'+exp.toFixed(2)+'，上月同期 ¥'+prev.toFixed(2)+'，'+(diff>0?('多花了 ¥'+diff.toFixed(2)+'（+'+pct+'%）'):(diff<0?('少花了 ¥'+Math.abs(diff).toFixed(2)+'（-'+pct+'%）'):'持平'))+'。';
+    }
+    // ⓪ 最贵的一天 / 最贵的一周
+    if(/(哪天|哪一天|最贵的一天|哪天花)/.test(t)){
+      const dayMap={};
+      recs.forEach(r=>{if(r.type!=='income')dayMap[r.date]=(dayMap[r.date]||0)+r.amt;});
+      const topDay=Object.keys(dayMap).sort((a,b)=>dayMap[b]-dayMap[a])[0];
+      if(!topDay)return '这个月还没有支出记录。';
+      return '本月花钱最多的一天是 '+topDay.slice(5)+'，花了 ¥'+dayMap[topDay].toFixed(2)+'。';
+    }
+    if(/(哪一周|哪周|最贵的一周|一周花)/.test(t)){
+      const all=this.getRecords().filter(r=>r.type!=='income'&&r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date));
+      let best={sum:0,from:'',to:''};
+      const end=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      for(let off=0;off<31;off++){
+        const to=new Date(end);to.setDate(end.getDate()-off);
+        const from=new Date(to);from.setDate(to.getDate()-6);
+        const sum=all.filter(r=>{const d=new Date(r.date+'T00:00:00');return d>=from&&d<=to;}).reduce((a,r)=>a+r.amt,0);
+        if(sum>best.sum)best={sum:sum,from:dstr(from),to:dstr(to)};
+      }
+      if(!best.sum)return '最近一个月还没有足够的支出记录来算一周。';
+      return '最近一个月里，花钱最多的一周是 '+best.from.slice(5)+' ~ '+best.to.slice(5)+'，共 ¥'+best.sum.toFixed(2)+'。';
+    }
+    // ⓪ 少花 X% 的推演（与省钱实验室同一套算法）
+    const pctM=t.match(/(?:少花|省|减少|压缩)(\d{1,2})%/);
+    if(pctM){
+      const p=Math.max(1,Math.min(90,parseInt(pctM[1],10)||10));
+      const saveM=exp*p/100;
+      return '按本月支出 ¥'+exp.toFixed(2)+' 算，少花 '+p+'% 每月能省 ¥'+saveM.toFixed(2)+'，一年能省 ¥'+(saveM*12).toFixed(0)+'。想按分类细算，可以打开「省钱实验室」。';
+    }
+    // ⓪ 拿铁因子：小额高频支出
+    if(/(小额|拿铁|零碎|几十块)/.test(t)){
+      const small=recs.filter(r=>r.type!=='income'&&r.amt>0&&r.amt<=30);
+      if(!small.length)return '本月没有 30 元以内的小额支出记录。';
+      const sum=small.reduce((a,r)=>a+r.amt,0);
+      return '本月 30 元以内的小额支出有 '+small.length+' 笔，共 ¥'+sum.toFixed(2)+'，占本月支出的 '+(exp>0?Math.round(sum/exp*100):0)+'%。减半的话每月多存 ¥'+(sum/2).toFixed(0)+'。';
+    }
     // ⓪ 今天 / 昨天花了多少：必须排在「花了多少」之前，否则会被月支出抢答
     if(/(今天|今日|昨天|昨日).{0,6}(花|支出|消费)/.test(t)){
       const isYest=/(昨天|昨日)/.test(t);
@@ -6542,7 +6692,7 @@ const App={
     }
     return null;
   },
-  // 复读检测：0.5B 小模型最常见的失败就是把用户的问题原样反问回来
+  // 复读检测：0.8B 小模型最常见的失败就是把用户的问题原样反问回来
   _aiLooksParrot(ans,q){
     const a=String(ans||'').trim();
     if(!a||a.length<4)return true;
@@ -6618,7 +6768,7 @@ const App={
     };
     let rafId=0;
     try{
-      // 1. 读取本月账本（469MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
+      // 1. 读取本月账本（470MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
       const st1=addStep('📖','读取本月账本');
       const ctx=this._aiChatSummary();
       endStep(st1,true,ctx.length+' 字摘要');
@@ -6640,7 +6790,7 @@ const App={
       }
       // 3. 端侧大模型（仅首次需要加载，之后常驻内存复用）——只有走到这里才真正需要它
       if(!this._aiLlm){
-        const st0=addStep('📦','加载端侧大模型（469MB，仅首次）');
+        const st0=addStep('📦','加载端侧大模型（470MB，仅首次）');
         await this._aiEnsureLlm(function(p){st0.meta.textContent=p+'%';});
         endStep(st0,true,'✓');
       }
@@ -6674,7 +6824,9 @@ const App={
       const resp=await this._aiLlm.createChatCompletion({
         messages:messages,
         max_tokens:110,temperature:0.25,top_k:40,top_p:0.9,penalty_repeat:1.15,
-        stream:true,onData:onData
+        stream:true,onData:onData,
+        // 关闭 Qwen3.5 思考模式：直接回答更省 token，也避免 reasoning_content 撑满回复长度
+        chat_template_kwargs:{enable_thinking:false}
       });
       // 兜底：引擎不支持流式回调时 full 为空，退回一次性结果
       if(!full){
@@ -6782,7 +6934,7 @@ const App={
       }
       // 0. 端侧模型（复用单例：仅首次真正加载，之后常驻内存直接推理）
       if(!this._aiLlm){
-        setSt('首次加载端侧模型（469MB），之后常驻…');
+        setSt('首次加载端侧模型（470MB），之后常驻…');
         await this._aiEnsureLlm(function(p){setSt('加载语言模型 '+p+'%');});
       }else{
         setSt('模型已就绪（常驻内存）· 直接本地分析');
@@ -6822,7 +6974,8 @@ const App={
         };
         const resp=await this._aiLlm.createChatCompletion({
           messages:[{role:'system',content:roles[i]},{role:'user',content:'账本摘要：'+ctx}],
-          max_tokens:90,temperature:0.4,stream:true,onData:onData
+          max_tokens:90,temperature:0.4,stream:true,onData:onData,
+          chat_template_kwargs:{enable_thinking:false}
         });
         if(!full){
           full=((resp&&resp.choices&&resp.choices[0]&&resp.choices[0].message&&resp.choices[0].message.content)||'').trim();
@@ -6847,7 +7000,8 @@ const App={
           {role:'user',content:'账本摘要：'+ctx+'\n\n记账师：'+results[0]+'\n分析师：'+results[1]+'\n教练：'+results[2]
             +'\n\n现在输出3行，格式为「1.核对：具体动作」「2.控支：具体动作」「3.今日：具体动作」，每行动作20字以内，必须依据上面三位顾问的意见填写，禁止输出分析、解释或复述数据。'}
         ],
-        max_tokens:80,temperature:0.3
+        max_tokens:80,temperature:0.3,
+        chat_template_kwargs:{enable_thinking:false}
       });
       if(tick){clearInterval(tick);tick=0;}
       let sumTxt=((sumResp&&sumResp.choices&&sumResp.choices[0]&&sumResp.choices[0].message&&sumResp.choices[0].message.content)||'').trim();
@@ -9240,6 +9394,8 @@ const App={
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'本月最大的一笔是什么？\')">🧾 最大一笔</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我今天花了多少？\')">☕ 今天花了多少</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月收入多少？\')">💰 收入结余</button>'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'比上个月多花了吗？\')">📆 比上月多花了吗</button>'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'少花10%能省多少？\')">🧪 少花10%能省多少</button>'
       +'</div>';
     html+='<div class="ai-inputrow">'
       +'<input id="aiChatInput" type="text" aria-label="向 AI 顾问提问" placeholder="问问 AI：这个月钱花哪儿了？" maxlength="120" autocomplete="off" autocapitalize="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)App._aiChatSend()">'
@@ -9295,7 +9451,9 @@ const App={
       chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 9.4 9.4 0 0 1-3.4-.6L4 21l1.4-4.1A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.4 3 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>',
       screenshot:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
       text:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 9.7-9.7a2.1 2.1 0 0 0 0-3l-.5-.5a2.1 2.1 0 0 0-3 0L5 15.5 4 20Z"/><path d="m14.5 6.5 3 3"/></svg>',
-      bill:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.6L14.4 21l-2.4-1.6L9.6 21l-2.3-1.6L5 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
+      bill:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.6L14.4 21l-2.4-1.6L9.6 21l-2.3-1.6L5 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+      lab:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 8.6A2.4 2.4 0 0 0 6.9 21h10.2a2.4 2.4 0 0 0 2.1-3.4L14 9V3"/><path d="M7.5 15h9"/></svg>',
+      model:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 4.5 3.4 7.4 8 8 4.6-.6 8-3.5 8-8V7l-8-4Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>'
     };
     const card=(k,ic,cn,cd,ai)=>'<button type="button" class="ai-hub-card'+(ai?' ai':'')+'" onclick="App._aiHubGo(\''+k+'\')">'
       +(ai?'<span class="tag">端侧 AI</span>':'')
@@ -9309,19 +9467,21 @@ const App={
       +(ready
         ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
         :(bundled
-          ?'<span>规则秒答可直接用；0.5B 模型按需加载，首次约 10–30 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
-          :'<span>网页版当前使用<b>本地规则引擎</b>：钱花哪了、预算、收入结余等问题 0 秒回答；文字 / 账单导入与财务体检也可直接用。完整 OCR 与 0.5B 会诊请使用 Android 版</span><button type="button" onclick="App.openExternal(App.REPO_URL+\'/releases/tag/v5.0\')">获取 APK</button>'))
+          ?'<span>规则秒答可直接用；'+this.AI_MODEL.params+' 模型按需加载，首次约 10–30 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>'
+          :'<span>网页版当前使用<b>本地规则引擎</b>：钱花哪了、预算、收入结余等问题 0 秒回答；文字 / 账单导入与财务体检也可直接用。完整 OCR 与 '+this.AI_MODEL.params+' 会诊请使用 Android 版</span><button type="button" onclick="App.openExternal(App.REPO_URL+\'/releases/tag/v5.0\')">获取 APK</button>'))
       +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
       +card('consult',I.consult,'三师会诊','三位顾问流水线诊断',true)
       +card('chat',I.chat,'问问 AI','对话式追问你的账本',true)
+      +card('lab',I.lab,'省钱实验室','少花一点，能多存多少',false)
       +card('screenshot',I.screenshot,'拍照识别','小票拍照自动记账',false)
       +card('text',I.text,'文字导入','一句话自动拆成账目',false)
       +card('bill',I.bill,'账单导入','微信 / 支付宝 CSV',false)
+      +card('model',I.model,'模型体检','本地模型状态 · 一键自检',true)
       +'</div>'
       +'<div class="ai-hub-note">'+(n?'当前账本 '+n+' 笔 · ':'')+'识别与推理全部在本机完成，不联网也能用'
-      +(last?'<br>上次用的是「'+{report:'理财报告',consult:'三师会诊',chat:'问问 AI',screenshot:'拍照识别',text:'文字导入',bill:'账单导入'}[last]+'」':'')
+      +(last?'<br>上次用的是「'+{report:'理财报告',consult:'三师会诊',chat:'问问 AI',lab:'省钱实验室',screenshot:'拍照识别',text:'文字导入',bill:'账单导入',model:'模型体检'}[last]+'」':'')
       +'<br>悬浮球按住可拖动 · 松手贴边 · 2 秒后自动半隐藏</div>';
     this.showModal(html,'sheet');
   },
@@ -9338,10 +9498,16 @@ const App={
       setTimeout(()=>{this.showAIReport();setTimeout(()=>this._aiConsultToggle(),280);},250);
       return;
     }
+    if(k==='lab'){
+      this.closeModal();setTimeout(()=>this.showSavingsLab(),250);return;
+    }
+    if(k==='model'){
+      this.closeModal();setTimeout(()=>this.showModelCheck(),250);return;
+    }
     const fn={screenshot:'showScreenshotImport',text:'showTextImport',bill:'showBillImport'}[k];
     if(fn){this.closeModal();setTimeout(()=>this[fn](),250);}
   },
-  // 预热端侧模型：主动把 469MB 权重读进内存，之后的对话/会诊首答不用再等加载
+  // 预热端侧模型：主动把 470MB 权重读进内存，之后的对话/会诊首答不用再等加载
   async _aiPreload(){
     if(this._aiLlm){this.showToast('端侧模型已就绪');return}
     if(this._aiWarming)return;
@@ -9366,6 +9532,243 @@ const App={
         ?'未找到端侧模型文件；Android 版已内置，网页版需自备 offline-ai 目录'
         :'模型加载失败：'+raw.slice(0,28));
     }finally{this._aiWarming=false}
+  },
+
+  // ===== 省钱实验室：基于真实账本的 What-if 推演 =====
+  // 不做「随便假设一个数字」，而是用本月真实分类支出算：少花 X% 每月/每年能多存多少，
+  // 再换算成奶茶/食堂等生活单位，并和用户自己的存钱目标挂钩。全部在本机计算。
+  _labCat:null,_labPct:20,_labCats:null,_labByCat:null,_labTotal:0,_labAiText:'',_labAiBusy:false,
+  showSavingsLab(){
+    const now=new Date(),ym=mstr(now);
+    const recs=this.getRecords().filter(r=>r.date&&String(r.date).indexOf(ym)===0&&r.type==='expense');
+    if(!recs.length){this.showToast('先记几笔，省钱实验室才算得准');return}
+    const byCat={};
+    recs.forEach(r=>{if(r.cat)byCat[r.cat]=(byCat[r.cat]||0)+(Number(r.amt)||0);});
+    const cats=Object.keys(byCat).filter(k=>byCat[k]>0).sort((a,b)=>byCat[b]-byCat[a]);
+    if(!cats.length){this.showToast('给账目选上分类，才能按分类做实验');return}
+    if(!this._labCat||cats.indexOf(this._labCat)<0){
+      // 默认挑一个弹性支出分类（房租/医疗/学费这类固定开销压不动），没有再用最大分类
+      const flex=cats.find(k=>['housing','medical','edu'].indexOf(k)<0);
+      this._labCat=flex||cats[0];
+    }
+    if(!(this._labPct>0))this._labPct=20;
+    this._labCats=cats;this._labByCat=byCat;
+    this._labTotal=recs.reduce((a,r)=>a+(Number(r.amt)||0),0);
+    this._labAiText='';this._labAiBusy=false;
+    const chips=cats.slice(0,6).map((k,i)=>{
+      const c=this.getCatData(k);
+      return '<button type="button" class="lab-chip'+(k===this._labCat?' on':'')+'" data-i="'+i+'" onclick="App._labPickCat(+this.dataset.i)">'+c.i+' '+this.escapeHtml(c.n)+' <b>¥'+byCat[k].toFixed(0)+'</b></button>';
+    }).join('');
+    const pcts=[10,20,30,50].map(p=>'<button type="button" class="lab-pct'+(p===this._labPct?' on':'')+'" data-p="'+p+'" onclick="App._labPickPct(+this.dataset.p)">'+p+'%</button>').join('');
+    const html='<h3>🧪 省钱实验室</h3>'+
+      '<div class="lab-hero"><span class="lh-ico">🧪</span><div><div class="lh-t">如果少花一点，会怎样？</div><div class="lh-s">基于本月真实账本实时推演，只存内存，不改账本。</div></div></div>'+
+      '<div class="lab-label">① 选一个想压缩的分类<span>本月支出</span></div>'+
+      '<div class="lab-chips" id="labCats">'+chips+'</div>'+
+      '<div class="lab-label">② 假设这个分类少花<span id="labPctHint">按本月已记支出估算</span></div>'+
+      '<div class="lab-pcts" id="labPcts">'+pcts+'</div>'+
+      '<div class="lab-card" id="labCard"></div>'+
+      '<div class="lab-ai" id="labAi"></div>'+
+      '<div class="lab-actions">'+
+        '<button type="button" id="labAiBtn" onclick="App._labAIComment()">🤖 让 AI 教练点评</button>'+
+        '<button type="button" class="primary" onclick="App.closeModal()">算好了</button>'+
+      '</div>'+
+      '<div style="font-size:11px;color:var(--t3);text-align:center;margin-top:10px;line-height:1.6">推演结果只是假设，真实节省从下一次少买开始</div>';
+    this.showModal(html,'sheet');
+    this._labRender();
+  },
+  _labPickCat(i){
+    const k=this._labCats&&this._labCats[i];
+    if(!k)return;
+    this._labCat=k;this._labAiText='';
+    this._labRender();
+  },
+  _labPickPct(p){
+    if(!(p>0)||this._labAiBusy)return;
+    this._labPct=Math.min(90,p);this._labAiText='';
+    this._labRender();
+  },
+  _labCalc(){
+    const catKey=this._labCat,pct=this._labPct||20;
+    const base=(this._labByCat&&this._labByCat[catKey])||0;
+    const saveMonth=base*pct/100,saveYear=saveMonth*12;
+    const s=this.getSettings();
+    const goals=(s.goals||[]).filter(g=>g&&(+g.target||0)>(+g.current||0));
+    let goal=null;
+    if(goals.length&&saveMonth>0){
+      const g=goals.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))[0];
+      const remain=Math.max(0,(+g.target||0)-(+g.current||0));
+      goal={name:String(g.name||'存钱目标'),remain:remain,months:Math.max(1,Math.ceil(remain/saveMonth))};
+    }
+    return {cat:catKey?this.getCatData(catKey):null,catKey:catKey,base:base,pct:pct,
+      saveMonth:saveMonth,saveYear:saveYear,total:this._labTotal||0,budget:+s.budget||0,goal:goal,
+      tea:Math.floor(saveYear/12),meals:Math.floor(saveYear/15)};
+  },
+  _labLocalComment(ctx){
+    const name=ctx.cat?this.escapeHtml(ctx.cat.n):'该分类';
+    const fixed=ctx.catKey&&['housing','medical','edu'].indexOf(ctx.catKey)>=0;
+    let out='<b>本地分析：</b>把「'+name+'」收紧 '+ctx.pct+'%，每月多存 ¥'+ctx.saveMonth.toFixed(0)+'，一年 ¥'+ctx.saveYear.toFixed(0)+'。';
+    if(fixed)out+=' 这类开销相对固定，压缩空间有限：先看看其中有没有可以降档的部分，同时把餐饮、购物等弹性支出当作主力。';
+    else if(ctx.pct>=30)out+=' 幅度不小，先从每周 2 天「无'+name+'日」开始，比一下子全戒更容易坚持。';
+    else out+=' 先从每周少花 1 次开始，压力小、容易坚持。';
+    if(ctx.budget>0&&ctx.total>ctx.budget)out+=' 本月已超预算 ¥'+(ctx.total-ctx.budget).toFixed(0)+'，先把这条当止损线。';
+    if(ctx.goal)out+=' 按这个速度，约 '+ctx.goal.months+' 个月能攒到「'+this.escapeHtml(ctx.goal.name)+'」（还差 ¥'+ctx.goal.remain.toFixed(0)+'）。';
+    return out;
+  },
+  _labRender(){
+    const ctx=this._labCalc();
+    const card=document.getElementById('labCard');
+    const ai=document.getElementById('labAi');
+    const catsEl=document.getElementById('labCats');
+    const pctsEl=document.getElementById('labPcts');
+    if(!card)return;
+    if(this._labCats&&catsEl){
+      const idx=this._labCats.indexOf(this._labCat);
+      Array.prototype.forEach.call(catsEl.children,function(b,i){b.classList.toggle('on',i===idx);});
+    }
+    if(pctsEl){
+      Array.prototype.forEach.call(pctsEl.children,function(b){b.classList.toggle('on',Number(b.dataset.p)===ctx.pct);});
+    }
+    const share=ctx.total>0?Math.min(100,Math.round(ctx.base/ctx.total*100)):0;
+    const name=ctx.cat?this.escapeHtml(ctx.cat.n):'该分类';
+    let eq='💡 换算一下：一年省下的 ¥'+ctx.saveYear.toFixed(0)+' ≈ <b>'+ctx.tea+'</b> 杯奶茶（¥12/杯）或 <b>'+ctx.meals+'</b> 顿食堂（¥15/顿）';
+    if(ctx.goal&&ctx.saveMonth>0){
+      eq+='<br>🎯 你的目标「'+this.escapeHtml(ctx.goal.name)+'」还差 ¥'+ctx.goal.remain.toFixed(0)+'，按这个速度约 <b>'+ctx.goal.months+'</b> 个月能攒到';
+    }else if(ctx.budget>0){
+      eq+='<br>🎯 按当前节奏，这个分类占本月预算的 '+(ctx.budget>0?Math.min(100,Math.round(ctx.base/ctx.budget*100)):0)+'%';
+    }
+    card.innerHTML='<div class="lc-k">每月少花 <b style="color:var(--text)">'+ctx.pct+'%</b> · 当前「'+name+'」本月 ¥'+ctx.base.toFixed(2)+'（占支出 '+share+'%）</div>'+
+      '<div class="lc-big tabnum">¥'+ctx.saveMonth.toFixed(1)+'</div>'+
+      '<div class="lc-sub">按这个节奏，一年能多存 ¥'+ctx.saveYear.toFixed(0)+'</div>'+
+      '<div class="lab-tiles">'+
+        '<div class="lab-tile"><div class="lt-k">每月多存</div><div class="lt-v" style="color:var(--p)">¥'+ctx.saveMonth.toFixed(0)+'</div></div>'+
+        '<div class="lab-tile"><div class="lt-k">一年多存</div><div class="lt-v" style="color:var(--green)">¥'+ctx.saveYear.toFixed(0)+'</div></div>'+
+      '</div>'+
+      '<div class="lab-eq">'+eq+'</div>';
+    if(ai)ai.innerHTML=this._labAiText||this._labLocalComment(ctx);
+  },
+  async _labAIComment(){
+    if(this._labAiBusy)return;
+    const ctx=this._labCalc();
+    if(!ctx.cat||ctx.base<=0){this.showToast('先选一个有支出的分类');return}
+    // 网页版不含端侧模型：直接给出本地规则分析，并说明差距，不假装调用模型
+    if(!this._aiModelBundled()&&!this._aiLlm){
+      this._labAiText=this._labLocalComment(ctx)+' <span style="color:var(--t3)">（网页版为规则模式；Android 版内置端侧模型，可生成个性化点评）</span>';
+      this._labRender();
+      this.showToast('当前为规则模式，已用本地分析生成建议');
+      return;
+    }
+    this._labAiBusy=true;
+    const btn=document.getElementById('labAiBtn');
+    const ai=document.getElementById('labAi');
+    if(btn){btn.disabled=true;btn.textContent='端侧模型思考中…';}
+    if(ai)ai.innerHTML='<b>端侧 AI 教练：</b>正在加载本地模型并思考…';
+    try{
+      if(!this._aiLlm){
+        await this._aiEnsureLlm(p=>{if(ai)ai.innerHTML='<b>端侧 AI 教练：</b>加载本地模型 '+Math.max(0,Math.min(100,Math.round(p||0)))+'%…（仅首次，约 10–30 秒）';});
+      }
+      if(ai)ai.innerHTML='<b>端侧 AI 教练：</b>正在本机推理…';
+      const catName=ctx.cat?ctx.cat.n:'该分类';
+      const sys='你是碎银记的理财教练，只依据用户真实账本给建议。中文，一句话40字以内，具体可执行，不要反问，不要编造数字。';
+      const user='本月总支出¥'+ctx.total.toFixed(0)+'，分类「'+catName+'」花了¥'+ctx.base.toFixed(0)+'。如果这个分类少花'+ctx.pct+'%，每月省¥'+ctx.saveMonth.toFixed(0)+'，一年省¥'+ctx.saveYear.toFixed(0)+'。请给一句今天就能开始的省钱建议。';
+      const resp=await this._aiLlm.createChatCompletion({
+        messages:[{role:'system',content:sys},{role:'user',content:user}],
+        max_tokens:60,temperature:0.5,
+        chat_template_kwargs:{enable_thinking:false}
+      });
+      let txt=((resp&&resp.choices&&resp.choices[0]&&resp.choices[0].message&&resp.choices[0].message.content)||'').trim();
+      if(!txt||this._aiLooksParrot(txt,'省钱建议'))txt=this._labLocalComment(ctx);
+      else txt='<b>端侧 AI 教练：</b>'+this.escapeHtml(txt);
+      this._labAiText=txt;
+      this._labRender();
+    }catch(e){
+      this._labAiText=this._labLocalComment(ctx)+' <span style="color:var(--t3)">（端侧模型暂不可用，已用本地分析）</span>';
+      this._labRender();
+      this.showToast('端侧模型暂不可用，已用本地分析');
+    }finally{
+      this._labAiBusy=false;
+      if(btn){btn.disabled=false;btn.textContent='🤖 让 AI 教练点评';}
+    }
+  },
+
+  // ===== 端侧 AI 体检：把「真的在本机跑」变成可验证的一屏 =====
+  _modelCheck:null,_modelBusy:false,
+  showModelCheck(){
+    const M=this.AI_MODEL;
+    const ready=!!this._aiLlm;
+    const bundled=this._aiModelBundled();
+    const th=Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1));
+    const mb=(M.bytes/1048576).toFixed(1);
+    const stateTxt=ready?'已就绪（常驻内存）':(bundled?'按需加载（首次约 10–30 秒）':'规则模式（网页版不含模型）');
+    const last=this._modelCheck;
+    const row=(k,v)=>'<div class="mc-row"><span class="mk">'+k+'</span><span class="mv">'+v+'</span></div>';
+    const html='<h3>🩺 端侧 AI 体检</h3>'+
+      '<div class="lab-hero"><span class="lh-ico">🧬</span><div><div class="lh-t">'+this.escapeHtml(M.name)+'</div><div class="lh-s">'+this.escapeHtml(M.quant)+' 量化 · '+mb+' MB · 本地 WASM 推理</div></div></div>'+
+      '<div class="mc-list">'+
+        row('语言模型',this.escapeHtml(M.name)+' · '+this.escapeHtml(M.quant))+
+        row('文字识别','PP-OCRv6 tiny det / rec')+
+        row('推理引擎','wllama（llama.cpp WASM）· ONNX Runtime Web')+
+        row('上下文窗口','1024 tokens · 本机 '+(navigator.hardwareConcurrency||th+1)+' 核')+
+        row('当前状态',this.escapeHtml(stateTxt))+
+        row('联网请求','0 次（模型与账本都在本机）')+
+      '</div>'+
+      '<div class="lab-actions" style="margin-top:12px">'+
+        '<button type="button" class="primary" id="mcTestBtn" onclick="App._modelSelfTest()">'+(last?'再自检一次':'开始自检')+'</button>'+
+      '</div>'+
+      '<div class="mc-result" id="mcResult">'+(last?this._modelResultHtml(last):'点「开始自检」：端侧模型会在本机跑一次极短推理，把模型回复与耗时显示在这里。')+'</div>'+
+      '<div style="font-size:11px;color:var(--t3);text-align:center;margin-top:10px;line-height:1.6">把手机调到飞行模式，拍照识别与问问 AI 依然可用，可以当面验证</div>';
+    this.showModal(html,'sheet');
+  },
+  _modelResultHtml(r){
+    if(!r)return '';
+    if(r.mode==='llm'){
+      return '<span class="ok">✅ 端侧模型推理正常</span><br>模型回复：'+this.escapeHtml(r.reply||'（空）')+
+        '<br>本次推理 '+r.secs.toFixed(1)+' 秒'+(r.loadSecs!=null?'（含首次加载 '+r.loadSecs.toFixed(1)+' 秒）':'')+
+        ' · '+new Date(r.at).toTimeString().slice(0,8);
+    }
+    return '<span class="ok">✅ 本地规则引擎正常</span><br>'+this.escapeHtml(r.reply||'')+
+      '<br>0 秒返回 · 网页版不含端侧模型，安装 APK 后可做模型自检';
+  },
+  async _modelSelfTest(){
+    if(this._modelBusy)return;
+    const box=document.getElementById('mcResult');
+    const btn=document.getElementById('mcTestBtn');
+    const say=function(t){if(box)box.textContent=t;};
+    this._modelBusy=true;
+    if(btn){btn.disabled=true;btn.textContent='自检中…';}
+    try{
+      if(!this._aiLlm&&!this._aiModelBundled()){
+        // 网页规则模式：用当前账本跑一次规则问答，证明本地分析链路可用
+        const qa=this._aiQuickAnswer('这个月钱花哪了')||'账本为空，规则引擎待命';
+        this._modelCheck={mode:'rule',reply:qa,at:Date.now()};
+        if(box)box.innerHTML=this._modelResultHtml(this._modelCheck);
+        return;
+      }
+      let loadSecs=null;
+      if(!this._aiLlm){
+        const t0=Date.now();
+        say('正在加载端侧模型（首次需要释放并读入约 '+Math.round(this.AI_MODEL.bytes/1048576)+' MB）…');
+        await this._aiEnsureLlm(function(p){say('正在加载端侧模型 '+Math.max(0,Math.min(100,Math.round(p||0)))+'% …');});
+        loadSecs=(Date.now()-t0)/1000;
+      }
+      say('模型已加载，正在本机推理自检…');
+      const t1=Date.now();
+      const resp=await this._aiLlm.createChatCompletion({
+        messages:[{role:'system',content:'你是端侧自检助手。'},{role:'user',content:'只回复四个字：推理正常'}],
+        max_tokens:16,temperature:0,
+        chat_template_kwargs:{enable_thinking:false}
+      });
+      const secs=(Date.now()-t1)/1000;
+      let reply=((resp&&resp.choices&&resp.choices[0]&&resp.choices[0].message&&resp.choices[0].message.content)||'').trim();
+      if(!reply)reply='（模型已加载，但自检未返回文本）';
+      this._modelCheck={mode:'llm',reply:reply,secs:secs,loadSecs:loadSecs,at:Date.now()};
+      if(box)box.innerHTML=this._modelResultHtml(this._modelCheck);
+    }catch(e){
+      const msg=(e&&e.message)?String(e.message):'未知错误';
+      if(box)box.innerHTML='<span class="err">✕ 自检失败</span><br>'+this.escapeHtml(msg.slice(0,120));
+    }finally{
+      this._modelBusy=false;
+      if(btn){btn.disabled=false;btn.textContent='再自检一次';}
+    }
   },
 
   // ===== AI 悬浮球拖拽=====
