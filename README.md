@@ -42,7 +42,7 @@
 | 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 | 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
 
-131 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+132 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -247,7 +247,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 580KB，近 1 万行）
+├─ 单文件前端 index.html（约 600KB，1 万余行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）

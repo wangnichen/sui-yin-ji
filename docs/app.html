@@ -554,6 +554,7 @@ body.dk .cat-item{background:var(--card)}
   animation:widgetPop .35s var(--spring-bounce) both;
   transition:transform .2s var(--spring-bounce),box-shadow .2s;
   min-height:120px;
+  min-width:0;
 }
 /* 网格高光层 */
 #statsWidgets.grid-view .widget-box::before{content:'';position:absolute;inset:0;border-radius:24px;pointer-events:none;z-index:0;
@@ -605,7 +606,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 #statsWidgets.grid-view .widget-box .cal-nav button{font-size:11px;padding:3px 7px}
 
 /* 网格饼图图例 */
-#statsWidgets.grid-view .widget-box .pie-legend{font-size:10px;line-height:1.4}
+#statsWidgets.grid-view .widget-box .pie-legend{grid-template-columns:1fr;font-size:10px;line-height:1.4}
 
 /* 网格排行/月度对比 */
 #statsWidgets.grid-view .widget-box #ranking{font-size:11px}
@@ -615,6 +616,11 @@ body.dk #statsWidgets.grid-view .widget-box{
 /* 网格智能洞察 */
 #statsWidgets.grid-view .widget-box[data-widget="insights"] #insights{padding:4px 8px}
 #statsWidgets.grid-view .widget-box .insight-card{font-size:11px;padding:7px 9px;margin-bottom:5px}
+/* 网格里的财务体检卡：竖排，只留评分环与结论，避免两列窄卡把文字挤成竖条 */
+#statsWidgets.grid-view .widget-box[data-widget="insights"] .health-card{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px}
+#statsWidgets.grid-view .widget-box[data-widget="insights"] .health-card .hc-sub,
+#statsWidgets.grid-view .widget-box[data-widget="insights"] .health-card .hc-arrow{display:none}
+#statsWidgets.grid-view .widget-box[data-widget="insights"] .health-card .hc-title{font-size:12px}
 #statsWidgets.grid-view .widget-box[data-widget="insights"] > div:last-child{flex-shrink:0;padding:4px 8px 8px}
 
 /* 网格画布容器 */
@@ -649,7 +655,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 .month-compare .mc-pct.down{color:var(--green)}
 
 .chart-wrap{display:flex;justify-content:center;margin:8px 0}
-.pie-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:8px 4px 4px;border-top:1px solid var(--border);margin-top:4px}
+.pie-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:8px 4px 4px;border-top:1px solid var(--border);margin-top:4px}
 .pie-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);padding:3px 0}
 .pie-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 .pie-legend-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4274,7 +4280,17 @@ const App={
       }
       if(note&&cat)this.learnMerchant(note,cat);
       this.haptic('success');
-      this.showToast('记好了 ✓');
+      // 记错金额/分类时不用去账单页翻找：5 秒内可直接撤销这一笔
+      this.showToast('记好了 ✓','撤销',()=>{
+        const rest=this.getRecords().filter(r=>r.id!==record.id);
+        if(this.saveRecords(rest)===false)return;
+        this._recs=null;
+        this.renderRecordPage();
+        this.updateTodaySummary();
+        if(this.curPage==='bills')this.renderBills();
+        else if(this.curPage==='stats')this.renderStats();
+        this.showToast('已撤销这一笔');
+      });
       this._celebrateAnim();
       // 情感化鼓励
       setTimeout(()=>{
