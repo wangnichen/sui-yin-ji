@@ -6539,10 +6539,14 @@ const App={
   // 没命中或没有金额时不加载 470MB 模型，直接给出示例，保持 0 秒响应与零幻觉。
   _aiPendingActions:null,
   _aiChatAction(q){
-    const raw=String(q||'').trim();
+    let raw=String(q||'').trim();
     if(!raw)return null;
+    // 千分位归一：让「打车 1,000」「工资 1，200」也能进入短句记账
+    while(/(\d)[,，](\d{3})(?!\d)/.test(raw))raw=raw.replace(/(\d)[,，](\d{3})(?!\d)/g,'$1$2');
     const hasVerb=/(?:帮我)?记(?:一?笔|一下|上|个?账)|新增一笔|记个账|记账[:：]/.test(raw);
-    if(hasVerb){
+    // 「记一下这个月花了多少」这类带疑问、又不含金额的句子是提问，不是记账指令
+    const qNoAmt=!/\d/.test(raw)&&/(多少|几笔|几天|几号|哪|什么|怎么|为什么|如何|吗|呢|\?|？)/.test(raw);
+    if(hasVerb&&!qNoAmt){
       const it=this._aiParseChatRecord(raw);
       return it||{ok:false,reason:'nomatch'};
     }
@@ -6563,6 +6567,8 @@ const App={
   _aiParseChatRecord(text){
     let s=String(text||'').trim();
     if(!s)return null;
+    // 千分位归一：1,000 / 1，234 / 1,234,567 → 1000 / 1234 / 1234567，避免只抓到「1」
+    while(/(\d)[,，](\d{3})(?!\d)/.test(s))s=s.replace(/(\d)[,，](\d{3})(?!\d)/g,'$1$2');
     // 去掉句首动词，只留账目描述
     s=s.replace(/^(?:请|帮我|麻烦)?\s*(?:记(?:一?笔|一下|上|个?账)?|新增一笔|记个账)\s*[:：,，]?\s*/,'').trim();
     if(!s)return null;
@@ -6627,7 +6633,7 @@ const App={
     return {ok:true,amount:amount,type:type,cat:cat,date:date,time:time,note:note};
   },
   _aiRenderActionCard(msgs,act){
-    const id='act_'+Date.now();
+    const id='act_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
     this._aiPendingActions=this._aiPendingActions||{};
     this._aiPendingActions[id]={state:'pending',amount:act.amount,type:act.type,cat:act.cat,date:act.date,time:act.time,note:act.note};
     const isInc=act.type==='income';
@@ -6657,7 +6663,7 @@ const App={
     const act=this._aiPendingActions&&this._aiPendingActions[id];
     if(!act||act.state!=='pending')return;
     const ts=Date.now();
-    const rec={id:'r_'+ts,amt:act.amount,cat:this.alignCat(act.type,act.cat||''),date:act.date,note:act.note||'',type:act.type,mood:null,time:act.time||'',ts:ts};
+    const rec={id:'r_'+ts+'_'+Math.random().toString(36).slice(2,6),amt:act.amount,cat:this.alignCat(act.type,act.cat||''),date:act.date,note:act.note||'',type:act.type,mood:null,time:act.time||'',ts:ts};
     const records=this.getRecords();
     records.push(rec);records.sort(recSort);
     if(this.saveRecords(records)===false)return;

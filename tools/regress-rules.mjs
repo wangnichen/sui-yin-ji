@@ -82,6 +82,18 @@ ok('对话即记账先确认再写入（确认按钮文案）',/确认记账/.te
 ok('极简写法「打车 23」可直接解析，并排除问句与预算等指令',
   html.includes('极简写法：「打车 23」')&&html.includes('[^\\d¥￥]{1,10}')&&html.includes('预算|目标|省'));
 ok('对话确认成功后的 toast 同样可撤销',html.includes("showToast('记好了 ✓','撤销',()=>this._aiUndoAction(id))"));
+ok('千分位金额与「记一下…多少」问句边界已处理',
+  html.includes('千分位归一')&&html.includes('const qNoAmt=')&&html.includes('hasVerb&&!qNoAmt'));
+const introPath=path.join(root,'docs/09-intro.html');
+if(fs.existsSync(introPath)){
+  const intro=fs.readFileSync(introPath,'utf8');
+  const heroIdx=intro.indexOf('id="phoneStack"');
+  const hero=intro.slice(heroIdx,heroIdx+200000);
+  ok('介绍页首屏三张截图直接内嵌（不依赖底部脚本）',
+    (hero.match(/<img src="data:image\/jpeg;base64,/g)||[]).length>=3&&!hero.includes('ps-screen')&&!intro.includes('data-shot'));
+  ok('介绍页 320px 小屏有独立断点且三机标签顺序正确',
+    intro.includes('@media(max-width:340px)')&&intro.includes('碎银记记账、统计与月度战报界面'));
+}
 ok('实时隐私审计读取 Resource Timing 并展示外部域名请求',/_privacyAudit\(\)\{/.test(html)&&/getEntriesByType\('resource'\)/.test(html)&&/外部域名请求/.test(html));
 ok('本地秒答覆盖环比/最贵一周/少花推演/拿铁因子',
   html.includes('上月|上个月|环比')&&html.includes('哪一周|哪周|最贵的一周|一周花')&&

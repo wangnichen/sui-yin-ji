@@ -94,7 +94,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='76' versionName='5.0'
+# 期望：versionCode='77' versionName='5.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk
@@ -107,6 +107,34 @@ md5sum index.html
 # 4. 模型体积与 SHA-256
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum
 # 期望：619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff  -
+```
+
+## 六点五、签名链对照（v3.0 / v4.0 / v5.0 实测）
+
+三个已发布安装包的证书与轮换情况（`apksigner verify --print-certs`、`apksigner lineage --print-certs --in`、`keytool -printcert` 实测）：
+
+| 安装包 | versionCode / versionName | v1 / v2 证书 | v3 证书与轮换证明 |
+| --- | --- | --- | --- |
+| v3.0 | 38 / 3.0 | 旧证书 `CB6BB4B1…A13F18D` | 旧证书，无轮换（当时尚未引入） |
+| v4.0 | 59 / 4.0 | 新证书 `ED44641C…3153B8D` | 新证书，**无轮换证明**（历史包） |
+| v5.0 | 77 / 5.0 | 旧证书 `CB6BB4B1…A13F18D` | 新证书 `ED44641C…3153B8D` + lineage（旧 → 新） |
+
+由此得到的升级结论：
+
+- **v3.0 → v5.0：全部 Android 版本可直接覆盖**。Android 9+ 走 v3 签名并校验轮换证明；Android 8 及以下走 v2（旧证书），与 v3.0 一致；
+- **v4.0 → v5.0：Android 9+ 可直接覆盖**（v3 均为新证书）；**Android 8 及以下会签名不一致**（v4.0 的 v2 是新证书，v5.0 的 v2 是旧证书），请先导出备份、卸载 v4.0，再安装 v5.0 并恢复；
+- **v3.0 → v4.0：历史直装包会提示签名不一致**（v4.0 未带轮换证明）。不要先装 v4.0，直接从 v3.0 升级到 v5.0。
+
+复核命令：
+
+```bash
+# 当前包内的轮换链（应列出 Signer #1 旧证书、Signer #2 新证书）
+apksigner lineage --print-certs --in SuiYinJi_v5.0.apk
+
+# 各 Android 区间实际使用的证书
+apksigner verify --min-sdk-version 21 --max-sdk-version 23 --print-certs SuiYinJi_v5.0.apk  # v1：旧证书
+apksigner verify --min-sdk-version 24 --max-sdk-version 27 --print-certs SuiYinJi_v5.0.apk  # v2：旧证书
+apksigner verify --min-sdk-version 28 --print-certs SuiYinJi_v5.0.apk                       # v3：新证书 + lineage
 ```
 
 ## 七、已知差异与说明
