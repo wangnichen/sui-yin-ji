@@ -9,19 +9,30 @@
 
 > **作者**：三江学院 · 计算机科学与技术 · 大一在读。一个人写、一个人维护，数据只存在你的设备里。
 >
-> **作品介绍文档**：[在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [Markdown](docs/09-intro.md)（按赛事 7 项要求组织）
+> **作品介绍文档**：[在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [Markdown](docs/09-intro.md)（按 Vibe Coding 赛道要求与 5 项评分维度组织）
 
 ## 评审快速通道
 
 | 3 分钟看到什么 | 入口 |
 | --- | --- |
-| 在线作品介绍（7 项要求 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
+| 在线作品介绍（赛道要求 + 评分维度 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
 | 直接体验网页版（零安装，含演示账本） | <https://wangnichen.github.io/sui-yin-ji/app.html> |
 | 直接下载 APK（点击即下） | [SuiYinJi_v5.0.apk](https://github.com/wangnichen/sui-yin-ji/releases/latest/download/SuiYinJi_v5.0.apk) |
 | 安装 APK / 下载完整包 | [Release v5.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) |
 | 仓库主页 | <https://github.com/wangnichen/sui-yin-ji> |
 
 最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 470MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
+
+## 赛道要求对照（传智杯 Vibe Coding 赛道）
+
+| 官方要求 | 本作品对应材料 |
+| --- | --- |
+| 2.1 代码仓库 Public + 细粒度提交 | 137 次提交；`git log` 逐条说明改了什么、为什么；早期历史见 tag `1.0` / `2.0` / `2.2` / `2.5` |
+| 2.1 AI 对话历史（≥3 个核心迭代完整 Prompt 链） | [06-ai-log.md](docs/06-ai-log.md) 的「评审速查」直接列出迭代十六 / 十七 / 十八，含原始 Prompt、AI 输出、人工纠偏、验证 |
+| 2.2 复现性声明 + 10 分钟极速复现 | [07-reproduce.md](docs/07-reproduce.md) 开头的「10 分钟极速复现」+ 本文「10 分钟复现指南」；环境、依赖、环境变量模板齐全 |
+| 2.3 演示视频 5–8 分钟、AI 协同 ≥2 分钟 | [08-video.md](docs/08-video.md) + [05-script.md](docs/05-script.md) + [subtitle.srt](demo/subtitle.srt)（当前 5:00，AI 协同段 3:00–5:00） |
+| 2.3 技术文档 PDF ≤30 页 | [tech.pdf](docs/tech.pdf)（18 页，含意图控制策略、架构约束、可复现性论证） |
+| 评分五维 | 在线介绍页的「赛道评分维度对照」：过程 25 / 问题 25 / 创新 20 / 工程 15 / 体验 15，逐条对应证据 |
 
 ## 从 7 月 19 日 22:09 说起
 
@@ -43,7 +54,9 @@
 | 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
 | 2026-12-17 | v5.0：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
 
-136 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+137 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+
+> **历史基线说明**：2026-07-19 的 `ff8a6be` 是初始提交；7–9 月历史保留在 tag `1.0` / `2.0` / `2.2` / `2.5`。10 月 13 日 `e274d6b` 以 v2.0 基线重建 main，之后每次功能或 AI 协同对应一次独立提交。`git log --all --graph --decorate` 可同时看到两段历史，不存在「一个 InitCommit 装下全部功能」。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -115,13 +128,13 @@
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
-| 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按赛事 7 项要求组织：详情与使用方式、亮点、AI 落地、关键技术、图片、发表/获奖、原创说明 |
+| 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按 Vibe Coding 赛道要求与 5 项评分维度组织：赛道对照、详情、亮点、AI 落地、关键技术、图片、获奖、原创说明 |
 | Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 77，内置端侧模型，约 488MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十八个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十八个完整迭代；开头「评审速查」含 3 条完整 Prompt 链（原始 Prompt / AI 输出 / 人工纠偏 / 验证） |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
 | 截图 | [`screenshots/`](screenshots/) | 二十三张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报 / 分段选择器 / 文件备份 / 省钱实验室 / 端侧 AI 体检 / 对话即记账） |

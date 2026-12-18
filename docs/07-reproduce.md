@@ -3,6 +3,31 @@
 > 作品：碎银记 v5.0（国赛参赛版）
 > 声明：本文档所列环境、依赖、命令与校验方法均在本机实际执行过，评审可按下列步骤从公开仓库复现出与发布包一致的网页版与 APK。
 
+## 零、10 分钟极速复现（评审最短路径）
+
+| 分钟 | 动作 | 命令 / 操作 | 期望 |
+| --- | --- | --- | --- |
+| 0–1 | 克隆仓库 | `git clone https://github.com/wangnichen/sui-yin-ji.git && cd sui-yin-ji` | 源码、文档、截图、字幕齐全 |
+| 1–3 | 启动网页版 | `python3 -m http.server 8080`，打开 `http://localhost:8080/app.html` | 首次弹窗点「载入演示账本」，四页可横滑 |
+| 3–5 | 看介绍页 | 打开 `http://localhost:8080/09-intro.html` | 首屏三图直接显示、评分维度对照、23 张画廊 |
+| 5–7 | 安装 APK | Release 下载 `SuiYinJi_v5.0.apk`，`adb install` 或手机直接安装 | versionCode 77；AI 中枢 → 模型体检 → 开始自检 |
+| 7–10 | 一致性校验 | `unzip -p SuiYinJi_v5.0.apk assets/index.html \| md5sum` 与 `md5sum index.html` | 两行一致；模型 SHA-256 见 3.1 |
+
+```bash
+# 最短路径（无需安装任何依赖）
+git clone https://github.com/wangnichen/sui-yin-ji.git
+cd sui-yin-ji
+python3 -m http.server 8080
+# 浏览器打开 http://localhost:8080/app.html（在线版见 GitHub Pages）
+```
+
+> 网页版不含 470MB 端侧模型；记账、统计、预算、演示账本、财务体检与本地规则问答全部可用。端侧模型自检请用 APK。
+
+## 附一、历史基线与 AI 对话记录
+
+- **历史基线**：`ff8a6be` 是 2026-07-19 的初始提交；7–9 月的 v1.x / v2.0 / v2.2 / v2.5 分别保留在 tag `1.0` / `2.0` / `2.2` / `2.5`。10 月 13 日 `e274d6b` 以 v2.0 基线重建 main，之后每次功能或 AI 协同对应一次独立提交。`git log --all --graph --decorate` 可同时看到早期标签与当前 137 次提交，不存在「一个 InitCommit 装下全部功能」。
+- **AI 对话记录**：`06-ai-log.md` 是 18 个迭代的整理稿，Prompt 保留原文，AI 输出保留可定位的代码段与命令输出；开头「评审速查」直接列出迭代十六 / 十七 / 十八三条完整 Prompt 链（原始 Prompt → AI 输出 → 人工纠偏 → 验证证据）。
+
 ## 一、复现目标
 
 1. 从公开仓库克隆源码，启动网页版并使用核心功能；

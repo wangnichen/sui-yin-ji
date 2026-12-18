@@ -39,7 +39,15 @@
 ### 构建与文档
 
 - 版本真源升为 versionCode 77；APK 重建后 v1/v2/v3 全部验证通过，包内 `assets/index.html` 与仓库 MD5 一致（`07465b1d…`）
-- README、00-guide、01-info、02-manual、03-run、05-script、06-ai-log（迭代十八）、07-reproduce、08-video、09-intro（md/html）、tech.md/tech.pdf（17 页）同步 10,987 行、656,406 字节、136 次提交、18 个迭代、36 项回归与 77 个构建版本
+- README、00-guide、01-info、02-manual、03-run、05-script、06-ai-log（迭代十八）、07-reproduce、08-video、09-intro（md/html）、tech.md/tech.pdf（18 页）同步 10,987 行、656,406 字节、137 次提交、18 个迭代、36 项回归与 77 个构建版本
+
+### 赛道要求对齐（省赛 Vibe Coding，2026-12-18）
+
+- **00-guide 官方要求表重写**：按 Vibe Coding 赛道 2.1 / 2.2 / 2.3 与 5 项评分维度逐条对应材料；补「历史基线说明」：7–9 月历史保留在 tag 1.0/2.0/2.2/2.5，10 月 13 日后逐功能提交，不存在一次性 InitCommit
+- **06-ai-log 新增「评审速查」**：直接列出迭代十六 / 十七 / 十八三条完整 Prompt 链（原始 Prompt → AI 输出 → 人工纠偏 → 验证证据），并补对话记录导出说明
+- **07-reproduce 新增「10 分钟极速复现」**：0–10 分钟逐步动作、命令与期望输出；补历史基线与 AI 记录说明
+- **tech.md 新增 2.4「AI 生成代码的架构约束」、5.1「意图控制策略」、6.5「评审 10 分钟复现路径」**，PDF 由 17 页增至 18 页
+- **README 新增「赛道要求对照」表**，介绍页新增「赛道评分维度对照」卡与导航「评分」；01-info 补参赛赛道 / 组别；03-run、05-script、08-video 的时长口径改为 5–8 分钟
 
 ---
 
