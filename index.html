@@ -173,7 +173,8 @@ body.dk .top-bar{background:transparent;border:none}
   pointer-events:none;z-index:50}
 
 /* ===== Bottom Nav：悬浮玻璃胶囊（酷安/Apple 液态玻璃风格） ===== */
-.bottom-nav{position:fixed;bottom:calc(4px + var(--safe));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:464px;border-radius:32px;display:flex;padding:6px 6px;z-index:100;transition:background .3s,box-shadow .3s;touch-action:none;-webkit-user-select:none;user-select:none;
+/* Dock 圆角与内部滑块统一为 26px（同值同形状：squircle），两层曲线完全一致 */
+.bottom-nav{position:fixed;bottom:calc(4px + var(--safe));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:464px;border-radius:26px;display:flex;padding:6px 6px;z-index:100;transition:background .3s,box-shadow .3s;touch-action:none;-webkit-user-select:none;user-select:none;
   /* 悬浮白色玻璃胶囊：透出页面后方内容，非纯色块（v4 降到 .74，折射与极光更可感知） */
   background:rgba(255,255,255,.74);
   backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);
@@ -192,14 +193,14 @@ body.dk .top-bar{background:transparent;border:none}
 /* 深色模式：背景与页面底色同系且更通透、边框和高光环压到很淡——Dock 直接融进背景，不再是一条突兀的深色带 */
 body.dk .bottom-nav{background:rgba(26,26,33,.74);border-color:rgba(160,152,240,.14);box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)}
 /* 液态玻璃：角落 specular 光斑（bloom）——浅深两层折射渐变 */
-.bottom-nav::after{content:'';position:absolute;inset:0;border-radius:32px;pointer-events:none;z-index:0;
+.bottom-nav::after{content:'';position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;
   background:
     radial-gradient(130% 70% at 18% -10%,rgba(255,255,255,.40),transparent 55%),
     radial-gradient(120% 60% at 85% 112%,rgba(255,255,255,.16),transparent 60%)}
 /* —— Dock 触控跟随光斑（iOS 液态玻璃标志性交互）：手指/鼠标在胶囊上移动时，
       一片柔光实时跟到哪。纯 CSS 变量 + background 重绘（Dock 只有 ~60px 高小条），
       无 filter 无新合成层，位置由 JS 用 rAF 合帧写入 --lx/--ly，松手淡出 —— */
-.bottom-nav::before{content:'';position:absolute;inset:0;border-radius:32px;pointer-events:none;z-index:0;
+.bottom-nav::before{content:'';position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;
   background:radial-gradient(120px 78px at var(--lx,50%) var(--ly,130%),rgba(255,255,255,.36),rgba(255,255,255,.10) 46%,transparent 72%);
   opacity:0;transition:opacity .5s ease}
 .bottom-nav.lit::before{opacity:1;transition:opacity .16s ease}
@@ -394,7 +395,7 @@ body.dk .type-toggle .tt-slider{background:#3C3C49;border-color:rgba(255,255,255
 .type-toggle .tt-slider.jelly{animation:ttSquish .55s var(--spring-smooth)}
 @keyframes ttSquish{0%{scale:1 1}30%{scale:1.12 .84}60%{scale:.94 1.07}100%{scale:1 1}}
 /* 今日收支摘要：iOS 译文式卡片——小标签 + 大数字，去掉紫色玻璃底，让数字成为主角 */
-.today-summary{display:flex;align-items:center;justify-content:space-around;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.today-summary{display:flex;align-items:center;justify-content:space-around;background:var(--card);border:1px solid var(--border);border-radius:26px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .ts-item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
 .ts-label{font-size:11.5px;font-weight:600;color:var(--t3);letter-spacing:.3px}
 .ts-value{font-size:20px;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
@@ -407,7 +408,7 @@ body.dk .ts-income{color:#32D74B}
 .type-toggle button{position:relative;z-index:1;flex:1;padding:10px;border:none;border-radius:calc(var(--r) - 2px);font-size:15px;font-weight:600;background:transparent;color:var(--t2);cursor:pointer;transition:color .3s var(--spring-bounce);touch-action:none}
 .type-toggle button.active{background:transparent;color:var(--p);box-shadow:none}
 
-.budget-reminder{font-size:12px;color:var(--t2);text-align:center;padding:6px 12px;background:var(--glass-bg);border-radius:14px;margin-bottom:8px;border:1px solid var(--glass-border);animation:fadeIn .3s var(--spring-soft);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.budget-reminder{font-size:12px;color:var(--t2);text-align:center;padding:6px 12px;background:var(--glass-bg);border-radius:16px;margin-bottom:8px;border:1px solid var(--glass-border);animation:fadeIn .3s var(--spring-soft);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .budget-reminder.warn{color:var(--red);background:rgba(255,59,48,.08)}
 .budget-reminder.good{color:var(--green);background:rgba(52,199,89,.08)}
 .amount-input-wrap{display:flex;align-items:center;justify-content:center;padding:16px 0 10px;margin-bottom:4px;transition:transform .3s var(--spring-soft)}
@@ -427,7 +428,7 @@ body.dk .amount-input-wrap input::placeholder{color:#48484C}
 .quick-amounts button:active{background:var(--p);color:#fff;border-color:var(--p);transform:scale(.96)}
 
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
-.cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:22px;background:var(--card);border:1px solid var(--border);transition:all .35s var(--spring-bounce);cursor:pointer;animation:catIn .35s var(--spring-soft) both;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:24px;background:var(--card);border:1px solid var(--border);transition:all .35s var(--spring-bounce);cursor:pointer;animation:catIn .35s var(--spring-soft) both;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 /* 图标落在分类色圆盘上：与账单行图标同一视觉语言，整页分类一眼可辨 */
 .cat-disc{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
 .cat-item .cat-emoji{font-size:23px;line-height:1;transition:transform .35s var(--spring-bounce)}
@@ -465,7 +466,7 @@ body.dk .cat-add{border-color:var(--t3)}
 .rec-extra-head::after{background:linear-gradient(90deg,var(--border),transparent)}
 .rec-extra-head span{font-size:11px;letter-spacing:1.2px;white-space:nowrap;opacity:.9}
 .row label{font-size:14px;color:var(--t2);white-space:nowrap;min-width:40px}
-.row input[type="date"],.row input[type="time"],.row input[type="text"]{flex:1;padding:11px 12px;background:var(--card);border-radius:16px;font-size:15px;color:var(--text);border:1px solid var(--border);font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.row input[type="date"],.row input[type="time"],.row input[type="text"]{flex:1;padding:11px 12px;background:var(--card);border-radius:20px;font-size:15px;color:var(--text);border:1px solid var(--border);font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .row input[type="date"]:focus,.row input[type="time"]:focus,.row input[type="text"]:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.10)}
 .row input[type="date"],.row input[type="time"]{color-scheme:light}body.dk .row input[type="date"],body.dk .row input[type="time"]{color-scheme:dark}
 .row input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(var(--inv,0));opacity:.6}body.dk .row input[type="time"]{--inv:1}
@@ -478,7 +479,7 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 .backfill-btn:active{transform:scale(.95)}
 
 .mood-selector{display:flex;gap:8px;margin-bottom:18px}
-.mood-selector button{flex:1;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:13.5px;color:var(--t2);transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.mood-selector button{flex:1;padding:10px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:13.5px;color:var(--t2);transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .mood-selector button.active{border-color:var(--p);color:var(--p);background:var(--glass-bg-strong);font-weight:600}
 .mood-selector button:active{transform:scale(.96)}
 
@@ -487,7 +488,7 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 .btn-primary:active{transform:scale(.97) translateY(1px);opacity:.9;box-shadow:0 2px 8px rgba(98,89,214,.18)}
 
 /* ===== Page 2: Bills ===== */
-.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:9px 14px;margin-bottom:12px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03);transition:border-color .3s var(--spring-soft),box-shadow .3s var(--spring-soft)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:9px 16px;margin-bottom:12px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.03);transition:border-color .3s var(--spring-soft),box-shadow .3s var(--spring-soft)}
 .search-box:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.12)}
 .search-box input{flex:1;font-size:15px;color:var(--text);background:transparent}
 .search-box .search-icon{font-size:16px;color:var(--t3)}
@@ -1235,7 +1236,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .ts-label{font-size:11px}
   .amount-input-wrap input{font-size:30px;width:132px}
   .cat-grid{grid-template-columns:repeat(4,1fr);gap:5px}
-  .cat-item{padding:6px 1px;gap:4px;border-radius:20px}
+  .cat-item{padding:6px 1px;gap:4px;border-radius:22px}
   .cat-disc{width:32px;height:32px}
   .cat-item .cat-emoji{font-size:18px}
   .bill-item{padding:10px;gap:8px}
@@ -1302,7 +1303,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 .star-wrap{display:flex;justify-content:center}
 .star-meta{text-align:center;font-size:11px;color:rgba(205,214,240,.6);margin-top:8px;letter-spacing:.5px}
 /* 碎银时钟：记账页顶部小彩蛋 */
-.coin-clock{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:24px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.coin-clock{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:26px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
 .coin-clock::before{content:'';position:absolute;right:-30px;top:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(255,215,0,.1),transparent 70%);pointer-events:none}
 .coin-clock-face{position:relative;width:50px;height:50px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--p),0 2px 10px rgba(98,89,214,.2);flex-shrink:0}
 .coin-clock-hand{position:absolute;left:50%;bottom:50%;width:2px;border-radius:1px;transform-origin:bottom center;background:var(--p)}
@@ -1658,6 +1659,8 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
    圆形元素（头像、圆形按钮）不参与，避免 50% 半径被改写。 */
 @supports (corner-shape:squircle){
   .card,.card2,.bottom-nav,.bottom-nav::before,.bottom-nav::after,
+  .nav-indicator,.nav-indicator::before,.quick-strip,.coin-clock,
+  .mood-selector button,.row input,.qs-chip,.qs-add,
   .type-toggle,.type-toggle .tt-slider,.type-toggle button,
   .btn-primary,.quick-amounts button,.cat-item,.today-summary,.profile-card,
   .ai-entry,.search-box,.filter-tag,.bill-item,.goal-item,.tips-box,
