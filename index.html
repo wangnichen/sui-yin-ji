@@ -415,6 +415,10 @@ body.dk .ts-income{color:#32D74B}
 .amount-input-wrap .prefix{font-size:34px;font-weight:300;color:var(--t3);margin-right:2px;transition:color .3s}
 .amount-input-wrap:focus-within .prefix{color:var(--p)}
 .amount-input-wrap input{font-size:46px;font-weight:700;width:210px;text-align:left;color:var(--text);background:transparent;border:none;caret-color:var(--p);outline:none;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+/* 记一笔按钮上移后，金额为空时给金额区一个轻晃 + 自动滚回，避免用户不知道缺什么 */
+@keyframes amtNudge{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}54%{transform:translateX(-5px)}72%{transform:translateX(4px)}86%{transform:translateX(-2px)}}
+.amount-input-wrap.need-amt{animation:amtNudge .42s ease}
+.amount-input-wrap.need-amt .prefix{color:var(--red)}
 .amount-input-wrap input::placeholder{color:#D4D4DA;font-weight:600}
 body.dk .amount-input-wrap input::placeholder{color:#48484C}
 
@@ -454,6 +458,12 @@ body.dk .cat-add{border-color:var(--t3)}
 
 
 .row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+/* 记一笔是主操作；日期/时间/备注/心情统一收在「补记 · 选填」细线标题下，层次更清楚 */
+.rec-extra-head{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--t3)}
+.rec-extra-head::before,.rec-extra-head::after{content:'';flex:1;height:1px}
+.rec-extra-head::before{background:linear-gradient(90deg,transparent,var(--border))}
+.rec-extra-head::after{background:linear-gradient(90deg,var(--border),transparent)}
+.rec-extra-head span{font-size:11px;letter-spacing:1.2px;white-space:nowrap;opacity:.9}
 .row label{font-size:14px;color:var(--t2);white-space:nowrap;min-width:40px}
 .row input[type="date"],.row input[type="time"],.row input[type="text"]{flex:1;padding:11px 12px;background:var(--card);border-radius:16px;font-size:15px;color:var(--text);border:1px solid var(--border);font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .row input[type="date"]:focus,.row input[type="time"]:focus,.row input[type="text"]:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.10)}
@@ -1229,11 +1239,12 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .cat-disc{width:32px;height:32px}
   .cat-item .cat-emoji{font-size:18px}
   .bill-item{padding:10px;gap:8px}
-  /* 320 宽下「日期 + 时间」同一行会顶出屏幕 46px：日期吃剩余宽度，时间固定 86 */
+  /* 320 宽下「日期 + 时间」同一行会顶出屏幕：日期吃剩余宽度，时间固定 96。
+     时间字号略收一点，英文系统的「09:46 AM」也能完整显示，不会被裁成 09:4 */
   #page-record .row{gap:6px}
   #page-record .row label{min-width:auto!important;margin-left:0!important}
-  #inputDate{min-width:0;width:0;flex:1}
-  #inputTime{max-width:86px!important;min-width:0;flex:0 0 86px}
+  #inputDate{min-width:0;width:0;flex:1;padding-left:9px;padding-right:9px}
+  #inputTime{max-width:96px!important;min-width:0;flex:0 0 96px;font-size:13px;padding-left:6px;padding-right:6px}
   .bottom-nav{width:calc(100% - 16px);padding:5px}
   .bottom-nav .nav-item{font-size:10px}
   .bottom-nav .nav-item .nav-icon{font-size:19px}
@@ -1840,11 +1851,13 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
       <div class="quick-amounts" id="quickAmounts"></div>
       <div class="cat-grid" id="catGrid"></div>
       <!-- 记一笔：放在日期上方，选完分类就能提交，不用再滑到页面底部 -->
-      <button class="btn-primary" id="btnSubmit" onclick="App.submitRecord()" style="margin:14px 0 2px">记一笔</button>
+      <button class="btn-primary" id="btnSubmit" onclick="App.submitRecord()" style="margin:8px 0 0">记一笔</button>
+      <!-- 主操作之后是记录细节：细线小标题隔开，避免按钮和日期挤在一起 -->
+      <div class="rec-extra-head"><span>记录细节 · 选填</span></div>
       <div class="row">
-        <label>日期</label>
+        <label for="inputDate">日期</label>
         <input type="date" id="inputDate" max="">
-        <label style="min-width:32px;margin-left:4px">时间</label>
+        <label for="inputTime" style="min-width:32px;margin-left:4px">时间</label>
         <input type="time" id="inputTime" style="max-width:100px" value="">
       </div>
       <div class="backfill-bar" id="recordBackfillBar" style="display:none">
@@ -1852,7 +1865,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
         <button class="backfill-btn" onclick="App.clearBackfill()">回到今天</button>
       </div>
       <div class="row">
-        <label>备注</label>
+        <label for="inputNote">备注</label>
         <input type="text" id="inputNote" placeholder="添加备注..." maxlength="50">
       </div>
       <div class="note-suggest" id="noteSuggest" style="display:none"></div>
@@ -4302,7 +4315,16 @@ const App={
     if(this._lastSubmitTs&&nowTs-this._lastSubmitTs<400)return;
     this._lastSubmitTs=nowTs;
     const amt=parseFloat(document.getElementById('inputAmount').value);
-    if(!amt||amt<=0){this.haptic('error');this.showToast('请输入金额');return}
+    if(!amt||amt<=0){
+      this.haptic('error');this.showToast('请输入金额');
+      const wrap=document.querySelector('.amount-input-wrap'),amtEl=document.getElementById('inputAmount');
+      if(wrap){wrap.classList.remove('need-amt');void wrap.offsetWidth;wrap.classList.add('need-amt');setTimeout(()=>wrap.classList.remove('need-amt'),520)}
+      if(amtEl){
+        if(amtEl.scrollIntoView)amtEl.scrollIntoView({behavior:'smooth',block:'center'});
+        setTimeout(()=>{try{amtEl.focus({preventScroll:true})}catch(e){}},260);
+      }
+      return
+    }
     // 上限兜底：粘贴/误触可能带进 1e21 这类值，toFixed 会拉成一长串脏数字
     if(amt>1e10){this.haptic('error');this.showToast('金额太大了，确认一下再记');return}
     // 统一到分：1.999 这类多小数位输入存成 2.00，统计合计与显示不再差半分
@@ -4736,7 +4758,7 @@ const App={
     if(mg)mg.style.display=items.length?'':'none';
     if(!items.length){
       box.innerHTML='<button type="button" class="qs-add" onclick="App.showQuickForm()">＋ 添加固定开销</button>'
-        +'<span class="qs-empty-hint">如「吹头发 ¥30」「午饭 ¥15」，加一次以后点一下就记好</span>';
+        +'<span class="qs-empty-hint">如「理发 ¥30」，加一次，点一下就记</span>';
       return;
     }
     box.innerHTML=items.map(it=>{

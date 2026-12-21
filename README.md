@@ -42,9 +42,9 @@
 | 2026-12-06 | v4.0 省赛参赛版：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
 | 2026-12-12 | v5.0 国赛参赛版：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
 | 2026-12-17 | v5.0 国赛参赛版：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
-| 2026-12-21 | v5.0 国赛参赛版：记一笔按钮移到日期上方，README 与介绍页精简 |
+| 2026-12-21 | v5.0 国赛参赛版：记一笔按钮移到日期上方；主操作与记录细节分层；小屏时间完整显示、空金额反馈；README 与介绍页精简 |
 
-138 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+139 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -117,7 +117,7 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 详情、亮点、AI 落地、关键技术、图片、获奖、原创说明 |
-| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 78，内置端侧模型，约 488MB |
+| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 79，内置端侧模型，约 488MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -178,7 +178,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='78'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='79'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v5.0.apk assets/index.html | md5sum
@@ -260,7 +260,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 641KB、10,988 行）
+├─ 单文件前端 index.html（约 643KB、11,010 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）
