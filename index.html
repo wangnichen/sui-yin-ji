@@ -561,7 +561,9 @@ body.dk .cat-item{background:var(--card)}
 .add-label{font-size:13px;color:var(--t3)}
 
 /* ===== 网格视图：紧凑仪表盘卡片，自然高度，不固定正方形 ===== */
-#statsWidgets.grid-view{display:grid;grid-template-columns:1fr 1fr;gap:10px;
+/* 两列组件网格：align-items:start + grid-row span（由 layoutStatsGrid 计算）做成瀑布流布局，
+   短卡按内容收高、下方卡片自动向上补位，不再被同行高卡拉出大片空白 */
+#statsWidgets.grid-view{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;grid-auto-rows:8px;grid-auto-flow:dense;
   transition:opacity .25s,transform .25s}
 /* 网格小组件：紧凑液态玻璃卡片，高度由内容决定 */
 #statsWidgets.grid-view .widget-box{
@@ -605,7 +607,8 @@ body.dk #statsWidgets.grid-view .widget-box{
 #statsWidgets.grid-view .widget-box .chart-wrap{
   display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;margin:2px 0;
 }
-#statsWidgets.grid-view .widget-box canvas{max-width:100%;max-height:160px;object-fit:contain}
+/* 画布按宽等比缩放（height:auto 取自 bitmap 比例），避免小卡里被压扁/拉长 */
+#statsWidgets.grid-view .widget-box canvas{width:100%!important;height:auto!important;max-width:100%;max-height:160px}
 
 /* 网格 mini-head */
 #statsWidgets.grid-view .widget-box .mini-head{font-size:11px;margin-bottom:2px;font-weight:600;flex-shrink:0}
@@ -625,11 +628,24 @@ body.dk #statsWidgets.grid-view .widget-box{
 #statsWidgets.grid-view .widget-box .calendar-header{font-size:11px}
 #statsWidgets.grid-view .widget-box .cal-nav button{font-size:11px;padding:3px 7px}
 
-/* 网格饼图图例 */
-#statsWidgets.grid-view .widget-box .pie-legend{grid-template-columns:1fr;font-size:10px;line-height:1.4}
+/* 网格饼图图例：单列紧凑排（分类名 + 百分比完整显示，320 小屏也不截断）；
+   饼图卡自然变高由瀑布流布局吸收，不再把同行卡片拉出空白 */
+#statsWidgets.grid-view .widget-box .pie-legend{grid-template-columns:1fr;gap:1px 0;font-size:10.5px;line-height:1.35;padding:6px 0 2px}
+#statsWidgets.grid-view .widget-box .pie-legend-item{padding:1px 0;min-width:0;gap:5px}
+#statsWidgets.grid-view .widget-box .pie-legend-dot{width:8px;height:8px;border-radius:2px}
+#statsWidgets.grid-view .widget-box .pie-legend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 网格排行/月度对比 */
-#statsWidgets.grid-view .widget-box #ranking{font-size:11px}
+/* 网格排行：紧凑两级排版 + 通栏进度条，只排前几名其余汇总 */
+#statsWidgets.grid-view .widget-box[data-widget="ranking"] .card{padding:4px 8px 8px}
+#statsWidgets.grid-view .ranking-item{gap:6px;padding:4px 0}
+#statsWidgets.grid-view .ranking-item .rank-emoji{width:24px;height:24px;border-radius:8px;font-size:13px}
+#statsWidgets.grid-view .ranking-item .rank-name{font-size:11.5px}
+#statsWidgets.grid-view .ranking-item .rank-amount{font-size:11.5px}
+#statsWidgets.grid-view .ranking-item .rank-bar-wrap{height:4px;margin-top:3px;border-width:0}
+/* 网格趋势：紧凑坐标系重绘 + 摘要收小 */
+#statsWidgets.grid-view .widget-box[data-widget="trend"] .card{padding:4px 10px 8px;gap:2px}
+#statsWidgets.grid-view .widget-box #trendSummary{font-size:10.5px;line-height:1.45;margin-top:2px;padding:0 2px}
+/* 网格月度对比 */
 #statsWidgets.grid-view .widget-box #monthCompare{font-size:11px}
 #statsWidgets.grid-view .widget-box .month-compare .mc-amount{font-size:18px}
 
@@ -654,10 +670,14 @@ body.dk #statsWidgets.grid-view .widget-box{
 .widget-mgr-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,.65);border:1px solid rgba(98,89,214,.14);border-radius:24px;box-shadow:0 1px 4px rgba(60,60,90,.06)}
 .widget-mgr-item .wm-name{font-size:14px;font-weight:600}
 .widget-mgr-item .wm-desc{font-size:11px;color:var(--t3);margin-top:2px}
-.wm-switch{width:44px;height:24px;border-radius:12px;background:rgba(120,120,128,.22);border:1px solid rgba(120,120,128,.18);position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
-.wm-switch.on{background:var(--g1);border-color:transparent}
-.wm-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s var(--spring-bounce)}
-.wm-switch.on::after{transform:translateX(20px)}
+/* 组件管理开关：标准 iOS 胶囊开关（满圆角轨道 + 同心圆滑块，与外层卡片圆角体系区分开） */
+.wm-switch{position:relative;width:46px;height:28px;border-radius:999px;background:rgba(120,120,128,.24);cursor:pointer;transition:background .25s,box-shadow .25s;flex-shrink:0;box-shadow:inset 0 1px 2px rgba(0,0,0,.10);-webkit-appearance:none;appearance:none;padding:0;border:none}
+.wm-switch.on{background:var(--g1);box-shadow:inset 0 1px 2px rgba(0,0,0,.12),0 2px 8px rgba(98,89,214,.28)}
+.wm-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.10);transition:transform .28s var(--spring-bounce)}
+.wm-switch.on::after{transform:translateX(18px)}
+.wm-switch:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+body.dk .wm-switch{background:rgba(255,255,255,.18);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+body.dk .wm-switch.on{background:var(--g1);box-shadow:inset 0 1px 2px rgba(0,0,0,.22),0 2px 8px rgba(98,89,214,.36)}
 
 .insight-card{padding:12px 14px;border-radius:20px;margin-bottom:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px;background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--p);box-shadow:var(--glass-inset-top);animation:staggerFadeUp .4s var(--spring-entrance) both}
 .insight-card .insight-icon{font-size:18px;flex-shrink:0;margin-top:1px}
@@ -709,12 +729,15 @@ body.dk #statsWidgets.grid-view .widget-box{
 .day-detail-edit{font-size:14px;opacity:.4;flex-shrink:0}
 .day-detail-backfill{width:100%;margin-top:12px;background:linear-gradient(135deg,var(--orange),#ff9800)}
 
-.ranking-item{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}
-.ranking-item .rank-emoji{font-size:20px;width:30px;text-align:center}
-.ranking-item .rank-name{flex:1;font-weight:500}
-.ranking-item .rank-amount{font-weight:600;margin-right:8px}
-.ranking-item .rank-bar-wrap{flex:2;height:6px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:3px;overflow:hidden}
-.ranking-item .rank-bar{height:100%;border-radius:3px;transition:width var(--t-slow) var(--spring-entrance);animation:barGrow var(--t-slow) var(--spring-entrance) both}
+/* 支出排行：两级排版（名称+金额一行、通栏比例条一行），不再是「名称/金额/细条」挤成一条长线 */
+.ranking-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.ranking-item .rank-emoji{width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ranking-item .rank-main{flex:1;min-width:0}
+.ranking-item .rank-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ranking-item .rank-name{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranking-item .rank-amount{font-weight:700;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+.ranking-item .rank-bar-wrap{height:6px;margin-top:5px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:999px;overflow:hidden}
+.ranking-item .rank-bar{height:100%;border-radius:999px;transition:width var(--t-slow) var(--spring-entrance);animation:barGrow var(--t-slow) var(--spring-entrance) both}
 
 .tips-box{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s;margin-top:8px}
 .tips-box:active{background:var(--glass-bg-strong)}
@@ -1683,7 +1706,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
   .ai-entry,.search-box,.filter-tag,.bill-item,.goal-item,.tips-box,
   .note-chip,.time-badge,.ach-item,.ai-tile,.insight-card,.widget-box,
   .modal,.modal-overlay>div,.sheet,.toast,.quick-item,.menu-item,.btn-sm,
-  .widget-manage-btn,.widget-view-toggle,.wvt-btn,.wm-switch,.calendar-cell,.day-detail-cat,.widget-mgr-item{
+  .widget-manage-btn,.widget-view-toggle,.wvt-btn,.calendar-cell,.day-detail-cat,.widget-mgr-item{
     corner-shape:squircle;
   }
 }
@@ -2856,6 +2879,10 @@ const App={
         if(o&&o.classList.contains('show'))this.closeModal();
       }
     });
+    // 字体加载完成后组件卡片行高可能变化：重贴一次瀑布流（ResizeObserver 也会兜底）
+    if(document.fonts&&document.fonts.ready){
+      document.fonts.ready.then(()=>{if(this.curPage==='stats')this.layoutStatsGrid()}).catch(()=>{});
+    }
     // Date & Time
     const today=dstr(new Date());
     document.getElementById('inputDate').value=today;
@@ -4995,6 +5022,8 @@ const App={
       container.style.transform='translateY(8px)';
       setTimeout(()=>{
         this.applyWidgetVisibility();
+        // 切视图后按新列宽重绘统计卡（趋势图/饼图/排行都在这里重算尺寸与内容）
+        if(this.curPage==='stats')this.renderStats();
         requestAnimationFrame(()=>{
           container.style.opacity='1';
           container.style.transform='translateY(0)';
@@ -5014,7 +5043,7 @@ const App={
       html+='<div class="widget-mgr-item">'+
         '<div><div class="wm-name">'+w.icon+' '+w.name+'</div>'+
         '<div class="wm-desc">'+w.desc+'</div></div>'+
-        '<div class="wm-switch '+(on?'on':'')+'" onclick="App.toggleWidget(\''+w.id+'\')"></div>'+
+        '<button type="button" class="wm-switch '+(on?'on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+w.name+'" onclick="App.toggleWidget(\''+w.id+'\')"></button>'+
         '</div>';
     });
     html+='</div>';
@@ -5035,9 +5064,12 @@ const App={
     s[key]=enabled;
     this.saveSettings(s);
     this.applyWidgetVisibility();
-    // 更新弹窗里的开关状态
+    // 更新弹窗里的开关状态（含读屏 aria-checked）
     const sw=document.querySelector('.wm-switch[onclick*="'+id+'"]');
-    if(sw)sw.classList.toggle('on');
+    if(sw){sw.classList.toggle('on');sw.setAttribute('aria-checked',sw.classList.contains('on')?'true':'false');}
+    // 关键：开关切换后立即重绘统计页。此前只切 class，新启用的趋势/排行/饼图没有内容，
+    // 在组件模式下就表现为「刚打开组件还是空白」
+    if(this.curPage==='stats')this.renderStats();
   },
   // ===== 演示账本状态条：载入后可随时一键清除 =====
   renderDemoBanner(){
@@ -5066,6 +5098,44 @@ const App={
     this.renderCalendar();
     this.renderTrendChart();
     this.renderRanking();
+    this.watchStatsGrid();
+    this.layoutStatsGrid();
+  },
+  // 组件模式瀑布流：按每张卡的实际内容高度写 grid-row span（行高 8px + 行距 10px），
+  // 让两列各自向上贴齐；内容变高/变矮（换数据、切主题、开关组件、字体加载）后重新计算
+  layoutStatsGrid(){
+    const c=document.getElementById('statsWidgets');
+    if(!c||!c.classList.contains('grid-view'))return;
+    if(this._gridLaying)return;
+    this._gridLaying=true;
+    try{
+      const items=[...c.children].filter(el=>!el.classList.contains('hidden'));
+      if(!items.length)return;
+      items.forEach(el=>{el.style.gridRowEnd='auto'});
+      const unit=8,gap=10;
+      const spans=items.map(el=>{
+        const h=el.getBoundingClientRect().height;
+        return Math.max(1,Math.ceil((h+gap)/(unit+gap)));
+      });
+      items.forEach((el,i)=>{el.style.gridRowEnd='span '+spans[i]});
+    }finally{this._gridLaying=false}
+  },
+  // 卡片高度会在字体加载/画布重绘/内容变化后变化：用 ResizeObserver 兜底重新贴齐
+  watchStatsGrid(){
+    if(typeof ResizeObserver==='undefined')return;
+    const c=document.getElementById('statsWidgets');
+    if(!c)return;
+    if(!this._gridRO){
+      this._gridRO=new ResizeObserver(()=>{
+        if(this._gridRaf)return;
+        this._gridRaf=requestAnimationFrame(()=>{
+          this._gridRaf=0;
+          if(this.curPage==='stats'&&c.classList.contains('grid-view'))this.layoutStatsGrid();
+        });
+      });
+    }
+    this._gridRO.disconnect();
+    [...c.children].forEach(el=>{if(!el.classList.contains('hidden'))this._gridRO.observe(el)});
   },
 
   // ===== 预算管家：月末支出预测 + 燃尽进度 + 今日安全可花 =====
@@ -5317,7 +5387,7 @@ const App={
       const delay=Math.min(i*50,300);
       legendHtml+='<div class="pie-legend-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms">';
       legendHtml+='<span class="pie-legend-dot" style="background:'+cat.c+'"></span>';
-      legendHtml+='<span class="pie-legend-name">'+cat.i+' '+this.escapeHtml(cat.n)+'</span>';
+      legendHtml+='<span class="pie-legend-name"><span class="pl-emoji">'+cat.i+'</span> '+this.escapeHtml(cat.n)+'</span>';
       legendHtml+='<span class="pie-legend-pct">'+pct+'%</span>';
       legendHtml+='</div>';
     });
@@ -5527,12 +5597,32 @@ const App={
   renderTrendChart(){
     try{
     const canvas=document.getElementById('trendChart');
+    if(!canvas)return;
     const ctx=canvas.getContext('2d');
     const dpr=window.devicePixelRatio||1;
-    const w=340,h=200;
+    // 组件模式（两列小卡）按卡片实际宽度用紧凑坐标系重绘，避免固定 340×200 被压扁、留白；
+    // 列表模式按卡片实际宽度取 340 以内的值，避免被 max-width 裁窄后横向压扁。
+    // 切视图/开关组件后也会重绘，保证刚启用的卡立刻有图。
+    const container=document.getElementById('statsWidgets');
+    const compact=!!(container&&container.classList.contains('grid-view'));
+    const wrap=canvas.parentElement;
+    const cw=wrap?Math.round(wrap.clientWidth):0;
+    let w=340,h=200;
+    if(compact){
+      if(cw<70){
+        // 刚切页/刚显示时还没完成布局：下一帧再量一次
+        if(!this._trendRetry){
+          this._trendRetry=requestAnimationFrame(()=>{this._trendRetry=0;if(this.curPage==='stats')this.renderTrendChart()});
+        }
+        return;
+      }
+      w=Math.max(120,Math.min(240,cw-2));h=140;
+    }else if(cw>=240){
+      w=Math.min(340,cw-2);
+    }
     canvas.width=w*dpr;canvas.height=h*dpr;
     canvas.style.width=w+'px';canvas.style.height=h+'px';
-    ctx.scale(dpr,dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
 
     const records=this.getRecords();
@@ -5552,109 +5642,44 @@ const App={
 
     const allValues=[...expData,...incData];
     const maxVal=Math.max(...allValues,1);
-    const pad={top:20,right:20,bottom:40,left:50};
+    const pad=compact?{top:18,right:8,bottom:18,left:8}:{top:20,right:20,bottom:40,left:50};
     const pw=w-pad.left-pad.right,ph=h-pad.top-pad.bottom;
-
     const isDark=document.body.classList.contains('dk');
+    const labelIdx=compact?[0,3,5].filter(i=>i<months.length):months.map((_,i)=>i);
 
-    // Grid
-    ctx.strokeStyle=isDark?'#38383a':'#e5e5ea';
-    ctx.lineWidth=0.5;
-    for(let i=0;i<=4;i++){
-      const y=pad.top+ph*(i/4);
-      ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(w-pad.right,y);ctx.stroke();
-      ctx.fillStyle=isDark?'#98989d':'#86868b';
-      ctx.font='10px -apple-system,PingFang SC,sans-serif';
-      ctx.textAlign='right';
-      ctx.fillText('¥'+(maxVal*(1-i/4)).toFixed(0),pad.left-6,y+4);
-    }
-
-    // X labels
-    const monthLabels=months.map(m=>{const p=m.split('-');return p[1]+'月'});
-    ctx.fillStyle=isDark?'#98989d':'#86868b';
-    ctx.font='11px -apple-system,PingFang SC,sans-serif';
-    ctx.textAlign='center';
-    monthLabels.forEach((l,i)=>{
-      const x=pad.left+pw*i/(monthLabels.length-1);
-      ctx.fillText(l,x,h-pad.bottom+16);
-    });
-
-    // Draw lines with area fill
-    const drawLine=(data,color,fillColor)=>{
-      // Area fill
-      ctx.beginPath();
-      data.forEach((v,i)=>{
-        const x=pad.left+pw*i/(data.length-1);
-        const y=pad.top+ph*(1-v/maxVal);
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      });
-      ctx.lineTo(pad.left+pw,h-pad.bottom);
-      ctx.lineTo(pad.left,h-pad.bottom);
-      ctx.closePath();
-      const grad=ctx.createLinearGradient(0,pad.top,0,h-pad.bottom);
-      grad.addColorStop(0,fillColor);
-      grad.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=grad;
-      ctx.fill();
-      // Line
-      ctx.strokeStyle=color;
-      ctx.lineWidth=2.5;
-      ctx.lineJoin='round';
-      ctx.beginPath();
-      data.forEach((v,i)=>{
-        const x=pad.left+pw*i/(data.length-1);
-        const y=pad.top+ph*(1-v/maxVal);
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      });
-      ctx.stroke();
-      // Dots
-      data.forEach((v,i)=>{
-        const x=pad.left+pw*i/(data.length-1);
-        const y=pad.top+ph*(1-v/maxVal);
-        ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);
-        ctx.fillStyle=color;ctx.fill();
-        ctx.strokeStyle=isDark?'#1e1e1e':'#fff';ctx.lineWidth=1.5;ctx.stroke();
-      });
-      // Last point value
-      const lastV=data[data.length-1];
-      if(lastV>0){
-        const lx=pad.left+pw;
-        const ly=pad.top+ph*(1-lastV/maxVal);
-        ctx.fillStyle=isDark?'#e8e8e8':'#1c1c1e';
-        ctx.font='bold 10px -apple-system,PingFang SC,sans-serif';
-        ctx.textAlign='center';
-        ctx.fillText('¥'+lastV.toFixed(0),lx,ly-10);
+    const drawBackdrop=()=>{
+      ctx.strokeStyle=isDark?'#38383a':'#e5e5ea';
+      ctx.lineWidth=0.5;
+      const lines=compact?2:4;
+      for(let i=0;i<=lines;i++){
+        const y=pad.top+ph*(i/lines);
+        ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(w-pad.right,y);ctx.stroke();
+        if(!compact){
+          ctx.fillStyle=isDark?'#98989d':'#86868b';
+          ctx.font='10px -apple-system,PingFang SC,sans-serif';
+          ctx.textAlign='right';
+          ctx.fillText('¥'+(maxVal*(1-i/lines)).toFixed(0),pad.left-6,y+4);
+        }
       }
+      ctx.fillStyle=isDark?'#98989d':'#86868b';
+      ctx.font=(compact?'9px':'11px')+' -apple-system,PingFang SC,sans-serif';
+      labelIdx.forEach(i=>{
+        const x=pad.left+pw*i/(months.length-1);
+        ctx.textAlign=compact?(i===0?'left':(i===months.length-1?'right':'center')):'center';
+        ctx.fillText(months[i].split('-')[1]+'月',x,h-pad.bottom+13);
+      });
     };
 
-    // Animated draw
+    // 动画绘制：折线从左向右生长
     if(this._trendAnim)cancelAnimationFrame(this._trendAnim);
     const trendStart=performance.now();
     const trendDuration=800;
-    const animateTrend=(now)=>{
-      const elapsed=now-trendStart;
+    const animateTrend=(nowTs)=>{
+      const elapsed=nowTs-trendStart;
       const progress=Math.min(elapsed/trendDuration,1);
       const eased=1-Math.pow(1-progress,2);
       ctx.clearRect(0,0,w,h);
-      // Grid
-      ctx.strokeStyle=isDark?'#38383a':'#e5e5ea';
-      ctx.lineWidth=0.5;
-      for(let i=0;i<=4;i++){
-        const y=pad.top+ph*(i/4);
-        ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(w-pad.right,y);ctx.stroke();
-        ctx.fillStyle=isDark?'#98989d':'#86868b';
-        ctx.font='10px -apple-system,PingFang SC,sans-serif';
-        ctx.textAlign='right';
-        ctx.fillText('¥'+(maxVal*(1-i/4)).toFixed(0),pad.left-6,y+4);
-      }
-      // X labels
-      ctx.fillStyle=isDark?'#98989d':'#86868b';
-      ctx.font='11px -apple-system,PingFang SC,sans-serif';
-      ctx.textAlign='center';
-      monthLabels.forEach((l,i)=>{
-        const x=pad.left+pw*i/(monthLabels.length-1);
-        ctx.fillText(l,x,h-pad.bottom+16);
-      });
+      drawBackdrop();
       // Draw lines progressively
       const drawAnimLine=(data,color,fillColor)=>{
         const visiblePoints=Math.ceil(data.length*eased);
@@ -5685,7 +5710,7 @@ const App={
         ctx.fill();
         // Line
         ctx.strokeStyle=color;
-        ctx.lineWidth=2.5;
+        ctx.lineWidth=compact?2:2.5;
         ctx.lineJoin='round';
         ctx.beginPath();
         partialData.forEach((v,i)=>{
@@ -5698,50 +5723,55 @@ const App={
         partialData.forEach((v,i)=>{
           const x=pad.left+pw*i/(data.length-1);
           const y=pad.top+ph*(1-v/maxVal);
-          ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);
+          ctx.beginPath();ctx.arc(x,y,compact?2.2:3.5,0,Math.PI*2);
           ctx.fillStyle=color;ctx.fill();
-          ctx.strokeStyle=isDark?'#1e1e1e':'#fff';ctx.lineWidth=1.5;ctx.stroke();
+          ctx.strokeStyle=isDark?'#1e1e1e':'#fff';ctx.lineWidth=compact?1:1.5;ctx.stroke();
         });
       };
       drawAnimLine(expData,'#ff3b30','rgba(255,59,48,0.1)');
       drawAnimLine(incData,'#34c759','rgba(52,199,89,0.1)');
       // Legend
-      ctx.fillStyle='#ff3b30';ctx.fillRect(pad.left,10,8,8);
-      ctx.fillStyle=isDark?'#fff':'#1c1c1e';
-      ctx.font='11px -apple-system,PingFang SC,sans-serif';
+      const ly=compact?10:18, ls=compact?6:8, lf=compact?'9px':'11px';
+      ctx.font=lf+' -apple-system,PingFang SC,sans-serif';
       ctx.textAlign='left';
-      ctx.fillText('支出',pad.left+12,18);
-      ctx.fillStyle='#34c759';ctx.fillRect(pad.left+60,10,8,8);
-      ctx.fillText('收入',pad.left+72,18);
+      ctx.fillStyle='#ff3b30';ctx.fillRect(pad.left,ly-ls+1,ls,ls);
+      ctx.fillStyle=isDark?'#fff':'#1c1c1e';ctx.fillText('支出',pad.left+ls+4,ly);
+      const lx2=pad.left+(compact?44:60);
+      ctx.fillStyle='#34c759';ctx.fillRect(lx2,ly-ls+1,ls,ls);
+      ctx.fillStyle=isDark?'#fff':'#1c1c1e';ctx.fillText('收入',lx2+ls+4,ly);
       if(progress<1){
         this._trendAnim=requestAnimationFrame(animateTrend);
       }else{
         this._trendAnim=null;
-        // Draw last point values
-        const drawLastValue=(data)=>{
-          const lastV=data[data.length-1];
-          if(lastV>0){
-            const lx=pad.left+pw;
-            const ly=pad.top+ph*(1-lastV/maxVal);
-            ctx.fillStyle=isDark?'#e8e8e8':'#1c1c1e';
-            ctx.font='bold 10px -apple-system,PingFang SC,sans-serif';
-            ctx.textAlign='center';
-            ctx.fillText('¥'+lastV.toFixed(0),lx,ly-10);
-          }
-        };
-        drawLastValue(expData);
-        drawLastValue(incData);
+        // 列表模式空间宽裕：标出最新一点数值；小卡里省略，避免和折线/图例打架
+        if(!compact){
+          // 两条线的最新值接近时上下错开：高的标在点上方，低的标在点下方，避免两个数字叠在一起
+          const pts=[];
+          const collect=(data)=>{const lastV=data[data.length-1];if(lastV>0)pts.push({v:lastV,y:pad.top+ph*(1-lastV/maxVal)})};
+          collect(expData);collect(incData);
+          pts.sort((a,b)=>a.y-b.y);
+          ctx.fillStyle=isDark?'#e8e8e8':'#1c1c1e';
+          ctx.font='bold 10px -apple-system,PingFang SC,sans-serif';
+          ctx.textAlign='center';
+          const lx=pad.left+pw;
+          pts.forEach((p,i)=>{
+            let ty=p.y-10;
+            if(i>0&&Math.abs(p.y-pts[i-1].y)<14)ty=p.y+18;
+            ctx.fillText('¥'+p.v.toFixed(0),lx,ty);
+          });
+        }
       }
     };
     this._trendAnim=requestAnimationFrame(animateTrend);
 
-    // Summary
+    // Summary（分号连接，避免只有支出时末尾多一个「；」）
     const lastExp=expData[expData.length-1],prevExp=expData[expData.length-2]||0;
     const lastInc=incData[incData.length-1],prevInc=incData[incData.length-2]||0;
-    let summary='';
-    if(prevExp>0)summary+='支出'+(lastExp>prevExp?'增长':'下降')+Math.abs(((lastExp-prevExp)/prevExp*100).toFixed(0))+'%；';
-    if(prevInc>0)summary+='收入'+(lastInc>prevInc?'增长':'下降')+Math.abs(((lastInc-prevInc)/prevInc*100).toFixed(0))+'%';
-    document.getElementById('trendSummary').textContent=summary||'数据不足，无法生成趋势总结';
+    const parts=[];
+    if(prevExp>0)parts.push('支出'+(lastExp>prevExp?'增长':'下降')+Math.abs(((lastExp-prevExp)/prevExp*100).toFixed(0))+'%');
+    if(prevInc>0)parts.push('收入'+(lastInc>prevInc?'增长':'下降')+Math.abs(((lastInc-prevInc)/prevInc*100).toFixed(0))+'%');
+    const sumEl=document.getElementById('trendSummary');
+    if(sumEl)sumEl.textContent=parts.join('；')||'数据不足，无法生成趋势总结';
     }catch(e){console.warn('trend chart error',e)}
   },
 
@@ -5750,22 +5780,51 @@ const App={
     const thisMonth=mstr(new Date());
     const monthRecords=records.filter(r=>r.date.startsWith(thisMonth)&&r.type==='expense');
     const catTotals=this.sumByCat(monthRecords);
-    const total=monthRecords.reduce((s,r)=>s+r.amt,0);
-    const entries=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
     const c=document.getElementById('ranking');
+    if(!c)return;
+
+    // 先按「展示分类」合并：历史/失效分类键回退到「其他」时只留一行，不再出现好几条重复的「其他」
+    const merged={};
+    Object.entries(catTotals).forEach(([k,amt])=>{
+      const cat=this.getCatData(k);
+      const key=cat.k||k;
+      if(!merged[key])merged[key]={cat:cat,amt:0};
+      merged[key].amt+=amt;
+    });
+    let entries=Object.entries(merged).sort((a,b)=>b[1].amt-a[1].amt);
 
     if(entries.length===0){
       c.innerHTML='<div style="text-align:center;color:var(--t3);padding:12px">暂无支出数据</div>';
       return;
     }
 
-    c.innerHTML=entries.map(([k,amt],i)=>{
-      const cat=this.getCatData(k);
-      // 分母用已分类合计：未分类的钱不进排行，占比之和才是 100%
-      const catTotal=entries.reduce((s,e)=>s+e[1],0);
-      const pct=catTotal>0?(amt/catTotal*100):0;
-      const delay=Math.min(i*60,400);
-      return '<div class="ranking-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms"><span class="rank-emoji">'+cat.i+'</span><span class="rank-name">'+this.escapeHtml(cat.n)+'</span><span class="rank-amount">¥'+amt.toFixed(2)+'</span><div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct+'%;background:'+cat.c+'"></div></div></div>';
+    const container=document.getElementById('statsWidgets');
+    const compact=!!(container&&container.classList.contains('grid-view'));
+    const isDark=document.body.classList.contains('dk');
+    const total=entries.reduce((s,e)=>s+e[1].amt,0)||1;
+
+    // 控制长度：小卡只排前 4 名 + 其余汇总（最多 5 行）；列表最多 7 名 + 其余
+    const maxRows=compact?5:8;
+    if(entries.length>maxRows){
+      const tail=entries.slice(maxRows-1);
+      const restAmt=tail.reduce((s,e)=>s+e[1].amt,0);
+      entries=entries.slice(0,maxRows-1);
+      entries.push(['__rest__',{cat:{k:'__rest__',n:compact?'其余'+tail.length+'项':'其余 '+tail.length+' 项',i:'📦',c:'#8e8e93'},amt:restAmt}]);
+    }
+
+    c.innerHTML=entries.map(([k,item],i)=>{
+      const cat=item.cat;
+      const pct=total>0?(item.amt/total*100):0;
+      const delay=Math.min(i*55,330);
+      const bg=hexA(cat.c||'#8e8e93',isDark?.26:.14);
+      const barPct=Math.max(4,pct);
+      return '<div class="ranking-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms">'+
+        '<span class="rank-emoji" style="background:'+bg+'">'+cat.i+'</span>'+
+        '<div class="rank-main">'+
+          '<div class="rank-top"><span class="rank-name">'+this.escapeHtml(cat.n)+'</span><span class="rank-amount">¥'+item.amt.toFixed(2)+'</span></div>'+
+          '<div class="rank-bar-wrap"><div class="rank-bar" style="width:'+barPct+'%;background:'+(cat.c||'#8e8e93')+'"></div></div>'+
+        '</div>'+
+      '</div>';
     }).join('');
   },
 
