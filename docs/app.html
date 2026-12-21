@@ -63,7 +63,7 @@
   --bg:#F2F2F7;--bg-top:#F8F7FD;--bg-bottom:#ECECF4;--card:#FFFFFF;--card2:#F7F7FA;
   --text:#1D1D1F;--t2:#66666F;--t3:#7F7F89;
   --red:#FF3B30;--green:#34C759;--blue:#007AFF;--orange:#FF9500;
-  --border:#E6E4F2;--r:26px;--r-lg:32px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
+  --border:#E6E4F2;--r:28px;--r-lg:34px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
   --shadow:0 1px 2px rgba(16,16,32,.05),0 10px 26px rgba(16,16,32,.06);--safe:env(safe-area-inset-bottom,20px);
   /* ===== 液态玻璃·紫曜主题（参考 AndroidLiquidGlass SDF 折射） ===== */
   --glass-bg:rgba(112,106,210,.075);          /* 淡紫基底：比 #31 略强，让玻璃透出主题色 */
@@ -173,17 +173,18 @@ body.dk .top-bar{background:transparent;border:none}
   pointer-events:none;z-index:50}
 
 /* ===== Bottom Nav：悬浮玻璃胶囊（酷安/Apple 液态玻璃风格） ===== */
-/* Dock 圆角与内部滑块统一为 26px（同值同形状：squircle），两层曲线完全一致 */
-.bottom-nav{position:fixed;bottom:calc(4px + var(--safe));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:464px;border-radius:26px;display:flex;padding:6px 6px;z-index:100;transition:background .3s,box-shadow .3s;touch-action:none;-webkit-user-select:none;user-select:none;
+/* Dock：酷安同款圆润胶囊——满圆角胶囊 + 通透液态玻璃，内部滑块同为胶囊 */
+.bottom-nav{position:fixed;bottom:calc(4px + var(--safe));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:464px;border-radius:999px;display:flex;padding:6px 6px;z-index:100;transition:background .3s,box-shadow .3s;touch-action:none;-webkit-user-select:none;user-select:none;
   /* 悬浮白色玻璃胶囊：透出页面后方内容，非纯色块（v4 降到 .74，折射与极光更可感知） */
-  background:rgba(255,255,255,.74);
-  backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);
-  border:1px solid rgba(255,255,255,.75);
+  background:rgba(255,255,255,.64);
+  backdrop-filter:blur(22px) saturate(180%) brightness(1.04);-webkit-backdrop-filter:blur(22px) saturate(180%) brightness(1.04);
+  border:1px solid rgba(255,255,255,.82);
   box-shadow:
-    0 8px 28px rgba(60,60,90,.16),
-    0 2px 8px rgba(60,60,90,.08),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 2px rgba(255,255,255,.5);
+    0 12px 34px rgba(60,60,90,.18),
+    0 3px 10px rgba(60,60,90,.09),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 1px rgba(255,255,255,.45),
+    inset 0 0 0 1px rgba(255,255,255,.28);
   overflow:hidden;
 }
 /* 边缘折射环已移除：Dock 是横向长条，14px 宽的渐变环沿四周走一圈，在两端圆角处
@@ -191,16 +192,16 @@ body.dk .top-bar{background:transparent;border:none}
    + 内阴影 + 半透明白底承担，视觉更干净 */
 .bottom-nav>*{position:relative;z-index:1}
 /* 深色模式：背景与页面底色同系且更通透、边框和高光环压到很淡——Dock 直接融进背景，不再是一条突兀的深色带 */
-body.dk .bottom-nav{background:rgba(26,26,33,.74);border-color:rgba(160,152,240,.14);box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)}
+body.dk .bottom-nav{background:rgba(26,26,33,.64);border-color:rgba(180,172,250,.20);box-shadow:0 12px 34px rgba(0,0,0,.58),0 2px 10px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.05)}
 /* 液态玻璃：角落 specular 光斑（bloom）——浅深两层折射渐变 */
-.bottom-nav::after{content:'';position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;
+.bottom-nav::after{content:'';position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:0;
   background:
     radial-gradient(130% 70% at 18% -10%,rgba(255,255,255,.40),transparent 55%),
     radial-gradient(120% 60% at 85% 112%,rgba(255,255,255,.16),transparent 60%)}
 /* —— Dock 触控跟随光斑（iOS 液态玻璃标志性交互）：手指/鼠标在胶囊上移动时，
       一片柔光实时跟到哪。纯 CSS 变量 + background 重绘（Dock 只有 ~60px 高小条），
       无 filter 无新合成层，位置由 JS 用 rAF 合帧写入 --lx/--ly，松手淡出 —— */
-.bottom-nav::before{content:'';position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;
+.bottom-nav::before{content:'';position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:0;
   background:radial-gradient(120px 78px at var(--lx,50%) var(--ly,130%),rgba(255,255,255,.36),rgba(255,255,255,.10) 46%,transparent 72%);
   opacity:0;transition:opacity .5s ease}
 .bottom-nav.lit::before{opacity:1;transition:opacity .16s ease}
@@ -213,30 +214,36 @@ body.dk .bottom-nav::before{background:radial-gradient(120px 78px at var(--lx,50
 .bottom-nav .nav-item .nav-icon{font-size:21px;line-height:1;transition:transform .3s var(--spring-bounce)}
 .bottom-nav .nav-item .nav-label{font-weight:600}
 .bottom-nav .nav-item.active .nav-icon{animation:bounce .5s var(--spring-bounce)}
-/* ===== 果冻液态玻璃指示器（Apple/酷安质感：白玻璃 + 折射 + Q弹） ===== */
+/* ===== 液态玻璃滑块（酷安/AndroidLiquidGlass 质感：水珠透镜 + 棱镜高光边 + Q 弹） ===== */
 /* 玻璃块浮在 Tab 上层（保持可拖拽），但把选中的图标/文字再抬高一层，避免被玻璃糊成一片白 */
-.nav-indicator{position:absolute;top:50%;height:calc(100% - 6px);border-radius:26px;z-index:3;cursor:grab;touch-action:none;user-select:none;pointer-events:auto;
+.nav-indicator{position:absolute;top:50%;height:calc(100% - 6px);border-radius:999px;z-index:3;cursor:grab;touch-action:none;user-select:none;pointer-events:auto;
   transition:left .55s var(--spring-bounce),width .55s var(--spring-bounce);
   transform:translateY(-50%);transform-origin:center center;will-change:transform;
-  /* 淡紫玻璃：白玻璃打底 + 紫调水洗，亮度始终高于所在 Dock，不再发灰发黑 */
-  background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(243,240,255,.74) 46%,rgba(224,214,255,.80));
-  backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%);
-  border:1px solid rgba(255,255,255,.80);
+  /* 液态玻璃水珠：通透底 + 高饱和提亮，像一滴被光打亮的玻璃 */
+  background:linear-gradient(168deg,rgba(255,255,255,.58),rgba(246,243,255,.26) 42%,rgba(232,224,255,.34) 68%,rgba(255,255,255,.52));
+  backdrop-filter:blur(10px) saturate(190%) brightness(1.07);-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.07);
+  border:1px solid rgba(255,255,255,.72);
   box-shadow:
-    0 6px 16px rgba(139,110,214,.18),
-    0 2px 5px rgba(139,110,214,.11),
-    inset 0 1px 0 rgba(255,255,255,.98),
-    inset 0 -3px 9px rgba(167,139,250,.26),
-    inset 2px 0 5px rgba(255,255,255,.70),
-    inset -2px 0 5px rgba(224,214,255,.55);
+    0 8px 20px rgba(98,89,214,.20),
+    0 2px 6px rgba(98,89,214,.12),
+    inset 0 1px 1px rgba(255,255,255,1),
+    inset 0 -3px 8px rgba(255,255,255,.50),
+    inset 2px 0 6px rgba(146,224,255,.26),
+    inset -2px 0 6px rgba(255,176,240,.26),
+    inset 0 0 14px rgba(255,255,255,.35);
   overflow:hidden;
 }
-/* 边缘折射环：纯高光环，不再叠加第二层 backdrop-filter（省一层 GPU 模糊） */
-.nav-indicator::before{content:'';position:absolute;inset:0;padding:9px;border-radius:25px;pointer-events:none;z-index:1;
-  background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 45%,rgba(255,255,255,.20));
+/* 棱镜高光环：白边 + 青/粉掠射色散，2px 细环沿胶囊走一圈 */
+.nav-indicator::before{content:'';position:absolute;inset:0;padding:2px;border-radius:999px;pointer-events:none;z-index:1;
+  background:linear-gradient(150deg,rgba(255,255,255,.96) 0%,rgba(146,224,255,.55) 18%,rgba(255,255,255,.06) 46%,rgba(255,176,240,.45) 78%,rgba(255,255,255,.82) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.85;
-  box-shadow:inset 0 0 12px rgba(255,255,255,.38)}
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.95}
+/* 镜头式 bloom：顶部主高光 + 底部反弹光，让滑块像鼓起来的液滴 */
+.nav-indicator::after{content:'';position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(58% 42% at 30% 10%,rgba(255,255,255,.86),rgba(255,255,255,0) 64%),
+    radial-gradient(46% 32% at 72% 94%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%),
+    radial-gradient(70% 55% at 50% 50%,rgba(255,255,255,.10),rgba(255,255,255,0) 70%)}
 /* 玻璃流动高光已整体移除：循环扫过的反光条会在卡片/Dock 上形成一条生硬的长方形横条，浅深色都难看 */
 /* 果冻挤压回弹：切换 Tab 时 squash & stretch，Q弹果冻感 */
 .nav-indicator.jelly{animation:jellySquish .62s var(--spring-smooth)}
@@ -250,19 +257,21 @@ body.dk .bottom-nav::before{background:radial-gradient(120px 78px at var(--lx,50
 }
 /* 拖拽时：玻璃增强 + 压扁果冻 */
 .nav-indicator.dragging{transition:none;cursor:grabbing;animation:none;
-  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
-  background:linear-gradient(165deg,rgba(255,255,255,.62),rgba(255,255,255,.32));
+  backdrop-filter:blur(14px) saturate(190%) brightness(1.1);-webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.1);
+  background:linear-gradient(165deg,rgba(255,255,255,.46),rgba(255,255,255,.20));
   box-shadow:
-    0 10px 26px rgba(60,60,90,.22),
+    0 12px 28px rgba(60,60,90,.24),
     inset 0 1px 0 rgba(255,255,255,1),
-    inset 0 -2px 5px rgba(98,89,214,.10);
+    inset 0 -2px 6px rgba(98,89,214,.12);
 }
 /* —— 玻璃块（Dock 内的可拖拽指示器）不单独挂折射：
       它始终浮在 Dock 内、拖动时每帧都在动，重复采样只会白白吃掉帧预算。
       折射由 Dock 整体承担（见「液态玻璃 v3」），玻璃块的层次由高光与描边表达 —— */
-body.dk .nav-indicator{background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(226,214,255,.20) 55%,rgba(255,255,255,.26));border-color:rgba(255,255,255,.34);
-  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.46),inset 0 -3px 9px rgba(167,139,250,.26)}
-body.dk .nav-indicator::before{box-shadow:inset 0 0 12px rgba(255,255,255,.25)}
+body.dk .nav-indicator{background:linear-gradient(168deg,rgba(255,255,255,.26),rgba(226,214,255,.12) 45%,rgba(255,255,255,.22));border-color:rgba(255,255,255,.42);
+  box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -3px 8px rgba(167,139,250,.22),inset 2px 0 6px rgba(146,224,255,.18),inset -2px 0 6px rgba(255,176,240,.16)}
+body.dk .nav-indicator::after{background:
+  radial-gradient(58% 42% at 30% 10%,rgba(255,255,255,.42),rgba(255,255,255,0) 64%),
+  radial-gradient(46% 32% at 72% 94%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%)}
 .bottom-nav .nav-item{position:relative;z-index:1}
 @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-3px)}70%{transform:translateY(1px)}}
 
@@ -395,7 +404,7 @@ body.dk .type-toggle .tt-slider{background:#3C3C49;border-color:rgba(255,255,255
 .type-toggle .tt-slider.jelly{animation:ttSquish .55s var(--spring-smooth)}
 @keyframes ttSquish{0%{scale:1 1}30%{scale:1.12 .84}60%{scale:.94 1.07}100%{scale:1 1}}
 /* 今日收支摘要：iOS 译文式卡片——小标签 + 大数字，去掉紫色玻璃底，让数字成为主角 */
-.today-summary{display:flex;align-items:center;justify-content:space-around;background:var(--card);border:1px solid var(--border);border-radius:26px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.today-summary{display:flex;align-items:center;justify-content:space-around;background:var(--card);border:1px solid var(--border);border-radius:28px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .ts-item{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
 .ts-label{font-size:11.5px;font-weight:600;color:var(--t3);letter-spacing:.3px}
 .ts-value{font-size:20px;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
@@ -408,7 +417,7 @@ body.dk .ts-income{color:#32D74B}
 .type-toggle button{position:relative;z-index:1;flex:1;padding:10px;border:none;border-radius:calc(var(--r) - 2px);font-size:15px;font-weight:600;background:transparent;color:var(--t2);cursor:pointer;transition:color .3s var(--spring-bounce);touch-action:none}
 .type-toggle button.active{background:transparent;color:var(--p);box-shadow:none}
 
-.budget-reminder{font-size:12px;color:var(--t2);text-align:center;padding:6px 12px;background:var(--glass-bg);border-radius:16px;margin-bottom:8px;border:1px solid var(--glass-border);animation:fadeIn .3s var(--spring-soft);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.budget-reminder{font-size:12px;color:var(--t2);text-align:center;padding:6px 12px;background:var(--glass-bg);border-radius:18px;margin-bottom:8px;border:1px solid var(--glass-border);animation:fadeIn .3s var(--spring-soft);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .budget-reminder.warn{color:var(--red);background:rgba(255,59,48,.08)}
 .budget-reminder.good{color:var(--green);background:rgba(52,199,89,.08)}
 .amount-input-wrap{display:flex;align-items:center;justify-content:center;padding:16px 0 10px;margin-bottom:4px;transition:transform .3s var(--spring-soft)}
@@ -424,11 +433,11 @@ body.dk .ts-income{color:#32D74B}
 body.dk .amount-input-wrap input::placeholder{color:#48484C}
 
 .quick-amounts{display:flex;gap:8px;margin-bottom:18px}
-.quick-amounts button{flex:1;padding:9px 4px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:13.5px;font-weight:600;color:var(--text);transition:all .2s;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.quick-amounts button{flex:1;padding:9px 4px;background:var(--card);border:1px solid var(--border);border-radius:22px;font-size:13.5px;font-weight:600;color:var(--text);transition:all .2s;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .quick-amounts button:active{background:var(--p);color:#fff;border-color:var(--p);transform:scale(.96)}
 
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
-.cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:24px;background:var(--card);border:1px solid var(--border);transition:all .35s var(--spring-bounce);cursor:pointer;animation:catIn .35s var(--spring-soft) both;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:26px;background:var(--card);border:1px solid var(--border);transition:all .35s var(--spring-bounce);cursor:pointer;animation:catIn .35s var(--spring-soft) both;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 /* 图标落在分类色圆盘上：与账单行图标同一视觉语言，整页分类一眼可辨 */
 .cat-disc{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
 .cat-item .cat-emoji{font-size:23px;line-height:1;transition:transform .35s var(--spring-bounce)}
@@ -466,11 +475,11 @@ body.dk .cat-add{border-color:var(--t3)}
 .rec-extra-head::after{background:linear-gradient(90deg,var(--border),transparent)}
 .rec-extra-head span{font-size:11px;letter-spacing:1.2px;white-space:nowrap;opacity:.9}
 .row label{font-size:14px;color:var(--t2);white-space:nowrap;min-width:40px}
-.row input[type="date"],.row input[type="time"],.row input[type="text"]{flex:1;padding:11px 12px;background:var(--card);border-radius:20px;font-size:15px;color:var(--text);border:1px solid var(--border);font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.row input[type="date"],.row input[type="time"],.row input[type="text"]{flex:1;padding:11px 12px;background:var(--card);border-radius:22px;font-size:15px;color:var(--text);border:1px solid var(--border);font-family:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .row input[type="date"]:focus,.row input[type="time"]:focus,.row input[type="text"]:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.10)}
 .row input[type="date"],.row input[type="time"]{color-scheme:light}body.dk .row input[type="date"],body.dk .row input[type="time"]{color-scheme:dark}
 .row input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(var(--inv,0));opacity:.6}body.dk .row input[type="time"]{--inv:1}
-.backfill-bar{display:none;align-items:center;justify-content:space-between;width:100%;padding:8px 12px;background:linear-gradient(135deg,#fff3cd,#ffe0b2);border-radius:16px;margin:10px 0;animation:fadeIn .25s var(--spring-soft)}
+.backfill-bar{display:none;align-items:center;justify-content:space-between;width:100%;padding:8px 12px;background:linear-gradient(135deg,#fff3cd,#ffe0b2);border-radius:18px;margin:10px 0;animation:fadeIn .25s var(--spring-soft)}
 body.dk .backfill-bar{background:linear-gradient(135deg,#4a3800,#5c3d00)}
 .backfill-label{font-size:12px;color:#856404;font-weight:600}
 body.dk .backfill-label{color:#ffc107}
@@ -479,7 +488,7 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 .backfill-btn:active{transform:scale(.95)}
 
 .mood-selector{display:flex;gap:8px;margin-bottom:18px}
-.mood-selector button{flex:1;padding:10px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:13.5px;color:var(--t2);transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.mood-selector button{flex:1;padding:10px;border-radius:22px;background:var(--card);border:1px solid var(--border);font-size:13.5px;color:var(--t2);transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .mood-selector button.active{border-color:var(--p);color:var(--p);background:var(--glass-bg-strong);font-weight:600}
 .mood-selector button:active{transform:scale(.96)}
 
@@ -506,7 +515,7 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 /* 注意：这里不能加 will-change——列表上千行时每行一个 emoji 会生成上千个合成层，滚动显存暴涨；
    contain-intrinsic-size 按「内容盒」算：45 + 24 padding + 2 border = 71px，和真实行高一致，
    跳过渲染的行不会把滚动条撑歪（曾试过 66 → 实际 92px，滚动几何会跳） */
-.bill-item .bill-emoji{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:16px;flex-shrink:0;transition:transform var(--t-fast) var(--spring-bounce)}
+.bill-item .bill-emoji{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:18px;flex-shrink:0;transition:transform var(--t-fast) var(--spring-bounce)}
 /* 深色：分类底色是浅色系，直接铺在深背景上会刺眼，压一点亮度与饱和度融入暗色 */
 body.dk .bill-item .bill-emoji{filter:brightness(.82) saturate(.85)}
 body.dk .cat-item{background:var(--card)}
@@ -642,7 +651,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 #statsWidgets.grid-view .widget-add-btn{min-height:120px;padding:0;margin:0}
 /* 组件管理弹窗 */
 .widget-mgr-list{display:flex;flex-direction:column;gap:8px}
-.widget-mgr-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,.65);border:1px solid rgba(98,89,214,.14);border-radius:22px;box-shadow:0 1px 4px rgba(60,60,90,.06)}
+.widget-mgr-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,.65);border:1px solid rgba(98,89,214,.14);border-radius:24px;box-shadow:0 1px 4px rgba(60,60,90,.06)}
 .widget-mgr-item .wm-name{font-size:14px;font-weight:600}
 .widget-mgr-item .wm-desc{font-size:11px;color:var(--t3);margin-top:2px}
 .wm-switch{width:44px;height:24px;border-radius:12px;background:rgba(120,120,128,.22);border:1px solid rgba(120,120,128,.18);position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
@@ -650,7 +659,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 .wm-switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s var(--spring-bounce)}
 .wm-switch.on::after{transform:translateX(20px)}
 
-.insight-card{padding:12px 14px;border-radius:18px;margin-bottom:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px;background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--p);box-shadow:var(--glass-inset-top);animation:staggerFadeUp .4s var(--spring-entrance) both}
+.insight-card{padding:12px 14px;border-radius:20px;margin-bottom:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px;background:var(--glass-bg);border:1px solid var(--glass-border);border-left:3px solid var(--p);box-shadow:var(--glass-inset-top);animation:staggerFadeUp .4s var(--spring-entrance) both}
 .insight-card .insight-icon{font-size:18px;flex-shrink:0;margin-top:1px}
 .insight-card .insight-text{color:var(--text);line-height:1.5}
 .insight-card.warn{border-left-color:var(--orange)}
@@ -747,7 +756,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 .ai-entry .ai-sub{font-size:12px;opacity:.85;margin-top:1px}
 .ai-entry .ai-arrow{width:26px;height:26px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.30);display:flex;align-items:center;justify-content:center;font-size:17px;opacity:.95}
 /* 报告里的数据小卡：统一玻璃底 + 上下内高光 */
-.ai-tile{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:18px;padding:10px;text-align:center;box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
+.ai-tile{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:20px;padding:10px;text-align:center;box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
 
 /* ===== AI 悬浮球=====
    常驻的一颗液态玻璃球，点开是端侧 AI 功能中枢。
@@ -907,7 +916,7 @@ body.lg-sdf .ai-orb.dragging{border-radius:50% 47% 50% 53% / 53% 50% 47% 50%}
 .ai-hub-live{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;
   background:rgba(52,199,89,.24);border:1px solid rgba(120,230,160,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 .ai-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.ai-hub-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;text-align:left;
+.ai-hub-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:20px;text-align:left;
   font-family:inherit;color:var(--text);cursor:pointer;
   background:var(--glass-bg);border:1px solid var(--glass-border);
   box-shadow:var(--glass-inset-top),var(--glass-inset-bottom);
@@ -960,7 +969,7 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
   background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text);transition:transform .16s var(--spring-bounce),background .2s}
 .lab-pct.on{background:linear-gradient(135deg,#6259D6,#8578E6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(98,89,214,.28)}
 .lab-pct:active{transform:scale(.95)}
-.lab-card{margin-top:12px;padding:14px;border-radius:20px;
+.lab-card{margin-top:12px;padding:14px;border-radius:22px;
   background:linear-gradient(135deg,rgba(98,89,214,.12),rgba(139,123,232,.05));border:1px solid rgba(98,89,214,.20)}
 .lab-card .lc-k{font-size:11.5px;color:var(--t2);line-height:1.5}
 .lab-card .lc-big{font-size:27px;font-weight:800;letter-spacing:-.6px;color:var(--p);font-variant-numeric:tabular-nums;line-height:1.18;margin-top:2px}
@@ -989,7 +998,7 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .mc-result .err{color:var(--red);font-weight:700}
 
 .achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
-.ach-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:24px;background:var(--glass-bg);border:1px solid var(--glass-border);text-align:center;transition:all .2s var(--spring-bounce)}
+.ach-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:26px;background:var(--glass-bg);border:1px solid var(--glass-border);text-align:center;transition:all .2s var(--spring-bounce)}
 .ach-item:not(.locked){background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(140,132,214,.05));border:1px solid rgba(98,89,214,.15)}
 .ach-item .ach-icon{font-size:26px}
 .ach-item .ach-name{font-size:10px;color:var(--t2);line-height:1.2}
@@ -1079,16 +1088,16 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .modal-overlay.tall .modal{max-height:90vh}
 /* 矮屏（如 320×700）：84vh 仍放不下欢迎页，直接贴满可用高度 */
 @media(max-height:760px){.modal-overlay.tall .modal{max-height:calc(100vh - 18px)}}
-.modal{position:relative;background:rgba(255,255,255,.86);backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:0;width:min(330px,86vw);max-height:70vh;display:flex;flex-direction:column;min-height:0;box-shadow:0 24px 64px rgba(30,30,60,.28),var(--glass-inset-top),var(--glass-contact);animation:scaleIn var(--t-normal) var(--spring-overshoot);overflow:hidden}
-.modal::before{content:'';position:absolute;inset:0;padding:16px;border-radius:30px;pointer-events:none;z-index:0;
+.modal{position:relative;background:rgba(255,255,255,.86);backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);border:1px solid rgba(255,255,255,.9);border-radius:32px;padding:0;width:min(330px,86vw);max-height:70vh;display:flex;flex-direction:column;min-height:0;box-shadow:0 24px 64px rgba(30,30,60,.28),var(--glass-inset-top),var(--glass-contact);animation:scaleIn var(--t-normal) var(--spring-overshoot);overflow:hidden}
+.modal::before{content:'';position:absolute;inset:0;padding:16px;border-radius:32px;pointer-events:none;z-index:0;
   background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,255,255,.06) 45%,rgba(255,255,255,.40));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
-.modal::after{content:'';position:absolute;inset:0;border-radius:30px;pointer-events:none;z-index:0;
+.modal::after{content:'';position:absolute;inset:0;border-radius:32px;pointer-events:none;z-index:0;
   background:linear-gradient(135deg,var(--glass-highlight) 0%,rgba(255,255,255,.12) 24%,transparent 52%);opacity:.7}
 .modal>*{position:relative;z-index:1}
 body.dk .modal{background:rgba(30,30,38,.82)}
-.modal-overlay.sheet .modal{width:100%;max-width:480px;border-radius:32px 32px 0 0;max-height:85vh;animation:slideUp var(--t-normal) var(--spring-modal)}
+.modal-overlay.sheet .modal{width:100%;max-width:480px;border-radius:34px 34px 0 0;max-height:85vh;animation:slideUp var(--t-normal) var(--spring-modal)}
 /* 裁切弹窗彻底关掉全屏毛玻璃：backdrop-filter:blur(6px) 在 Android WebView 上是 GPU 合成层
    里最贵的操作之一——1080×1920 全屏做 6px 高斯卷积，裁切时 pointermove 每帧重合成一次，
    骁龙旗舰也掉成 10fps。裁切本身有纯黑舞台遮罩，视觉完全够 */
@@ -1223,20 +1232,20 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .top-bar .photo-btn{padding:0 8px}
   .photo-label{display:none}
   .page{padding:8px 11px 84px}
-  .card{padding:13px;border-radius:22px}
+  .card{padding:13px;border-radius:24px}
   .card2{padding:12px}
-  .quick-strip{padding:10px;border-radius:24px}
+  .quick-strip{padding:10px;border-radius:26px}
   .qs-grid{gap:7px}
-  .qs-chip{min-height:48px;padding:9px;font-size:12.5px;border-radius:18px}
+  .qs-chip{min-height:48px;padding:9px;font-size:12.5px;border-radius:20px}
   .qs-amt{font-size:11px}
   .quick-amounts{gap:6px}
   .quick-amounts button{padding:8px 2px;font-size:12.5px}
-  .today-summary{padding:11px 8px;border-radius:22px}
+  .today-summary{padding:11px 8px;border-radius:24px}
   .ts-value{font-size:19px}
   .ts-label{font-size:11px}
   .amount-input-wrap input{font-size:30px;width:132px}
   .cat-grid{grid-template-columns:repeat(4,1fr);gap:5px}
-  .cat-item{padding:6px 1px;gap:4px;border-radius:22px}
+  .cat-item{padding:6px 1px;gap:4px;border-radius:24px}
   .cat-disc{width:32px;height:32px}
   .cat-item .cat-emoji{font-size:18px}
   .bill-item{padding:10px;gap:8px}
@@ -1249,7 +1258,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .bottom-nav{width:calc(100% - 16px);padding:5px}
   .bottom-nav .nav-item{font-size:10px}
   .bottom-nav .nav-item .nav-icon{font-size:19px}
-  .modal{width:94vw;border-radius:24px}
+  .modal{width:94vw;border-radius:26px}
   .modal-overlay{padding:16px}
   .coin-clock{padding:10px 12px;gap:9px}
   .coin-clock-face{width:44px;height:44px}
@@ -1303,7 +1312,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 .star-wrap{display:flex;justify-content:center}
 .star-meta{text-align:center;font-size:11px;color:rgba(205,214,240,.6);margin-top:8px;letter-spacing:.5px}
 /* 碎银时钟：记账页顶部小彩蛋 */
-.coin-clock{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:26px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.coin-clock{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:28px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
 .coin-clock::before{content:'';position:absolute;right:-30px;top:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(255,215,0,.1),transparent 70%);pointer-events:none}
 .coin-clock-face{position:relative;width:50px;height:50px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--p),0 2px 10px rgba(98,89,214,.2);flex-shrink:0}
 .coin-clock-hand{position:absolute;left:50%;bottom:50%;width:2px;border-radius:1px;transform-origin:bottom center;background:var(--p)}
@@ -1456,7 +1465,6 @@ body.lg .section-title::after{
     rgba(255,176,240,.34) 76%,
     rgba(255,255,255,.52) 100%);
 }
-body.lg .nav-indicator::before,
 body.lg .modal::before{
   opacity:var(--lg-rim);
   background:linear-gradient(150deg,
@@ -1466,9 +1474,18 @@ body.lg .modal::before{
     rgba(255,176,240,.36) 78%,
     rgba(255,255,255,.55) 100%);
 }
+body.lg .nav-indicator::before{opacity:.95;
+  background:linear-gradient(150deg,
+    rgba(255,255,255,.96) 0%,
+    rgba(146,224,255,.55) 18%,
+    rgba(255,255,255,.06) 46%,
+    rgba(255,176,240,.45) 78%,
+    rgba(255,255,255,.82) 100%);
+}
 body.dk.lg .card::after,body.dk.lg .card2::after,body.dk.lg .section-title::after,
-body.dk.lg .nav-indicator::before,body.dk.lg .modal::before{
+body.dk.lg .modal::before{
   opacity:calc(var(--lg-rim) * .62)}
+body.dk.lg .nav-indicator::before{opacity:.8}
 /* 章节条只留极淡的一条内高光线（不再套边缘环）：
    细长条一旦围一圈渐变环，就会被看成一个"矩形描边框"，和 Dock 同一个问题 */
 body.lg .section-title::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;z-index:0;
@@ -1518,7 +1535,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
   .bottom-nav{max-width:calc(100% - 32px)}
 }
 /* ===== 快捷记账条：常记开销宽卡双列，一眼可见、一按即记 ===== */
-.quick-strip{position:relative;margin:16px 0 12px;padding:12px;border-radius:26px;overflow:hidden;
+.quick-strip{position:relative;margin:16px 0 12px;padding:12px;border-radius:28px;overflow:hidden;
   background:var(--glass-bg);border:1px solid var(--glass-border);
   backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow),var(--glass-inset-top)}
@@ -1536,7 +1553,7 @@ body.dk .quick-strip::after{opacity:calc(var(--lg-rim) * .45)}
 .qs-manage{flex-shrink:0;font-family:inherit;font-size:11px;font-weight:600;color:var(--p);padding:4px 10px;border-radius:999px;border:1px solid rgba(98,89,214,.28);background:rgba(98,89,214,.08);transition:transform .12s var(--spring-smooth)}
 .qs-manage:active{transform:scale(.93)}
 .qs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.qs-chip{display:flex;align-items:center;gap:7px;min-width:0;min-height:54px;padding:12px;border-radius:20px;
+.qs-chip{display:flex;align-items:center;gap:7px;min-width:0;min-height:54px;padding:12px;border-radius:22px;
   border:1.5px solid rgba(98,89,214,.26);background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(98,89,214,.10));
   color:var(--text);font-family:inherit;font-size:13.5px;font-weight:650;text-align:left;
   box-shadow:0 2px 8px rgba(88,80,190,.07),inset 0 1px 0 rgba(255,255,255,.9);
@@ -1549,7 +1566,7 @@ body.dk .quick-strip::after{opacity:calc(var(--lg-rim) * .45)}
 .qs-chip.income .qs-amt{color:var(--green)}
 .qs-chip.qs-hit{background:var(--p);border-color:var(--p);color:#fff;transform:scale(1.04);box-shadow:0 8px 20px rgba(98,89,214,.35)}
 .qs-chip.qs-hit .qs-amt{color:#fff}
-.qs-add{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:20px;
+.qs-add{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:22px;
   border:1.5px dashed var(--glass-border-strong);background:rgba(255,255,255,.4);color:var(--t2);font-family:inherit;font-size:13px;font-weight:600;transition:transform .12s var(--spring-smooth),background .2s}
 .qs-add:active{transform:scale(.97);background:rgba(98,89,214,.09)}
 .qs-empty-hint{grid-column:1/-1;font-size:11.5px;color:var(--t3);line-height:1.6;text-align:center;padding:1px 4px 0}
@@ -1658,8 +1675,8 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
    corner-shape 在 Chromium 139+ 生效；不支持的设备自动保持普通圆角，布局与性能均无副作用。
    圆形元素（头像、圆形按钮）不参与，避免 50% 半径被改写。 */
 @supports (corner-shape:squircle){
-  .card,.card2,.bottom-nav,.bottom-nav::before,.bottom-nav::after,
-  .nav-indicator,.nav-indicator::before,.quick-strip,.coin-clock,
+  /* Dock 胶囊与滑块是满圆角胶囊（999px），两端保持真实半圆，不套超椭圆 */
+  .card,.card2,.quick-strip,.coin-clock,
   .mood-selector button,.row input,.qs-chip,.qs-add,
   .type-toggle,.type-toggle .tt-slider,.type-toggle button,
   .btn-primary,.quick-amounts button,.cat-item,.today-summary,.profile-card,
@@ -10716,7 +10733,8 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
      注意这里的模糊比普通毛玻璃轻得多（4~10px）：玻璃后景要是糊成一团，
      折射扭曲就没有可辨认的纹理，只剩下"半透明卡片"——那就退回毛玻璃了。 */
   var TARGETS=[
-    {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)'},
+    /* Dock 是满圆角胶囊（999px），用真正的胶囊 SDF，两端折射带贴合半圆端头 */
+    {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)', capsule:1},
     {sel:'.modal',      bf:'blur(10px) saturate(126%)', wait:1},
     {sel:'.toast',      bf:'blur(8px) saturate(130%)',  wait:1},
     /* AI 悬浮球也走同一套 SDF——56px 圆形小面积，真实透镜折射开销极低；
@@ -10744,12 +10762,30 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
     var W=Math.max(24,Math.round(w*k)), H=Math.max(24,Math.round(h*k));
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     var cx=cv.getContext('2d'), im=cx.createImageData(W,H), d=im.data;
-    var N=shapeN||TUNE.n, hw=w/2, hh=h/2;
+    var capsule=shapeN==='cap'&&w>=h;
+    var N=capsule?2:(shapeN||TUNE.n), hw=w/2, hh=h/2;
     var band=Math.min(TUNE.bandMax, Math.min(hw,hh)*TUNE.bandK);
+    var capR=Math.min(hw,hh), capC=hw-capR;          // 胶囊：两端半圆半径与圆心偏移
     for(var y=0;y<H;y++){
       var ny=((y+.5)-H/2)/(H/2), ay=Math.abs(ny), ayN=Math.pow(ay,N);
       for(var x=0;x<W;x++){
         var nx=((x+.5)-W/2)/(W/2), ax=Math.abs(nx);
+        if(capsule){
+          // 精确胶囊 SDF：内部 dist<0；法线指向外侧，边界与带内缘位移量都归零
+          var px=nx*hw, py=ny*hh, dxc=Math.max(0, Math.abs(px)-capC);
+          var dist, ngx, ngy;
+          if(dxc>0){
+            var len=Math.sqrt(dxc*dxc+py*py)||1;
+            dist=len-capR; ngx=(px<0?-1:1)*dxc/len; ngy=py/len;
+          }else{
+            dist=Math.abs(py)-capR; ngx=0; ngy=py<0?-1:1;
+          }
+          var i0=(y*W+x)*4;
+          if(dist>=0){ d[i0]=128; d[i0+1]=128; d[i0+2]=128; d[i0+3]=255; continue; }
+          var u0=Math.min(1,-dist/band), t0=4*u0*(1-u0);
+          d[i0]=128+ngx*t0*63.5; d[i0+1]=128+ngy*t0*63.5; d[i0+2]=128; d[i0+3]=255;
+          continue;
+        }
         var q=Math.pow(ax,N)+ayN;
         var f=Math.pow(q,1/N)-1, i=(y*W+x)*4;
         if(f>=0){ d[i]=128; d[i+1]=128; d[i+2]=128; d[i+3]=255; continue; }
@@ -10861,12 +10897,13 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
     if(!on)return;
     for(var i=0;i<TARGETS.length;i++){
       var t=TARGETS[i], ns=document.querySelectorAll(t.sel);
+      var shp=t.capsule?'cap':(t.n||0);
       for(var j=0;j<ns.length;j++){
         var el=ns[j];
         // 尺寸变了（旋转、320 小屏、悬浮球缩放）必须重建滤镜，否则位移图与元素错位
         if(el.__lgSdf){
           var ew=el.offsetWidth|0, eh=el.offsetHeight|0;
-          if(el.__lgSdf.w===ew&&el.__lgSdf.h===eh&&el.__lgSdf.n===(t.n||0))continue;
+          if(el.__lgSdf.w===ew&&el.__lgSdf.h===eh&&el.__lgSdf.n===shp)continue;
         }
         // 带 wait 标记的浮层（弹层/toast）有入场缩放/弹跳动画，动画期间挂滤镜会连做
         // 十几帧全屏重采样 → 卡一下。等它落定再挂，尺寸也才是最终尺寸。
@@ -10874,11 +10911,11 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
           if(el.offsetWidth<60||el.offsetHeight<26)continue;
           if(!el.__lgWait){
             el.__lgWait=1;
-            (function(e,bf,n){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,bf,n); },420); })(el,t.bf,t.n);
+            (function(e,bf,n){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,bf,n); },420); })(el,t.bf,shp);
           }
           continue;
         }
-        attach(el,t.bf,t.n);
+        attach(el,t.bf,shp);
       }
     }
   }
