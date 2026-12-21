@@ -20,7 +20,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（10,987 行、656,406 字节，约 641KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
+主程序为单文件 `index.html`（10,988 行、656,550 字节，约 641KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -240,7 +240,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.15 版本命名体系
 
-对外只保留「里程碑 + 语义版本」两层：**v5.0 国赛参赛版（当前）**、**v4.0 国赛初版 / 省赛版（历史）**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 77），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
+对外只保留「里程碑 + 语义版本」两层：**v5.0 国赛参赛版（当前）**、**v4.0 省赛参赛版（历史）**，更早版本按 vX.Y 排列；`versionCode` 只作为 Android 覆盖安装的技术序号（当前 77），不进入产品叙事。README、CHANGELOG、技术文档、Release 标题与附件名使用同一套命名，源码内不再保留构建编号。
 
 ### 4.16 澎湃式顶栏：渐变玻璃与渐进模糊（versionCode 68 引入）
 
@@ -278,7 +278,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 | --- | --- | --- |
 | v3.0（versionCode 38） | 旧证书 `CB6BB4B1…` | 旧证书，无轮换 |
 | v4.0（versionCode 59） | 新证书 `ED44641C…` | 新证书，无轮换（历史包） |
-| v5.0（versionCode 77） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
+| v5.0（versionCode 78） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
 
 - v5.0 由 `apksigner` 以「旧 keystore 签 v1/v2 → 新 keystore 签 v3 + lineage」的方式轮换：Android 9+（API 28+）走 v3 并校验 `signing-lineage.bin` 的证明，Android 8 及以下走 v1/v2 的旧证书；
 - 因此 **v3.0 → v5.0 全部 Android 版本可直接覆盖**；**v4.0 → v5.0 在 Android 9+ 可直接覆盖，Android 8 及以下需备份后卸载重装**；**v3.0 → v4.0 的历史包会提示签名不一致**（v4.0 未带轮换证明），应直接从 v3.0 升级到 v5.0；
@@ -288,7 +288,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 5.1 意图控制策略
 
-赛道评审关注「你如何设计上下文和 Prompt」。本项目固定使用四层上下文与五段式 Prompt：
+本项目固定使用四层上下文与五段式 Prompt：
 
 | 层 | 内容 | 作用 |
 | --- | --- | --- |
@@ -352,21 +352,21 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='77'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='78'
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum   # 619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致
 ```
 
-### 6.5 评审 10 分钟复现路径
+### 6.5 10 分钟复现路径
 
 | 分钟 | 动作 | 期望 |
 | --- | --- | --- |
 | 0–1 | `git clone` 仓库 | 源码、文档、截图、字幕齐全 |
 | 1–3 | `python3 -m http.server 8080`，打开 `app.html` | 载入演示账本，四页可横滑 |
-| 3–5 | 打开 `09-intro.html` | 首屏三图直接显示、评分维度对照、23 张画廊 |
-| 5–7 | 安装 Release APK | versionCode 77，模型体检可自检 |
+| 3–5 | 打开 `09-intro.html` | 首屏三图直接显示、作品速览、23 张画廊 |
+| 5–7 | 安装 Release APK | versionCode 78，模型体检可自检 |
 | 7–10 | 校验包内页面与模型 SHA-256 | 与仓库/MD5 文档一致 |
 
 ## 7. 工程化考量

@@ -1505,7 +1505,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
   body.dk #app{box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 0 6px rgba(28,28,36,.92),0 0 0 7px rgba(160,152,240,.16),inset 0 0 0 1px rgba(255,255,255,.07)}
   .bottom-nav{max-width:calc(100% - 32px)}
 }
-/* ===== 快捷记账条：紧贴「记一笔」的宽卡双列，一眼可见、一按即记 ===== */
+/* ===== 快捷记账条：常记开销宽卡双列，一眼可见、一按即记 ===== */
 .quick-strip{position:relative;margin:16px 0 12px;padding:12px;border-radius:26px;overflow:hidden;
   background:var(--glass-bg);border:1px solid var(--glass-border);
   backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
@@ -1839,6 +1839,8 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
       </div>
       <div class="quick-amounts" id="quickAmounts"></div>
       <div class="cat-grid" id="catGrid"></div>
+      <!-- 记一笔：放在日期上方，选完分类就能提交，不用再滑到页面底部 -->
+      <button class="btn-primary" id="btnSubmit" onclick="App.submitRecord()" style="margin:14px 0 2px">记一笔</button>
       <div class="row">
         <label>日期</label>
         <input type="date" id="inputDate" max="">
@@ -1859,7 +1861,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
         <button data-mood="neutral" onclick="App.setMood('neutral')">😐 一般</button>
         <button data-mood="sad" onclick="App.setMood('sad')">😔 后悔</button>
       </div>
-      <!-- 快捷记账条：紧贴「记一笔」，宽卡双列，常记开销一眼可见、一按即记 -->
+      <!-- 快捷记账条：常记开销一眼可见，点一下即按当前日期记一笔 -->
       <div class="quick-strip" id="quickStrip">
         <div class="qs-head">
           <span class="qs-title">⚡ 快捷记账</span>
@@ -1868,7 +1870,6 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
         </div>
         <div class="qs-grid" id="qsScroll"></div>
       </div>
-      <button class="btn-primary" id="btnSubmit" onclick="App.submitRecord()">记一笔</button>
     </div>
 
     <!-- Page 2: Bills -->
@@ -4328,7 +4329,7 @@ const App={
       this.editId=null;
       document.getElementById('btnSubmit').textContent='记一笔';
     }else{
-      const record={id:'r_'+ts,amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime,ts};
+      const record={id:'r_'+ts+'_'+Math.random().toString(36).slice(2,6),amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime,ts};
       records.push(record);
       if(this.saveRecords(records)===false){
         records.pop();this._recs=null;this.renderRecordPage();this.updateTodaySummary();return;

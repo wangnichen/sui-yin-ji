@@ -1,38 +1,27 @@
 # 碎银记
 
-**v5.0 参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
+**v5.0 国赛参赛版** · MIT License · Android 8.0+ / 现代浏览器 · 零账号 · 零云端 · 零外部请求
 
-**v5.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
+一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
 
 **🏆 2026 年度全国大学生计算机应用能力与数字素养大赛暨第九届传智杯 · AI 创新应用挑战赛 B 组省赛三等奖**（证书编号 CZB10039G013701，指导教师 朱慧）
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
 
 > **作者**：三江学院 · 计算机科学与技术 · 大一在读。一个人写、一个人维护，数据只存在你的设备里。
 >
-> **作品介绍文档**：[在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [Markdown](docs/09-intro.md)（按 Vibe Coding 赛道要求与 5 项评分维度组织）
+> **作品介绍文档**：[在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [Markdown](docs/09-intro.md)
 
 ## 评审快速通道
 
 | 3 分钟看到什么 | 入口 |
 | --- | --- |
-| 在线作品介绍（赛道要求 + 评分维度 + 技术架构 + 对比 + FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
+| 在线作品介绍（功能、技术、截图、FAQ） | <https://wangnichen.github.io/sui-yin-ji/09-intro.html> |
 | 直接体验网页版（零安装，含演示账本） | <https://wangnichen.github.io/sui-yin-ji/app.html> |
 | 直接下载 APK（点击即下） | [SuiYinJi_v5.0.apk](https://github.com/wangnichen/sui-yin-ji/releases/latest/download/SuiYinJi_v5.0.apk) |
 | 安装 APK / 下载完整包 | [Release v5.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) |
 | 仓库主页 | <https://github.com/wangnichen/sui-yin-ji> |
 
 最快的评审路径：打开网页版 → 首次弹窗点「载入演示账本」→ 统计页「财务体检」→ 右下角 AI 中枢 → 我的 → 数据备份。全程不用注册、不用输入任何数据。网页版不含 470MB 端侧模型，记账、统计、预算、演示账本与财务体检全部可用。
-
-## 赛道要求对照（传智杯 Vibe Coding 赛道）
-
-| 官方要求 | 本作品对应材料 |
-| --- | --- |
-| 2.1 代码仓库 Public + 细粒度提交 | 137 次提交；`git log` 逐条说明改了什么、为什么；早期历史见 tag `1.0` / `2.0` / `2.2` / `2.5` |
-| 2.1 AI 对话历史（≥3 个核心迭代完整 Prompt 链） | [06-ai-log.md](docs/06-ai-log.md) 的「评审速查」直接列出迭代十六 / 十七 / 十八，含原始 Prompt、AI 输出、人工纠偏、验证 |
-| 2.2 复现性声明 + 10 分钟极速复现 | [07-reproduce.md](docs/07-reproduce.md) 开头的「10 分钟极速复现」+ 本文「10 分钟复现指南」；环境、依赖、环境变量模板齐全 |
-| 2.3 演示视频 5–8 分钟、AI 协同 ≥2 分钟 | [08-video.md](docs/08-video.md) + [05-script.md](docs/05-script.md) + [subtitle.srt](demo/subtitle.srt)（当前 5:00，AI 协同段 3:00–5:00） |
-| 2.3 技术文档 PDF ≤30 页 | [tech.pdf](docs/tech.pdf)（18 页，含意图控制策略、架构约束、可复现性论证） |
-| 评分五维 | 在线介绍页的「赛道评分维度对照」：过程 25 / 问题 25 / 创新 20 / 工程 15 / 体验 15，逐条对应证据 |
 
 ## 从 7 月 19 日 22:09 说起
 
@@ -50,13 +39,12 @@
 | 2026-10-13 | 重建 main 版本基线，开始细粒度提交 |
 | 2026-11-15 | v3.0：预算管家、本地快照、账单 CSV 导入 |
 | 2026-12-03 | v3.5 / v3.6：液态玻璃 v5/v6、AI 悬浮球与 AI 中枢 |
-| 2026-12-06 | v4.0：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
-| 2026-12-12 | v5.0：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
-| 2026-12-17 | v5.0：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
+| 2026-12-06 | v4.0 省赛参赛版：心愿冷静期、AA 分账、借还、文件备份、主动洞察 |
+| 2026-12-12 | v5.0 国赛参赛版：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
+| 2026-12-17 | v5.0 国赛参赛版：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
+| 2026-12-21 | v5.0 国赛参赛版：记一笔按钮移到日期上方，README 与介绍页精简 |
 
-137 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
-
-> **历史基线说明**：2026-07-19 的 `ff8a6be` 是初始提交；7–9 月历史保留在 tag `1.0` / `2.0` / `2.2` / `2.5`。10 月 13 日 `e274d6b` 以 v2.0 基线重建 main，之后每次功能或 AI 协同对应一次独立提交。`git log --all --graph --decorate` 可同时看到两段历史，不存在「一个 InitCommit 装下全部功能」。
+138 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -128,10 +116,10 @@
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
-| 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 按 Vibe Coding 赛道要求与 5 项评分维度组织：赛道对照、详情、亮点、AI 落地、关键技术、图片、获奖、原创说明 |
-| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 77，内置端侧模型，约 488MB |
+| 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 详情、亮点、AI 落地、关键技术、图片、获奖、原创说明 |
+| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 78，内置端侧模型，约 488MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
-| 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
+| 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
 | AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十八个完整迭代；开头「评审速查」含 3 条完整 Prompt 链（原始 Prompt / AI 输出 / 人工纠偏 / 验证） |
@@ -190,7 +178,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='77'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2      # 应显示 versionCode='78'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v5.0.apk assets/index.html | md5sum
@@ -272,7 +260,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 641KB、10,987 行）
+├─ 单文件前端 index.html（约 641KB、10,988 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）
@@ -300,13 +288,12 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 ## 版本历史
 
-版本号即里程碑：**v5.0 国赛参赛版（当前）**、**v4.0 历史版本（国赛初版 / 省赛版）**，更早的版本按 vX.Y 排列。
+版本号即里程碑：**v5.0 国赛参赛版（当前）**、**v4.0 省赛参赛版（历史）**，更早的版本按 vX.Y 排列。
 
 | 版本 | 阶段 | 主题 |
 | --- | --- | --- |
 | [v5.0](CHANGELOG.md#v5-0) | 国赛参赛版（当前发布） | Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
-| [v4.0（国赛初版）](CHANGELOG.md#v4-0-g) | 历史版本（已被 v5.0 取代） | 心愿冷静期、AA 分账、借还记录、连续记账打卡、悬浮球滚动让路 |
-| [v4.0（省赛）](CHANGELOG.md#v4-0-s) | 省赛参赛版 | AI 悬浮球与 AI 中枢、液态玻璃、参赛材料体系、订阅管家、月度战报 |
+| [v4.0 省赛参赛版](CHANGELOG.md#v4-0-s) | 历史版本 | AI 悬浮球与 AI 中枢、液态玻璃、订阅管家、月度战报、心愿冷静期、AA 分账、借还记录 |
 | [v3.6](CHANGELOG.md#v3-6) | AI 中枢 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达 |
 | [v3.5](CHANGELOG.md#v3-5) | 视觉体系 | 液态玻璃 v5/v6、大圆角体系、桌面悬浮屏、顶栏北京时间到秒 |
 | [v3.0](CHANGELOG.md#v3-0) | 稳定基线 | 预算管家、本地自动快照、端侧 AI 按需加载、账单 CSV 导入 |
