@@ -278,7 +278,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 | --- | --- | --- |
 | v3.0（versionCode 38） | 旧证书 `CB6BB4B1…` | 旧证书，无轮换 |
 | v4.0（versionCode 59） | 新证书 `ED44641C…` | 新证书，无轮换（历史包） |
-| v5.0（versionCode 81） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
+| v5.0（versionCode 82） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
 
 - v5.0 由 `apksigner` 以「旧 keystore 签 v1/v2 → 新 keystore 签 v3 + lineage」的方式轮换：Android 9+（API 28+）走 v3 并校验 `signing-lineage.bin` 的证明，Android 8 及以下走 v1/v2 的旧证书；
 - 因此 **v3.0 → v5.0 全部 Android 版本可直接覆盖**；**v4.0 → v5.0 在 Android 9+ 可直接覆盖，Android 8 及以下需备份后卸载重装**；**v3.0 → v4.0 的历史包会提示签名不一致**（v4.0 未带轮换证明），应直接从 v3.0 升级到 v5.0；
@@ -352,7 +352,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='81'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='82'
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum   # 619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
@@ -366,7 +366,7 @@ md5sum index.html                                       # 两行一致
 | 0–1 | `git clone` 仓库 | 源码、文档、截图、字幕齐全 |
 | 1–3 | `python3 -m http.server 8080`，打开 `app.html` | 载入演示账本，四页可横滑 |
 | 3–5 | 打开 `09-intro.html` | 首屏三图直接显示、作品速览、23 张画廊 |
-| 5–7 | 安装 Release APK | versionCode 81，模型体检可自检 |
+| 5–7 | 安装 Release APK | versionCode 82，模型体检可自检 |
 | 7–10 | 校验包内页面与模型 SHA-256 | 与仓库/MD5 文档一致 |
 
 ## 7. 工程化考量
