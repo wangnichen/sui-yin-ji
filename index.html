@@ -3783,7 +3783,7 @@ const App={
     '🌙 右上角月亮一键切深色',
     '📅 年度账单能看最费钱的月份'
   ],
-  _fi:0,_fiTimer:null,_fiBusy:false,_fiFx:0,_fiFront:null,_fiBack:null,
+  _fi:0,_fiTimer:null,_fiAnimTimer:null,_fiBusy:false,_fiFx:0,_fiFront:null,_fiBack:null,
   initFeatureTips(){
     const box=document.getElementById('tipTicker');
     if(!box||box._ftBound)return;
@@ -3814,10 +3814,19 @@ const App={
     if(this._fiTimer){clearInterval(this._fiTimer);this._fiTimer=null;}
   },
   featureTipNext(manual){
-    if(this._fiBusy)return;
+    if(!this._fiFront||!this._fiBack)return;
+    if(manual){this._featureTipStart();this.haptic('light');}
+    // 连点不丢：上一次切换还没收尾时，先把状态落定（入场层即当前层），
+    // 否则旧的 _fiBusy 会吞掉点击，快速连点时只剩按压缩放的「果冻」动画
+    if(this._fiAnimTimer){clearTimeout(this._fiAnimTimer);this._fiAnimTimer=null;}
+    if(this._fiBusy){
+      const busyA=this._fiFront,busyB=this._fiBack;
+      busyA.style.animation='none';busyA.style.opacity='0';busyA.style.zIndex='1';
+      busyB.style.animation='none';busyB.style.opacity='1';busyB.style.zIndex='1';
+      this._fiFront=busyB;this._fiBack=busyA;this._fiBusy=false;
+    }
     const A=this._fiFront,B=this._fiBack;
     if(!A||!B)return;
-    if(manual){this._featureTipStart();this.haptic('light');}
     this._fi=(this._fi+1)%this.FEATURE_TIPS.length;
     B.textContent=this.FEATURE_TIPS[this._fi];
     B.style.opacity='1';
@@ -3826,11 +3835,15 @@ const App={
     const fx=FX[this._fiFx%FX.length];this._fiFx++;
     const dur=340,ease='cubic-bezier(.22,.8,.3,1)';
     this._fiBusy=true;
+    // 清掉残留动画并强制回流，保证同一层在极快连点时也能重新触发关键帧
+    A.style.animation='none';B.style.animation='none';
+    void B.offsetWidth;
     B.style.zIndex='2';A.style.zIndex='1';
     B.style.animation=fx[0]+' '+dur+'ms '+ease+' both';
     A.style.animation=fx[1]+' '+dur+'ms '+ease+' both';
     const self=this;
-    setTimeout(function(){
+    this._fiAnimTimer=setTimeout(function(){
+      self._fiAnimTimer=null;
       A.style.animation='';A.style.opacity='0';A.style.zIndex='1';
       B.style.animation='';B.style.opacity='1';B.style.zIndex='1';
       self._fiFront=B;self._fiBack=A;self._fiBusy=false;
