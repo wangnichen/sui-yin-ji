@@ -609,7 +609,9 @@ body.dk #statsWidgets.grid-view .widget-box{
   display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;margin:2px 0;
 }
 /* 画布按宽等比缩放（height:auto 取自 bitmap 比例），避免小卡里被压扁/拉长 */
-#statsWidgets.grid-view .widget-box canvas{width:100%!important;height:auto!important;max-width:100%;max-height:160px}
+#statsWidgets.grid-view .widget-box canvas{width:100%!important;height:auto!important;max-width:100%}
+/* 饼图固定为正方形（最多 150px），不再被旧 max-height 截成椭圆 */
+#statsWidgets.grid-view .widget-box[data-widget="pie"] .chart-wrap canvas{width:min(100%,150px)!important;height:auto!important}
 
 /* 网格 mini-head */
 #statsWidgets.grid-view .widget-box .mini-head{font-size:11px;margin-bottom:2px;font-weight:600;flex-shrink:0}
@@ -685,7 +687,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 
 /* 网格画布容器 */
 #statsWidgets.grid-view .widget-box .card .star-wrap{display:flex;align-items:center;justify-content:center;min-height:80px}
-#statsWidgets.grid-view .widget-box .card canvas{max-width:100%;max-height:140px}
+#statsWidgets.grid-view .widget-box .card canvas{max-width:100%}
 
 /* 添加按钮在网格中 */
 #statsWidgets.grid-view .widget-add-btn{min-height:120px;padding:0;margin:0}
@@ -5396,7 +5398,15 @@ const App={
     }
 
     // Sort and merge small categories into "其他" (max 7)
-    let entries=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+    // 先按「展示分类」合并：历史/失效分类键回退到「其他」时只保留一块，图例不再出现多行「其他」
+    const merged={};
+    Object.entries(catTotals).forEach(([k,amt])=>{
+      const cat=this.getCatData(k);
+      const key=cat.k||k;
+      if(!merged[key])merged[key]={cat:cat,amt:0};
+      merged[key].amt+=amt;
+    });
+    let entries=Object.entries(merged).sort((a,b)=>b[1].amt-a[1].amt).map(([k,v])=>[k,v.amt]);
     // 饼图只讲分类构成：分母用「已分类支出合计」，未分类的钱不参与，环才不会留缺口
     const catTotal=entries.reduce((s,e)=>s+e[1],0);
     if(catTotal<=0){
@@ -5408,11 +5418,14 @@ const App={
       legendEl.innerHTML='';
       return;
     }
-    let otherAmt=0;
     if(entries.length>7){
       const top=entries.slice(0,6);
-      entries.slice(6).forEach(e=>otherAmt+=e[1]);
-      entries=top.concat([['_other',otherAmt]]);
+      const otherAmt=entries.slice(6).reduce((s,e)=>s+e[1],0);
+      // 前 6 名里已有「其他」就并入它，否则新增汇总块，避免出现两块「其他」
+      const oi=top.findIndex(e=>e[0]==='other');
+      if(oi>=0)top[oi][1]+=otherAmt;
+      else top.push(['_other',otherAmt]);
+      entries=top;
     }
 
     // Render legend immediately with stagger animation
@@ -5930,9 +5943,11 @@ const App={
     if(!canvas)return;
     const ctx=canvas.getContext('2d');
     const dpr=window.devicePixelRatio||1;
-    // 组件模式是窄卡：按小画布逻辑尺寸重绘，缩放后折线更清晰
+    // 组件模式是窄卡：按小画布逻辑尺寸重绘；列表模式按容器宽度出图，窄屏不再被裁窄压扁
     const compact=!!(canvas.closest('#statsWidgets')&&canvas.closest('#statsWidgets').classList.contains('grid-view'));
-    const w=compact?170:340,h=compact?80:120;
+    const wrap=canvas.parentElement;
+    const wrapW=wrap?Math.round(wrap.clientWidth):0;
+    const w=compact?170:(wrapW>=240?Math.min(340,wrapW-2):340),h=compact?80:120;
     canvas.width=w*dpr;canvas.height=h*dpr;
     canvas.style.width=w+'px';canvas.style.height=h+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -5989,9 +6004,11 @@ const App={
     if(!canvas)return;
     const ctx=canvas.getContext('2d');
     const dpr=window.devicePixelRatio||1;
-    // 组件模式窄卡：按小画布逻辑尺寸重绘并收紧星距，星点与连线缩放后仍清晰
+    // 组件模式窄卡：按小画布逻辑尺寸重绘并收紧星距；列表模式按容器宽度出图，窄屏不溢出
     const compact=!!(canvas.closest('#statsWidgets')&&canvas.closest('#statsWidgets').classList.contains('grid-view'));
-    const w=compact?170:340,h=compact?110:220;
+    const wrap=canvas.parentElement;
+    const cw=wrap?Math.round(wrap.clientWidth):0;
+    const w=compact?170:(cw>=240?Math.min(340,cw-2):340),h=compact?110:Math.round(w*220/340);
     canvas.width=w*dpr;canvas.height=h*dpr;
     canvas.style.width=w+'px';canvas.style.height=h+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -6001,7 +6018,15 @@ const App={
     const m=mstr(now);
     const mr=records.filter(r=>r.date.startsWith(m)&&r.type==='expense');
     const catT=this.sumByCat(mr);
-    const entries=Object.entries(catT).sort((a,b)=>b[1]-a[1]);
+    // 按展示分类合并：历史/失效分类键回退到「其他」时只亮一颗星，与饼图/排行口径一致
+    const merged={};
+    Object.entries(catT).forEach(([k,amt])=>{
+      const cat=this.getCatData(k);
+      const key=cat.k||k;
+      if(!merged[key])merged[key]={cat:cat,amt:0};
+      merged[key].amt+=amt;
+    });
+    const entries=Object.entries(merged).map(([k,v])=>[k,v.amt]).sort((a,b)=>b[1]-a[1]);
     if(entries.length===0){
       ctx.clearRect(0,0,w,h);
       ctx.fillStyle='rgba(205,214,240,.7)';ctx.font=(compact?10:12)+'px sans-serif';ctx.textAlign='center';
@@ -6011,12 +6036,13 @@ const App={
     }
     const maxA=entries[0][1];
     const cx=w/2,cy=h/2;
+    const sk=(!compact&&w<340)?w/340:1;
     const stars=entries.map((e,i)=>{
       const cat=this.getCatData(e[0]);
       const ratio=e[1]/maxA;
       const angle=(i/entries.length)*Math.PI*2+(e[0].charCodeAt(0)%7)*0.4;
-      const dist=compact?(16+ratio*20+(i%2)*5):(48+ratio*55+(i%2)*14);
-      return{x:cx+Math.cos(angle)*dist,y:cy+Math.sin(angle)*dist*0.72,r:compact?(1.5+ratio*3.6):(2+ratio*6.5),cat:cat.n,col:cat.c,amt:e[1],tw:Math.random()*Math.PI*2,ts:0.5+Math.random()*1.2};
+      const dist=(compact?(16+ratio*20+(i%2)*5):(48+ratio*55+(i%2)*14))*sk;
+      return{x:cx+Math.cos(angle)*dist,y:cy+Math.sin(angle)*dist*0.72,r:(compact?(1.5+ratio*3.6):(2+ratio*6.5))*sk,cat:cat.n,col:cat.c,amt:e[1],tw:Math.random()*Math.PI*2,ts:0.5+Math.random()*1.2};
     });
     const t=Math.min(stars.length,4);
     let frame=0;
@@ -6042,7 +6068,7 @@ const App={
         ctx.beginPath();ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2);ctx.fill();
         ctx.globalAlpha=1;
         ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1,s.r*tw),0,Math.PI*2);ctx.fill();
-        if(s.r>4&&!compact){ctx.fillStyle='rgba(205,214,240,.85)';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(s.cat,s.x,s.y-s.r-6);}
+        if(s.r>4*sk&&!compact){ctx.fillStyle='rgba(205,214,240,.85)';ctx.font=Math.max(8,Math.round(10*sk))+'px sans-serif';ctx.textAlign='center';ctx.fillText(s.cat,s.x,s.y-s.r-6);}
       });
       frame++;
       this._starRAF=requestAnimationFrame(render);
