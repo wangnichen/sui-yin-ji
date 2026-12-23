@@ -1088,8 +1088,17 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .dark-opt-desc{font-size:11px;color:var(--t3);margin-top:2px}
 .dark-opt-check{font-size:18px;color:var(--p);opacity:0;transition:opacity .2s}
 .dark-opt.active .dark-opt-check{opacity:1}
-.dark-time-row{display:flex;align-items:center;gap:8px;padding:0 16px 12px;font-size:13px;color:var(--t2)}
-.dark-time-row input{width:60px;padding:6px 8px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;font-size:14px;color:var(--text);text-align:center;-webkit-appearance:none}
+/* 定时深色时间选择：上下两行时间卡片（标签在左、时间在右），
+   给原生时间输入足够宽度，12/24 小时制与时钟图标都不再被截断 */
+.dark-time-row{display:flex;flex-direction:column;gap:8px;padding:8px 8px 2px;font-size:13px;color:var(--t2)}
+.dark-time-field{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:16px;transition:border-color .2s,box-shadow .2s}
+.dark-time-field:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(98,89,214,.14)}
+.dark-time-field .dtf-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--t2);letter-spacing:.2px;white-space:nowrap;pointer-events:none}
+.dark-time-field .dtf-ico{font-size:14px;line-height:1}
+.dark-time-row input[type="time"]{width:122px;min-width:122px;flex-shrink:0;padding:0;border:none;background:transparent;font-size:17px;font-weight:700;line-height:1.35;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;outline:none;-webkit-appearance:none;appearance:none}
+body.dk .dark-time-row input[type="time"]{color-scheme:dark}
+.dark-time-row input[type="time"]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;margin-left:3px}
+.dark-time-hint{text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:6px 14px 2px}
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .3s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .switch.on::after{left:22px}
 
@@ -3919,7 +3928,7 @@ const App={
     const label=document.getElementById('darkModeLabel');
     if(!label)return;
     if(s.darkMode==='auto'){
-      label.textContent=s.darkAutoFrom&&s.darkAutoTo?s.darkAutoFrom+'~'+s.darkAutoTo:'自动';
+      label.textContent=s.darkAutoFrom&&s.darkAutoTo?s.darkAutoFrom+'→'+s.darkAutoTo:'自动';
     }else if(s.darkMode==='follow'){
       label.textContent='跟随系统';
     }else{
@@ -3938,8 +3947,9 @@ const App={
     html+='<span class="dark-opt-icon">🌙</span><div class="dark-opt-info"><div class="dark-opt-title">深色模式</div><div class="dark-opt-desc">始终使用深色主题</div></div><span class="dark-opt-check">✓</span></div>';
     html+='<div class="dark-opt'+(mode==='follow'?' active':'')+'" onclick="App.setDarkMode(\'follow\',null)">';
     html+='<span class="dark-opt-icon">📱</span><div class="dark-opt-info"><div class="dark-opt-title">跟随系统</div><div class="dark-opt-desc">自动跟随系统深色模式设置</div></div><span class="dark-opt-check">✓</span></div>';
+    const autoDesc=(s.darkAutoFrom&&s.darkAutoTo)?('当前 '+s.darkAutoFrom+' → '+s.darkAutoTo+'，点击调整'):'自定义时间，白天浅色晚上深色';
     html+='<div class="dark-opt'+(mode==='auto'?' active':'')+'" onclick="App.showAutoDarkSetup()">';
-    html+='<span class="dark-opt-icon">⏰</span><div class="dark-opt-info"><div class="dark-opt-title">定时切换</div><div class="dark-opt-desc">自定义时间，白天浅色晚上深色</div></div><span class="dark-opt-check">✓</span></div>';
+    html+='<span class="dark-opt-icon">⏰</span><div class="dark-opt-info"><div class="dark-opt-title">定时切换</div><div class="dark-opt-desc">'+autoDesc+'</div></div><span class="dark-opt-check">✓</span></div>';
     this.showModal(html);
   },
   setDarkMode(mode,dark){
@@ -3963,18 +3973,19 @@ const App={
     const from=s.darkAutoFrom||'19:00';
     const to=s.darkAutoTo||'07:00';
     const html='<h3>定时切换设置</h3>'+
-      '<div style="text-align:center;padding:8px 0;font-size:13px;color:var(--t2)">设定深色模式的起止时间</div>'+
-      '<div class="dark-time-row" style="justify-content:center;gap:12px">'+
-      '<input type="time" id="darkFrom" value="'+from+'">'+
-      '<span>至</span>'+
-      '<input type="time" id="darkTo" value="'+to+'"></div>'+
-      '<button class="btn-primary" onclick="App.saveAutoDark()" style="margin-top:8px">保存</button>';
+      '<div style="text-align:center;padding:8px 0 2px;font-size:13px;color:var(--t2)">设定深色模式的起止时间</div>'+
+      '<div class="dark-time-row">'+
+      '<label class="dark-time-field"><span class="dtf-label"><span class="dtf-ico">🌙</span>深色开始</span><input type="time" id="darkFrom" value="'+from+'" aria-label="深色模式开始时间"></label>'+
+      '<label class="dark-time-field"><span class="dtf-label"><span class="dtf-ico">☀️</span>深色结束</span><input type="time" id="darkTo" value="'+to+'" aria-label="深色模式结束时间"></label></div>'+
+      '<div class="dark-time-hint">结束时间早于开始时间时按跨午夜处理（如 19:00 至次日 07:00）</div>'+
+      '<button class="btn-primary" onclick="App.saveAutoDark()" style="margin-top:10px">保存</button>';
     this.showModal(html);
   },
   saveAutoDark(){
     const from=document.getElementById('darkFrom').value;
     const to=document.getElementById('darkTo').value;
     if(!from||!to){this.showToast('请选择时间');return}
+    if(from===to){this.showToast('开始和结束时间不能相同');return}
     const s=this.getSettings();
     s.darkMode='auto';
     s.darkAutoFrom=from;
@@ -3983,7 +3994,7 @@ const App={
     this.applyAutoDark();
     this.updateDarkModeUI();
     this.closeModal();
-    this.showToast('已设置定时切换 ⏰');
+    this.showToast('已设置：'+from+' → '+to+' 自动切换 ⏰');
   },
   applyAutoDark(){
     const s=this.getSettings();
