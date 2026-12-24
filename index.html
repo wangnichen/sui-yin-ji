@@ -1806,6 +1806,10 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
 .bak-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .bak-day{font-size:14px;font-weight:600;color:var(--text)}
 .bak-sub{font-size:11px;color:var(--t2);margin-top:3px}
+/* 心愿单顶部汇总条：件数与合计金额并排，像清单抬头 */
+.wish-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 2px;padding:10px 14px;
+  border-radius:16px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:12px;color:var(--t2)}
+.wish-sum b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;margin:0 1px}
 .bak-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--p);background:transparent;color:var(--p);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
 /* 文件备份区：三个入口平铺，图标 + 主标题 + 副说明，和整站的玻璃卡片同一语言 */
 .bak-lead{font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 12px}
@@ -2130,7 +2134,7 @@ body.perf-low .page-fade::before{background:linear-gradient(to bottom,rgba(var(-
         <span class="menu-icon">🧮</span><span class="menu-text">AA 分账</span><span class="menu-right" style="font-size:12px;color:var(--t3)">聚餐一键分摊</span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.showWishesModal()">
-        <span class="menu-icon">⏳</span><span class="menu-text">心愿冷静期</span><span class="menu-right" id="wishesLabel" style="font-size:12px;color:var(--t3)"></span><span class="menu-arrow">›</span>
+        <span class="menu-icon">🎁</span><span class="menu-text">心愿单</span><span class="menu-right" id="wishesLabel" style="font-size:12px;color:var(--t3)"></span><span class="menu-arrow">›</span>
       </div>
       <div class="menu-item" onclick="App.showCapsule()">
         <span class="menu-icon">📮</span><span class="menu-text">时间胶囊</span><span class="menu-arrow">›</span>
@@ -2250,7 +2254,7 @@ const CAT_KW=[
   ['medical',/(医院|药房|药店|挂号|诊所|门诊|体检|牙科|口腔|医保|医疗)/],
   ['edu',/(学费|培训|文具|书店|教材|课程|网课|考试费|补习|辅导|学术|论文)/],
   ['housing',/(房租|租金|水费|电费|燃气|物业|宽带|话费|流量|手机费|电话费|维修|家政)/],
-  ['shopping',/(淘宝|天猫|京东|拼多多|超市|商城|购物|百货|服饰|服装|鞋|化妆品|数码|家电|便利店|日用品|快递|驿站)/],
+  ['shopping',/(淘宝|天猫|京东|拼多多|超市|商城|购物|百货|服饰|服装|鞋|化妆品|数码|家电|便利店|日用品|快递|驿站|键盘|鼠标|耳机|音箱|手办|卫衣|背包|手表|平板|相机|显示器|显卡|主机)/],
   ['salary',/(工资|薪资|薪水|发薪|月薪|劳务|报销)/],
   ['gift',/(红包|礼金|压岁钱|份子)/],
   ['invest',/(理财|基金|股票|证券|收益|利息|分红|定投|余额宝)/],
@@ -2711,9 +2715,9 @@ const App={
         .filter(c=>c.k&&c.n);
     }
     if(Array.isArray(x.wishes)){
-      out.wishes=arr(x.wishes).filter(w=>w&&typeof w==='object').map(w=>({
+      out.wishes=arr(x.wishes).filter(w=>w&&typeof w==='object'&&w.status!=='dropped').map(w=>({
         id:str(w.id,64),name:str(w.name,16),amt:numOk(w.amt),date:str(w.date,10),
-        cool:numOk(w.cool)||7,status:['waiting','bought','dropped'].includes(w.status)?w.status:'waiting',
+        status:w.status==='bought'?'bought':'waiting',
         ts:numOk(w.ts),
       })).filter(w=>w.name);
     }
@@ -3802,7 +3806,7 @@ const App={
     '🤝 借钱、AA 去「我的 → 借还记录」',
     '🧮 聚餐分账：「我的 → AA 分账」',
     '🏷️ 分类不够用？记账页点「＋」建自定义分类',
-    '⏳ 想剁手先放「心愿冷静期」几天',
+    '🎁 想买的先加「心愿单」，买时一键记账',
     '🔁 会员月租用「订阅管家」一键记账',
     '📊 统计页右上可切「列表 / 组件」',
     '🔍 账单页顶部可搜备注和金额',
@@ -5265,7 +5269,7 @@ const App={
       const transPct=(catTotals['transport']||0)/total;
 
       if(foodPct>0.4)insights.push({icon:'🍜',text:'餐饮支出占比 '+(foodPct*100).toFixed(0)+'%，超过40%。建议减少外食，自己做饭更健康省钱。',cls:'warn'});
-      if(shopPct>0.3)insights.push({icon:'🛍️',text:'购物支出占比 '+(shopPct*100).toFixed(0)+'%，超过30%。建议给自己设置"冷静期"，下单前等24小时。',cls:'danger'});
+      if(shopPct>0.3)insights.push({icon:'🛍️',text:'购物支出占比 '+(shopPct*100).toFixed(0)+'%，超过30%。建议先把想买的加进「心愿单」，过几天再决定。',cls:'danger'});
       if(entPct>0.2)insights.push({icon:'🎮',text:'娱乐支出占比 '+(entPct*100).toFixed(0)+'%，超过20%。试试免费的娱乐方式。',cls:'warn'});
       if(transPct>0.15)insights.push({icon:'🚌',text:'交通支出占比 '+(transPct*100).toFixed(0)+'%，超过15%。考虑公共交通出行。',cls:'info'});
     }
@@ -8356,101 +8360,72 @@ const App={
     else if(this.curPage==='stats')this.renderStats();
   },
 
-  // ===== 心愿冷静期：想买的先放一放，到期再决定 =====
-  // 把冲动消费变成一次可回看的决定：冷却期内不记账；
-  // 到期「还想要」直接入账，「不想要了」累计成「帮你省下」。
-  getWishes(){return this._load('wishes',[]).map(w=>Object.assign({},w,{amt:num(w.amt)}))},
-  saveWishes(v){this._save('wishes',v)},
-  _wishDaysLeft(w){
-    const p=String(w.date||'').split('-');
-    const added=new Date(+p[0],+p[1]-1,+p[2]);
-    if(isNaN(added.getTime()))return 0;   // 脏数据直接当作可决定，不让倒计时卡住
-    const now=new Date();now.setHours(0,0,0,0);
-    const passed=Math.round((now-added)/86400000);
-    return (w.cool||7)-passed;
+  // ===== 心愿单：想买的先记下来，想好了点「买」一键入账 =====
+  // 不设冷静期，也不催用户放弃：清单只负责「记住想买什么」，
+  // 买的时候点「买」写入一笔支出并留在「已买」；不想要就移除。
+  getWishes(){
+    // 旧版「已放弃」数据保留在本地但不参与展示，避免历史状态混进新清单
+    return this._load('wishes',[]).map(w=>Object.assign({},w,{amt:num(w.amt)})).filter(w=>w.status!=='dropped');
   },
+  saveWishes(v){this._save('wishes',v)},
   renderWishesLabel(){
     const el=document.getElementById('wishesLabel');
     if(!el)return;
-    const ws=this.getWishes();
-    const saved=ws.filter(w=>w.status==='dropped').reduce((a,w)=>a+w.amt,0);
-    const waiting=ws.filter(w=>w.status==='waiting').length;
-    if(saved>0){el.textContent='已省 ¥'+saved.toFixed(0);return}
-    el.textContent=waiting>0?(waiting+' 件冷却中'):'';
+    const n=this.getWishes().filter(w=>w.status==='waiting').length;
+    el.textContent=n>0?(n+' 件'):'';
   },
   showWishesModal(){
     const ws=this.getWishes();
     const waiting=ws.filter(w=>w.status==='waiting');
-    const ready=waiting.filter(w=>this._wishDaysLeft(w)<=0);
-    const cooling=waiting.filter(w=>this._wishDaysLeft(w)>0);
-    const saved=ws.filter(w=>w.status==='dropped').reduce((a,w)=>a+w.amt,0);
+    const bought=ws.filter(w=>w.status==='bought');
+    const total=waiting.reduce((a,w)=>a+w.amt,0);
     const row=(w,state)=>{
-      const left=this._wishDaysLeft(w);
-      const meta=state==='cool'
-        ?('冷却中 · 还有 '+left+' 天')
-         :(state==='ready'?'冷静期到了':(state==='bought'?'已买 · 已记入账本':'已放弃'));
-      const metaColor=state==='ready'?'var(--orange)':(state==='bought'?'var(--t3)':(state==='dropped'?'var(--green)':'var(--t2)'));
-      return '<div class="sub-row"'+(state==='dropped'?' style="opacity:.6"':'')+'><div class="sub-main">'
-        +'<div class="sub-name"'+(state==='dropped'?' style="text-decoration:line-through"':'')+'>'+this.escapeHtml(w.name)+'</div>'
-        +'<div class="sub-meta"><b style="color:var(--text)">¥'+w.amt.toFixed(2)+'</b> · <span style="color:'+metaColor+'">'+meta+'</span></div></div>'
+      const meta=state==='bought'?'已买 · 已记入账本':(w.date?'加入于 '+String(w.date).slice(5).replace('-','/'):'');
+      return '<div class="sub-row"><div class="sub-main">'
+        +'<div class="sub-name"'+(state==='bought'?' style="color:var(--t3)"':'')+'>'+this.escapeHtml(w.name)+'</div>'
+        +'<div class="sub-meta"><b style="color:var(--text)">¥'+w.amt.toFixed(2)+'</b>'+(meta?' · '+meta:'')+'</div></div>'
         +'<div class="sub-actions">'
-        +(state==='cool'||state==='ready'
-          ?'<button type="button" class="sub-btn solid" onclick="App.wishBuy(\''+w.id+'\')">还想要</button>'
-            +'<button type="button" class="sub-btn" onclick="App.wishDrop(\''+w.id+'\')">放弃</button>'
+        +(state==='waiting'
+          ?'<button type="button" class="sub-btn solid" onclick="App.wishBuy(\''+w.id+'\')">买</button>'
+            +'<button type="button" class="sub-btn" onclick="App.delWish(\''+w.id+'\')">移除</button>'
           :'<button type="button" class="sub-btn" onclick="App.delWish(\''+w.id+'\')">删</button>')
         +'</div></div>';
     };
     let rows='';
-    ready.forEach(w=>rows+=row(w,'ready'));
-    cooling.forEach(w=>rows+=row(w,'cool'));
-    ws.filter(w=>w.status==='bought').forEach(w=>rows+=row(w,'bought'));
-    ws.filter(w=>w.status==='dropped').forEach(w=>rows+=row(w,'dropped'));
-    const html='<h3>心愿冷静期</h3>'
-      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">想买的东西先记下来放一放。冷静期结束再决定，买就一键入账，不买就累计成「帮你省下」。</p>'
-      +(ws.length
-        ?'<div class="bak-sub" style="margin:6px 0 2px">待决定 '+waiting.length+' 件'+(saved>0?' · 已帮你省下 ¥'+saved.toFixed(2):'')+'</div>'+rows
-        :'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有心愿，下次想剁手时先放进来</p>')
+    waiting.forEach(w=>rows+=row(w,'waiting'));
+    if(bought.length){
+      rows+='<div class="bak-sub" style="margin:12px 0 0">已买 '+bought.length+' 件</div>';
+      bought.forEach(w=>rows+=row(w,'bought'));
+    }
+    const html='<h3>心愿单</h3>'
+      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">想买的东西先记在这里。想好了点「买」，自动记一笔支出；不想要就移除。</p>'
+      +(waiting.length?'<div class="wish-sum"><span><b>'+waiting.length+'</b> 件心愿</span><span>合计 <b>¥'+total.toFixed(2)+'</b></span></div>':'')
+      +((waiting.length||bought.length)?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">心愿单还是空的，把想买的东西加进来吧</p>')
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showWishForm()">＋ 加一个心愿</button>';
     this.showModal(html,'tall');
   },
-  // 分段选择器：点谁谁亮，同容器内单选。用 event 委托到按钮本身即可，无需逐项绑监听
-  _pickSeg(btn){
-    const box=btn&&btn.parentNode;
-    if(!box)return;
-    Array.prototype.forEach.call(box.children,b=>b.classList.toggle('on',b===btn));
-    this.haptic('select');
-  },
   showWishForm(){
     const html='<h3>加一个心愿</h3>'
-      +'<div class="qf-tip">先别急着下单，放几天再看。冷静期内它不会进账本。</div>'
-      +'<div class="qf-row"><label>想要</label><input id="wishName" type="text" maxlength="16" placeholder="如：机械键盘"></div>'
+      +'<div class="qf-tip">想买什么先记下来，想好了点「买」就自动记一笔支出。</div>'
+      +'<div class="qf-row"><label>心愿</label><input id="wishName" type="text" maxlength="16" placeholder="如：机械键盘"></div>'
       +'<div class="qf-row"><label>金额</label><input id="wishAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>'
-      +'<div class="qf-row qf-col"><label>冷静期</label>'
-      +'<div class="seg-pick" id="wishCoolSeg">'
-      +'<button type="button" data-v="3" onclick="App._pickSeg(this)">3 天<span class="seg-sub">尝鲜</span></button>'
-      +'<button type="button" data-v="7" class="on" onclick="App._pickSeg(this)">7 天<span class="seg-sub">推荐</span></button>'
-      +'<button type="button" data-v="14" onclick="App._pickSeg(this)">14 天<span class="seg-sub">稳妥</span></button>'
-      +'<button type="button" data-v="30" onclick="App._pickSeg(this)">30 天<span class="seg-sub">断念</span></button>'
-      +'</div></div>'
-      +'<button class="btn-primary" onclick="App.saveWish()">放进去冷却</button>';
+      +'<button class="btn-primary" onclick="App.saveWish()">加入心愿单</button>';
     this.showModal(html);
   },
   saveWish(){
     const nameEl=document.getElementById('wishName'),amtEl=document.getElementById('wishAmt');
-    const seg=document.getElementById('wishCoolSeg');
-    const onSeg=seg?seg.querySelector('.on'):null;
     const name=nameEl?nameEl.value.trim():'';
     const amt=amtEl?parseFloat(amtEl.value):NaN;
-    const cool=onSeg?parseInt(onSeg.getAttribute('data-v'),10):7;
     if(!name){this.showToast('想买什么先写上');return}
     if(!(amt>0)){this.showToast('请输入有效金额');return}
     const ws=this.getWishes();
-    if(ws.filter(w=>w.status==='waiting').length>=30){this.showToast('冷却中的心愿最多 30 个');return}
-    ws.push({id:'wish_'+Date.now(),name:name,amt:Math.round(amt*100)/100,date:dstr(new Date()),cool:cool,status:'waiting',ts:Date.now()});
+    if(ws.filter(w=>w.status==='waiting').length>=30){this.showToast('心愿单最多 30 件');return}
+    if(ws.some(w=>w.status==='waiting'&&w.name===name)){this.showToast('「'+name+'」已经在心愿单里了');return}
+    ws.push({id:'wish_'+Date.now(),name:name,amt:Math.round(amt*100)/100,date:dstr(new Date()),status:'waiting',ts:Date.now()});
     this.saveWishes(ws);
     this.renderWishesLabel();
     this.closeModal();
-    this.showToast('已放进冷静期，'+cool+' 天后再来看');
+    this.showToast('已加入心愿单');
     setTimeout(()=>this.showWishesModal(),250);
   },
   wishBuy(id){
@@ -8467,28 +8442,25 @@ const App={
     w.status='bought';this.saveWishes(ws);
     this.renderWishesLabel();
     this.closeModal();
-    this.showToast('已记「心愿·'+w.name+'」¥'+w.amt.toFixed(2));
+    this.showToast('已买「'+w.name+'」¥'+w.amt.toFixed(2)+'，已记入账本');
     this.updateTodaySummary();
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
-  },
-  wishDrop(id){
-    const ws=this.getWishes();
-    const w=ws.find(x=>x.id===id);
-    if(!w)return;
-    w.status='dropped';this.saveWishes(ws);
-    this.renderWishesLabel();
-    const saved=ws.filter(x=>x.status==='dropped').reduce((a,x)=>a+x.amt,0);
-    this.closeModal();
-    this.showToast('放弃了，累计省下 ¥'+saved.toFixed(2));
     setTimeout(()=>this.showWishesModal(),250);
   },
   delWish(id){
     this.saveWishes(this.getWishes().filter(x=>x.id!==id));
     this.renderWishesLabel();
     this.closeModal();
-    this.showToast('已删除');
+    this.showToast('已移除');
     setTimeout(()=>this.showWishesModal(),250);
+  },
+  // 分段选择器：点谁谁亮，同容器内单选。用 event 委托到按钮本身即可，无需逐项绑监听
+  _pickSeg(btn){
+    const box=btn&&btn.parentNode;
+    if(!box)return;
+    Array.prototype.forEach.call(box.children,b=>b.classList.toggle('on',b===btn));
+    this.haptic('select');
   },
 
   // ===== Share & Export =====
@@ -10563,8 +10535,8 @@ const App={
       {id:'demo_sub_1',name:'网易云音乐',amt:15,day:12,cat:'entertain',active:true,paid:''},
       {id:'demo_sub_2',name:'iCloud 50G',amt:6,day:5,cat:'other',active:true,paid:''}]);
     this.saveWishes([...this.getWishes().filter(x=>String(x.id).indexOf('demo_')!==0),
-      {id:'demo_wish_1',name:'机械键盘',amt:399,date:dstr(today),cool:7,status:'waiting',ts:Date.now()},
-      {id:'demo_wish_2',name:'联名卫衣',amt:259,date:dstr(today),cool:7,status:'waiting',ts:Date.now()-1000}]);
+      {id:'demo_wish_1',name:'机械键盘',amt:399,date:dstr(today),status:'waiting',ts:Date.now()},
+      {id:'demo_wish_2',name:'联名卫衣',amt:259,date:dstr(today),status:'waiting',ts:Date.now()-1000}]);
     this.saveLoans([...this.getLoans().filter(x=>String(x.id).indexOf('demo_')!==0),
       {id:'demo_loan_1',name:'室友小李',amt:35.5,dir:'lend',date:dstr(today),note:'聚餐 AA',settled:false,ts:Date.now()},
       {id:'demo_loan_2',name:'同学阿凯',amt:80,dir:'borrow',date:dstr(today),note:'',settled:false,ts:Date.now()-1000}]);
@@ -10754,7 +10726,7 @@ const App={
     let personality='',desc='',emoji='',color='';
     if(nightPct>=50){personality='🌙 深夜消费星人';desc='你的消费活力在夜幕降临后才真正开始。深夜的外卖、凌晨的网购...建议试试"22点后不打开购物APP"的挑战';emoji='🌙';color='#8B7BE8'}
     else if(topCat&&topCat[0]==='food'&&topCat[1]/totalExp>0.5){personality='🍜 干饭人本干';desc='民以食为天，你是这句话的最佳代言人。餐饮支出占了半壁江山，试试每周做饭3次？';emoji='🍜';color='#ff6b35'}
-    else if(topCat&&topCat[0]==='shopping'){personality='🛍️ 快乐购物派';desc='购物让你快乐，这一点数据不会说谎。试试"24小时冷静期"法则？';emoji='🛍️';color='#ff4081'}
+    else if(topCat&&topCat[0]==='shopping'){personality='🛍️ 快乐购物派';desc='购物让你快乐，这一点数据不会说谎。把想买的先放进「心愿单」，过几天再看还想不想要。';emoji='🛍️';color='#ff4081'}
     else if(topCat&&topCat[0]==='entertain'){personality='🎬 生活艺术家';desc='你把日子过成了诗，娱乐支出遥遥领先。会享受生活是一种能力';emoji='🎬';color='#9c27b0'}
     else if(sadMood>happyMood&&totalMood>0){personality='💼 理性消费先锋';desc='你对每一笔支出都保持审视，偶尔的后悔说明你在认真对待金钱';emoji='💼';color='#007aff'}
     else if(totalExp===0){personality='💰 存钱小能手';desc='本月零支出记录...等等，你确定不是忘了记？';emoji='💰';color='#34c759'}
