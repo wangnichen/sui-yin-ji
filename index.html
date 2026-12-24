@@ -143,8 +143,8 @@ body.dk .top-bar{background:transparent;border:none}
   transform:translateX(0);transition:transform .32s var(--spring-entrance);will-change:transform;
   /* 关键：垂直方向交给浏览器原生滚动，绝不被 JS 拦截 */
   touch-action:pan-y}
-.page{flex:0 0 25%;width:25%;height:100%;overflow-y:auto;overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;padding:8px 16px 90px;box-sizing:border-box;position:relative;overscroll-behavior:contain;
+.page{--page-px:16px;flex:0 0 25%;width:25%;height:100%;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;padding:8px var(--page-px) 90px;box-sizing:border-box;position:relative;overscroll-behavior:contain;
   /* 布局隔离：四页同时在 DOM 里，让每页的布局计算彼此独立，
      切页 transform 只移动四个独立的层（不用 paint，避免把卡片外溢阴影/扫光裁掉） */
   contain:layout;
@@ -1289,7 +1289,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   /* 320 宽：拍照识别只留相机图标（功能不变），给介绍入口与时间让位 */
   .top-bar .photo-btn{padding:0 8px}
   .photo-label{display:none}
-  .page{padding:8px 11px 84px}
+  .page{--page-px:11px;padding:8px 11px 84px}
   .card{padding:13px;border-radius:24px}
   .card2{padding:12px}
   .quick-strip{padding:10px;border-radius:26px}
@@ -1762,8 +1762,11 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
    从「碎银记」那一行往下延伸约 110px，4 层模糊带 24→15→8→3.5px 羽化叠合，
    内容越靠近顶栏越融进玻璃，向下逐渐显形 */
 /* 顶栏下方的渐进模糊层：不占布局高度（height:0），只在页面滚动后淡入。
-   旧版高度 110px 直接占位，屏幕上就是一条「大额头」空白。 */
-.page-fade{position:sticky;top:0;height:0;margin:0;z-index:12;pointer-events:none;
+   旧版高度 110px 直接占位，屏幕上就是一条「大额头」空白。
+   关键：.page 有 8px 上内边距，sticky 的 top:0 会停在顶栏下方 8px 处，中间露出一条
+   未模糊的断层；top:-8px 抵消上内边距让上沿严丝合缝贴住顶栏底边，负左右外边距抵消
+   .page 的左右内边距，使渐变与模糊层全宽覆盖、两侧也不留缝。 */
+.page-fade{position:sticky;top:-8px;height:0;margin:0 calc(-1 * var(--page-px,16px));z-index:12;pointer-events:none;
   opacity:0;transition:opacity .18s ease}
 .page-fade::before{content:'';position:absolute;left:0;right:0;top:0;height:110px;pointer-events:none;
   background:linear-gradient(to bottom,rgba(var(--scrim-rgb),.42) 0%,rgba(var(--scrim-rgb),.26) 30%,rgba(var(--scrim-rgb),.12) 58%,rgba(var(--scrim-rgb),.04) 80%,rgba(var(--scrim-rgb),0) 100%)}

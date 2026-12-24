@@ -20,7 +20,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（11,173 行、673,872 字节，约 658KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
+主程序为单文件 `index.html`（11,176 行、674,261 字节，约 659KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -278,13 +278,17 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 | --- | --- | --- |
 | v3.0（versionCode 38） | 旧证书 `CB6BB4B1…` | 旧证书，无轮换 |
 | v4.0（versionCode 59） | 新证书 `ED44641C…` | 新证书，无轮换（历史包） |
-| v5.0（versionCode 90） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
+| v5.0（versionCode 91） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
 
 - v5.0 由 `apksigner` 以「旧 keystore 签 v1/v2 → 新 keystore 签 v3 + lineage」的方式轮换：Android 9+（API 28+）走 v3 并校验 `signing-lineage.bin` 的证明，Android 8 及以下走 v1/v2 的旧证书；
 - 因此 **v3.0 → v5.0 全部 Android 版本可直接覆盖**；**v4.0 → v5.0 在 Android 9+ 可直接覆盖，Android 8 及以下需备份后卸载重装**；**v3.0 → v4.0 的历史包会提示签名不一致**（v4.0 未带轮换证明），应直接从 v3.0 升级到 v5.0；
 - 构建脚本把 `$JAVA_HOME/bin` 置于 `PATH` 首位，旧 keystore 显式传 `--key-pass`，单密钥 keystore 不传 `--ks-key-alias`，避免 apksigner 选错别名导致「entry does not contain a key」。
 
-### 4.20 弹窗原位刷新（versionCode 89 引入）
+### 4.20 顶部滚动渐隐层：贴紧顶栏与全宽覆盖（versionCode 91 修正）
+
+页面内 sticky 的 `.page-fade` 承担「内容滚入顶栏时逐级模糊淡出」的效果，但 `.page` 有 8px 上内边距，`sticky;top:0` 会停在顶栏下方 8px 处，且宽度受 `.page` 左右 16px 内边距约束——顶栏与渐隐层之间出现一条未模糊断层、两侧留缝，视觉上很突兀。v91 改为 `top:-8px` 抵消上内边距（上沿严丝合缝贴住顶栏底边），并以 `margin:0 calc(-1*var(--page-px))` 抵消左右内边距实现全宽覆盖；`.page` 的左右内边距收敛为变量 `--page-px`（≤340px 断点为 11px），断点处同步更新。五档实测（390 浅 / 390 深色 lg-lite / 320 perf-low / 844×390 横屏 / 1280 桌面）四页全部 `gap=0`、左右边缘与 app 容器逐像素对齐，回顶时 opacity 正确归零；回归规则同步更新为 `top:-8px;height:0`。
+
+### 4.21 弹窗原位刷新（versionCode 89 引入）
 
 借还、心愿单、订阅、自定义分类、快捷记账管理这些弹窗里，「结清 / 买 / 记一笔 / 移除 / 保存」早先的写法是 `closeModal()` 后 250ms 再打开同一弹窗——数据是对的，但用户每次点一下整窗都会淡出再淡入、滚动位置也回到顶部。v89 抽出 `refreshModal(html, type)`：弹窗已打开且未在关闭动画时只替换 `.modal-title` 与 `.modal-body` 的 innerHTML，保留遮罩的 `show` 状态、滚动位置与打开时间戳；弹窗内的列表动作统一走 `showXxxModal(true)`。自动化用 MutationObserver 断言点击后 `.modal-body` 节点未被替换、遮罩 class 无 `closing` 变化，心愿买 / 移除 / 新增、借还结清 / 删除、订阅记一笔、快捷项移除、分类保存 / 删除九条路径全部通过。
 
@@ -356,7 +360,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='90'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='91'
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum   # 619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
@@ -370,7 +374,7 @@ md5sum index.html                                       # 两行一致
 | 0–1 | `git clone` 仓库 | 源码、文档、截图、字幕齐全 |
 | 1–3 | `python3 -m http.server 8080`，打开 `app.html` | 载入演示账本，四页可横滑 |
 | 3–5 | 打开 `09-intro.html` | 首屏三图直接显示、作品速览、23 张画廊 |
-| 5–7 | 安装 Release APK | versionCode 90，模型体检可自检 |
+| 5–7 | 安装 Release APK | versionCode 91，模型体检可自检 |
 | 7–10 | 校验包内页面与模型 SHA-256 | 与仓库/MD5 文档一致 |
 
 ## 7. 工程化考量

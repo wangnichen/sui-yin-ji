@@ -56,7 +56,7 @@ ok('备份大小上限 32MB',/32\*1024\*1024/.test(html));
 ok('备份条数上限 20000',/20000/.test(html));
 ok('存储写入失败回退',/本次修改没有保存/.test(html));
 ok('演示数据后强制刷新今日汇总',/ _doLoadDemo\(\)\{[\s\S]*?updateTodaySummary\(\)/.test(html));
-ok('顶部渐隐层不占布局',/\.page-fade\{position:sticky;top:0;height:0/.test(html));
+ok('顶部渐隐层不占布局',/\.page-fade\{position:sticky;top:-8px;height:0/.test(html));
 ok('签名轮换文件存在',fs.existsSync(path.join(root,'android/signing-lineage.bin')));
 
 // 端侧模型事实一致：前端 AI_MODEL 常量 ↔ MainActivity.MODEL_ASSET_SIZE ↔ 实际 model.gguf
