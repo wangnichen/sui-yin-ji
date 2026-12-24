@@ -4092,6 +4092,28 @@ const App={
       '</div><div class="modal-body">'+bodyHtml+'</div>';
     document.body.style.overflow='hidden';
   },
+  // 弹窗内原位刷新：不关闭、不重放入场动画，保留滚动位置与当前弹窗状态。
+  // 用于「买」「结清」「记一笔」「保存」等动作后的列表更新——以前是 closeModal + 250ms 后重开，
+  // 表现为点一下整窗闪一下重载，这里改为只替换标题与内容区。
+  refreshModal(html,type){
+    const o=document.getElementById('modalOverlay');
+    const c=document.getElementById('modalContent');
+    if(!o||!c||!o.classList.contains('show')||o.classList.contains('closing')){this.showModal(html,type);return;}
+    const body=c.querySelector('.modal-body');
+    if(!body){this.showModal(html,type);return;}
+    const titleMatch=html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
+    const title=titleMatch?titleMatch[1].trim():'';
+    const bodyHtml=titleMatch?html.replace(/<h3[^>]*>[\s\S]*?<\/h3>/,''):html;
+    const st=body.scrollTop;
+    if(type!==undefined){
+      o.classList.toggle('tall',type==='tall');
+      o.classList.toggle('sheet',type==='sheet');
+    }
+    const tEl=c.querySelector('.modal-title');
+    if(tEl)tEl.textContent=title;
+    body.innerHTML=bodyHtml;
+    body.scrollTop=st;
+  },
   // 遮罩点击关闭：只认「点在遮罩本身」，且弹窗刚打开的一小段时间内忽略——
   // 触摸流程是 pointerup → 打开弹窗 → 浏览器合成 click，这个 click 会落在新出现的遮罩上，
   // 不加护栏就会出现「点悬浮球，中枢一闪就退」的假闪退
@@ -4312,7 +4334,7 @@ const App={
   // 于是账单行、筛选标签、饼图/排行/时光/星图、AI 报告、CSV 全链路自动认识新分类。
   getCustomCats(){return this._load('ccats',[])},
   saveCustomCats(v){this._save('ccats',v)},
-  showCatManager(){
+  showCatManager(inPlace){
     const cc=this.getCustomCats();
     const recs=this.getRecords();
     const esc=v=>this.escapeHtml(String(v==null?'':v));
@@ -4330,7 +4352,7 @@ const App={
       +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">给支出加专属分类（宠物、旅行、恋爱……）。记账、统计、筛选、AI 报告都会认它。</p>'
       +(cc.length?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有自定义分类，新建一个试试</p>')
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showCatForm()">＋ 新建分类</button>';
-    this.showModal(html,'tall');
+    if(inPlace)this.refreshModal(html,'tall');else this.showModal(html,'tall');
   },
   showCatForm(k){
     const cat=k?this.getCustomCats().find(x=>x.k===k):null;
@@ -4372,12 +4394,11 @@ const App={
       cc.push({k:'c'+Date.now(),n:name,i:emoji,c:col});
     }
     this.saveCustomCats(cc);
-    this.closeModal();
     this.showToast('已保存');
     this.renderCatGrid();
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
-    setTimeout(()=>this.showCatManager(),250);
+    this.showCatManager(true);
   },
   delCustomCat(k){
     const cat=this.getCustomCats().find(x=>x.k===k);
@@ -4401,13 +4422,13 @@ const App={
       rs.forEach(r=>{if(r.cat===k)r.cat=''});
       this.saveRecords(rs);
     }
-    this.closeModal();
     this.showToast('已删除');
     this.renderCatGrid();
     if(this.filterKey===k)this.filterKey='all';
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
-    setTimeout(()=>this.showCatManager(),250);
+    // 确认框或列表都还在打开状态：原位换回列表，不再整窗闪一下
+    this.showCatManager(true);
   },
 
   submitRecord(){
@@ -4879,10 +4900,10 @@ const App={
     setTimeout(()=>el.classList.remove('qs-hit'),450);
   },
   // 管理弹层：列出全部固定开销，逐条可删；删除后留在弹层里，方便连续清理
-  showQuickManage(){
+  showQuickManage(inPlace){
     const items=this.getQuickItems();
     if(!items.length){this.showQuickForm();return;}
-    this.showModal('<h3>管理固定开销</h3>'
+    const html='<h3>管理固定开销</h3>'
       +'<div class="qf-tip">删除后不再出现在快捷记账条里，已经记下的账目不受影响。</div>'
       +'<div id="qmList">'+items.map(it=>{
         const cat=this.getCatData(it.cat);
@@ -4892,7 +4913,8 @@ const App={
           +'<span class="qm-amt'+(isInc?' income':'')+'">'+(isInc?'+':'-')+'¥'+Number(it.amt).toFixed(2)+'</span>'
           +'<button type="button" class="qm-del" onclick="App.deleteQuickItem(\''+it.id+'\')">移除</button></div>';
       }).join('')+'</div>'
-      +'<button type="button" class="qf-save" onclick="App.showQuickForm()">＋ 添加固定开销</button>','sheet');
+      +'<button type="button" class="qf-save" onclick="App.showQuickForm()">＋ 添加固定开销</button>';
+    if(inPlace)this.refreshModal(html,'sheet');else this.showModal(html,'sheet');
   },
   quickRecord(id){
     // 防连点：同一次误触双击不应记成两笔
@@ -4994,7 +5016,7 @@ const App={
     // 管理弹层开着时原地刷新，删完继续删下一条
     if(document.getElementById('qmList')){
       if(!this.getQuickItems().length)this.closeModal();
-      else this.showQuickManage();
+      else this.showQuickManage(true);
     }
   },
 
@@ -8069,7 +8091,7 @@ const App={
     });
     this.saveSubs(subs);
     this._recurring=null;
-    this.showSubsModal();
+    this.showSubsModal(true);
     this.showToast(n?('已加入 '+n+' 项订阅，到期点「记一笔」即可入账'):'这些都已经在订阅里了');
   },
   // ===== 订阅管家：会员/月租/话费这类固定扣款，到期一键入账 =====
@@ -8082,7 +8104,7 @@ const App={
     const total=subs.reduce((a,s)=>a+s.amt,0);
     el.textContent=subs.length?('¥'+total.toFixed(0)+'/月'):'未设置';
   },
-  showSubsModal(){
+  showSubsModal(inPlace){
     const subs=this.getSubs();
     const total=subs.filter(s=>s.active!==false).reduce((a,s)=>a+s.amt,0);
     const month=mstr(new Date());
@@ -8113,7 +8135,7 @@ const App={
         ? '<div class="bak-sub" style="margin:6px 0 2px">共 '+subs.length+' 项 · 每月约 ¥'+total.toFixed(2)+'</div>'+rows
         : '<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有订阅，添加后每月自动提醒你记账</p>')
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showSubForm()">＋ 添加订阅</button>';
-    this.showModal(html,'tall');
+    if(inPlace)this.refreshModal(html,'tall');else this.showModal(html,'tall');
   },
   showSubForm(id){
     const s=id?this.getSubs().find(x=>x.id===id):null;
@@ -8150,9 +8172,8 @@ const App={
     }
     this.saveSubs(subs);
     this.renderSubsLabel();
-    this.closeModal();
     this.showToast('订阅已保存');
-    setTimeout(()=>this.showSubsModal(),250);
+    this.showSubsModal(true);
   },
   delSub(id){
     const s=this.getSubs().find(x=>x.id===id);
@@ -8163,9 +8184,8 @@ const App={
   doDelSub(id){
     this.saveSubs(this.getSubs().filter(x=>x.id!==id));
     this.renderSubsLabel();
-    this.closeModal();
     this.showToast('已删除');
-    setTimeout(()=>this.showSubsModal(),250);
+    this.showSubsModal(true);
   },
   subPay(id){
     const subs=this.getSubs();
@@ -8182,7 +8202,7 @@ const App={
     this.saveRecords(records);
     s.paid=month;this.saveSubs(subs);
     this.showToast('已记「订阅·'+s.name+'」¥'+s.amt.toFixed(2));
-    this.showSubsModal();
+    this.showSubsModal(true);
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
   },
@@ -8201,7 +8221,7 @@ const App={
     if(!loans.length){el.textContent='';return}
     el.textContent=(recv>0?'待收 ¥'+recv.toFixed(0)+' ':'')+(pay>0?'待还 ¥'+pay.toFixed(0):'');
   },
-  showLoansModal(){
+  showLoansModal(inPlace){
     // 未结清排最前（按创建时间倒序），已结清沉底——待处理的一眼可见
     const loans=this.getLoans().slice().sort((a,b)=>Number(a.settled===true)-Number(b.settled===true)||(b.ts||0)-(a.ts||0));
     const active=loans.filter(l=>!l.settled);
@@ -8228,7 +8248,7 @@ const App={
         ? '<div class="bak-sub" style="margin:6px 0 2px">未结清 '+active.length+' 笔 · '+(recv>0?'待收回 ¥'+recv.toFixed(2)+' ':'')+(pay>0?'待归还 ¥'+pay.toFixed(2):'')+'</div>'+rows
         : (loans.length?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有借还记录，AA 饭局和借的钱都记这里</p>'))
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showLoanForm()">＋ 记一笔借还</button>';
-    this.showModal(html);
+    if(inPlace)this.refreshModal(html);else this.showModal(html);
   },
   showLoanForm(id){
     const l=id?this.getLoans().find(x=>x.id===id):null;
@@ -8267,9 +8287,8 @@ const App={
     }
     this.saveLoans(loans);
     this.renderLoansLabel();
-    this.closeModal();
     this.showToast('已保存');
-    setTimeout(()=>this.showLoansModal(),250);
+    this.showLoansModal(true);
   },
   toggleLoan(id){
     const loans=this.getLoans();
@@ -8278,9 +8297,8 @@ const App={
     l.settled=!l.settled;
     this.saveLoans(loans);
     this.renderLoansLabel();
-    this.closeModal();
     this.showToast(l.settled?'已标记结清':'已恢复为未结清');
-    setTimeout(()=>this.showLoansModal(),250);
+    this.showLoansModal(true);
   },
   delLoan(id){
     const l=this.getLoans().find(x=>x.id===id);
@@ -8291,9 +8309,8 @@ const App={
   doDelLoan(id){
     this.saveLoans(this.getLoans().filter(x=>x.id!==id));
     this.renderLoansLabel();
-    this.closeModal();
     this.showToast('已删除');
-    setTimeout(()=>this.showLoansModal(),250);
+    this.showLoansModal(true);
   },
 
   // ===== AA 分账：聚餐/合租一键分摊 =====
@@ -8374,7 +8391,7 @@ const App={
     const n=this.getWishes().filter(w=>w.status==='waiting').length;
     el.textContent=n>0?(n+' 件'):'';
   },
-  showWishesModal(){
+  showWishesModal(inPlace){
     const ws=this.getWishes();
     const waiting=ws.filter(w=>w.status==='waiting');
     const bought=ws.filter(w=>w.status==='bought');
@@ -8402,7 +8419,7 @@ const App={
       +(waiting.length?'<div class="wish-sum"><span><b>'+waiting.length+'</b> 件心愿</span><span>合计 <b>¥'+total.toFixed(2)+'</b></span></div>':'')
       +((waiting.length||bought.length)?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">心愿单还是空的，把想买的东西加进来吧</p>')
       +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showWishForm()">＋ 加一个心愿</button>';
-    this.showModal(html,'tall');
+    if(inPlace)this.refreshModal(html,'tall');else this.showModal(html,'tall');
   },
   showWishForm(){
     const html='<h3>加一个心愿</h3>'
@@ -8424,9 +8441,8 @@ const App={
     ws.push({id:'wish_'+Date.now(),name:name,amt:Math.round(amt*100)/100,date:dstr(new Date()),status:'waiting',ts:Date.now()});
     this.saveWishes(ws);
     this.renderWishesLabel();
-    this.closeModal();
     this.showToast('已加入心愿单');
-    setTimeout(()=>this.showWishesModal(),250);
+    this.showWishesModal(true);
   },
   wishBuy(id){
     const ws=this.getWishes();
@@ -8441,19 +8457,17 @@ const App={
     this.saveRecords(records);
     w.status='bought';this.saveWishes(ws);
     this.renderWishesLabel();
-    this.closeModal();
     this.showToast('已买「'+w.name+'」¥'+w.amt.toFixed(2)+'，已记入账本');
     this.updateTodaySummary();
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
-    setTimeout(()=>this.showWishesModal(),250);
+    this.showWishesModal(true);
   },
   delWish(id){
     this.saveWishes(this.getWishes().filter(x=>x.id!==id));
     this.renderWishesLabel();
-    this.closeModal();
     this.showToast('已移除');
-    setTimeout(()=>this.showWishesModal(),250);
+    this.showWishesModal(true);
   },
   // 分段选择器：点谁谁亮，同容器内单选。用 event 委托到按钮本身即可，无需逐项绑监听
   _pickSeg(btn){

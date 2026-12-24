@@ -44,9 +44,9 @@
 | 2026-12-12 | v5.0 国赛参赛版：AI / OCR / 头像全链路巡检，介绍页压缩，版本体系升级 |
 | 2026-12-17 | v5.0 国赛参赛版：Qwen3.5-0.8B 端侧模型、省钱实验室、端侧 AI 体检、对话即记账（极简写法 + toast 撤销）、介绍页首屏三机直嵌 |
 | 2026-12-23 | v5.0 国赛参赛版：记一笔按钮移到日期上方；主操作与记录细节分层；小屏时间完整显示、空金额反馈；dock 改酷安式胶囊 + 液态玻璃滑块，全站圆角按 iOS 圆润分档；组件管理开关统一胶囊、组件模式瀑布流与支出排行重设计；首页功能提示条快速连点不丢切换；320 小屏日历溢出与组件模式星图/心跳/日历窄卡修复；组件模式饼图恢复正圆、历史分类合并为单一「其他」；定时深色时间选择重做为两行时间卡片 |
-| 2026-12-24 | v5.0 国赛参赛版：心愿冷静期重构为 Steam 式心愿单（「还想要」改「买」、去掉冷静期与「已省下」，新增件数/合计汇总与已买分组），介绍页图库同步新截图；**国赛定稿**：文档口径统一（148 次提交 / 88 个构建版本 / 18 个迭代） |
+| 2026-12-24 | v5.0 国赛参赛版：心愿冷静期重构为 Steam 式心愿单（「还想要」改「买」、去掉冷静期与「已省下」，新增件数/合计汇总与已买分组），介绍页图库同步新截图；借还「结清」、心愿单「买 / 移除」、订阅「记一笔」、快捷项「移除」、分类「保存 / 删除」改为弹窗原位刷新，不再整窗重开闪烁；**国赛定稿**：文档口径统一（149 次提交 / 89 个构建版本 / 18 个迭代） |
 
-148 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
+149 次提交里，没有一次是「一次性倒进去的大礼包」：每条提交信息都写清楚改了什么、为什么改；每次 AI 协作都保留原始 Prompt、AI 输出、人工纠偏与验证证据（见 [AI 协作记录](docs/06-ai-log.md)）。这就是一个普通大一学生，用一个暑假和之后的每个周末，把「突发奇想」做成「可以交给别人用」的全部过程。
 
 <p align="center">
   <img src="screenshots/02.png" width="170" alt="记账页">
@@ -119,7 +119,7 @@
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
 | 在线体验（GitHub Pages） | <https://wangnichen.github.io/sui-yin-ji/app.html> | 浏览器直接打开，含演示账本，适合评审快速体验 |
 | 作品介绍文档 | [在线版](https://wangnichen.github.io/sui-yin-ji/09-intro.html) · [`09-intro.md`](docs/09-intro.md) | 详情、亮点、AI 落地、关键技术、图片、获奖、原创说明 |
-| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 88，内置端侧模型，约 488MB |
+| Android 安装包 | [Release v5.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v5.0) `SuiYinJi_v5.0.apk` | versionCode 89，内置端侧模型，约 488MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
@@ -262,7 +262,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 657KB、11,159 行）
+├─ 单文件前端 index.html（约 658KB、11,173 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）

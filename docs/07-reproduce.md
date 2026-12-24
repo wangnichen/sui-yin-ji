@@ -10,7 +10,7 @@
 | 0–1 | 克隆仓库 | `git clone https://github.com/wangnichen/sui-yin-ji.git && cd sui-yin-ji` | 源码、文档、截图、字幕齐全 |
 | 1–3 | 启动网页版 | `python3 -m http.server 8080`，打开 `http://localhost:8080/app.html` | 首次弹窗点「载入演示账本」，四页可横滑 |
 | 3–5 | 看介绍页 | 打开 `http://localhost:8080/09-intro.html` | 首屏三图直接显示、作品速览、23 张画廊 |
-| 5–7 | 安装 APK | Release 下载 `SuiYinJi_v5.0.apk`，`adb install` 或手机直接安装 | versionCode 88；AI 中枢 → 模型体检 → 开始自检 |
+| 5–7 | 安装 APK | Release 下载 `SuiYinJi_v5.0.apk`，`adb install` 或手机直接安装 | versionCode 89；AI 中枢 → 模型体检 → 开始自检 |
 | 7–10 | 一致性校验 | `unzip -p SuiYinJi_v5.0.apk assets/index.html \| md5sum` 与 `md5sum index.html` | 两行一致；模型 SHA-256 见 3.1 |
 
 ```bash
@@ -114,7 +114,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='88' versionName='5.0'
+# 期望：versionCode='89' versionName='5.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk
@@ -137,7 +137,7 @@ unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum
 | --- | --- | --- | --- |
 | v3.0 | 38 / 3.0 | 旧证书 `CB6BB4B1…A13F18D` | 旧证书，无轮换（当时尚未引入） |
 | v4.0 | 59 / 4.0 | 新证书 `ED44641C…3153B8D` | 新证书，**无轮换证明**（历史包） |
-| v5.0 | 88 / 5.0（v77 起同链） | 旧证书 `CB6BB4B1…A13F18D` | 新证书 `ED44641C…3153B8D` + lineage（旧 → 新） |
+| v5.0 | 89 / 5.0（v77 起同链） | 旧证书 `CB6BB4B1…A13F18D` | 新证书 `ED44641C…3153B8D` + lineage（旧 → 新） |
 
 由此得到的升级结论：
 
