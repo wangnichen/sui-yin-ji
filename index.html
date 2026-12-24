@@ -2845,9 +2845,14 @@ const App={
   },
   // 只重启带 rAF 循环的两个 canvas 动画：不重建 DOM、不重新读布局，开销可忽略
   restartStatsAnims(){
-    if(this._starRAF||this._hbRAF)return;  // 已在跑就不重复起
-    this.renderHeartbeat();
-    this.renderStarMap();
+    if(document.hidden)return;
+    if(!this._hbRAF)this.renderHeartbeat();
+    if(!this._starRAF)this.renderStarMap();
+  },
+  // 只恢复星图循环（弹窗关闭用）：心跳是一次性入场动画，不因关弹窗而重播
+  resumeStarMap(){
+    if(document.hidden||this.curPage!=='stats')return;
+    if(!this._starRAF)this.renderStarMap();
   },
   getRecords(){
     const r=this._load('r',[]);
@@ -3106,7 +3111,10 @@ const App={
           document.body.classList.toggle('doc-hidden',document.hidden);
           // 回前台且停在记账页时恢复技巧轮播；切后台时停掉，不留后台定时器
           if(document.hidden){App._featureTipStop();}
-          else if(App.curPage==='record'){App._featureTipStart();}
+          else{
+            if(App.curPage==='record')App._featureTipStart();
+            if(App.curPage==='stats')App.restartStatsAnims();  // 回前台恢复星空/心跳动画
+          }
         },{passive:true});
       }
     }catch(e){/* 探测失败则保持降级态，不影响布局 */}
@@ -3775,7 +3783,7 @@ const App={
       cc.minute.style.transform='rotate('+minuteDeg+'deg)';
       cc.second.style.transform='rotate('+secondDeg+'deg)';
       if(cc.time)cc.time.textContent=hh+':'+mm+':'+ss;
-      if(cc.date)cc.date.textContent=y+'年'+m+'月'+d+'日 '+w;
+      if(cc.date){const dTxt=y+'年'+m+'月'+d+'日 '+w;if(cc._dTxt!==dTxt){cc._dTxt=dTxt;cc.date.textContent=dTxt;}}
       if(cc.sub){
         // 今日支出：按「日期+数据版本号」缓存。旧版每秒 filter/reduce 遍历全部账单，
         // 5000 条记录 = 每秒 5000 次比较；缓存后只有记账/删改时才算一次
@@ -3790,12 +3798,13 @@ const App={
           this._ccStreakVal=this.checkStreak(recs);
         }
         const streakTxt=this._ccStreakVal>=2?' · 🔥连续'+this._ccStreakVal+'天':'';
-        cc.sub.textContent=(this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(2)):'今日尚未记账')+streakTxt;
+        const subTxt=(this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(2)):'今日尚未记账')+streakTxt;
+        if(cc._subTxt!==subTxt){cc._subTxt=subTxt;cc.sub.textContent=subTxt;}
       }
       if(cc.poem){
         const poems=['一寸光阴一寸金','劝君惜取少年时','碎银几两，可解万种慌张','人间烟火气，最抚凡人心','记账一时爽，\n一直记一直爽','积少成多，聚沙成塔'];
-        const idx=Math.floor(now.getHours()/4);
-        cc.poem.textContent=poems[idx%poems.length];
+        const idx=Math.floor(now.getHours()/4)%poems.length;
+        if(cc._poemIdx!==idx){cc._poemIdx=idx;cc.poem.textContent=poems[idx];}
       }
     }
   },
@@ -4128,6 +4137,7 @@ const App={
   },
   closeModal(){
     document.body.classList.remove('modal-open');
+    if(this.curPage==='stats')this.resumeStarMap();  // 弹窗打开期间星空动画暂停，关闭后恢复
     const o=document.getElementById('modalOverlay');
     if(!o.classList.contains('show'))return;
     this._avatarSheet=false;
@@ -4435,10 +4445,9 @@ const App={
   },
 
   submitRecord(){
-    // 防连点：双击/狂点会瞬间记入两笔同额账单，用时间戳节流 400ms
+    // 防连点：双击/狂点会瞬间记入两笔同额账单，用时间戳节流 400ms（只节流成功提交，校验失败不锁输入）
     const nowTs=Date.now();
     if(this._lastSubmitTs&&nowTs-this._lastSubmitTs<400)return;
-    this._lastSubmitTs=nowTs;
     const amt=parseFloat(document.getElementById('inputAmount').value);
     if(!amt||amt<=0){
       this.haptic('error');this.showToast('请输入金额');
@@ -4452,8 +4461,10 @@ const App={
     }
     // 上限兜底：粘贴/误触可能带进 1e21 这类值，toFixed 会拉成一长串脏数字
     if(amt>1e10){this.haptic('error');this.showToast('金额太大了，确认一下再记');return}
+    this._lastSubmitTs=nowTs;
     // 统一到分：1.999 这类多小数位输入存成 2.00，统计合计与显示不再差半分
     const amtR=Math.round(amt*100)/100;
+    if(amtR<=0){this.haptic('error');this.showToast('金额太小了，至少 ¥0.01');return}
     // 分类非必选：不选就存空值（未分类），展示端一律不显示分类，也不再归入「其他」
     const cat=this.curCat||'';
     const date=document.getElementById('inputDate').value||dstr(new Date());
@@ -5981,6 +5992,9 @@ const App={
   renderHeartbeat(){
     const canvas=document.getElementById('heartbeatCanvas');
     if(!canvas)return;
+    if(this._hbRAF){cancelAnimationFrame(this._hbRAF);this._hbRAF=null;}
+    const hbBox=canvas.closest('.widget-box');
+    if(hbBox&&hbBox.classList.contains('hidden'))return; // 组件关闭：不画也不排帧
     const ctx=canvas.getContext('2d');
     const dpr=window.devicePixelRatio||1;
     // 组件模式是窄卡：按小画布逻辑尺寸重绘；列表模式按容器宽度出图，窄屏不再被裁窄压扁
@@ -6010,7 +6024,6 @@ const App={
         pts.push([x,midY],[x+step*0.18,midY-spike],[x+step*0.3,midY+spike*0.45],[x+step*0.5,midY]);
       }
     }
-    if(this._hbRAF)cancelAnimationFrame(this._hbRAF);
     let prog=0;const total=pts.length;
     const draw=(p)=>{
       ctx.clearRect(0,0,w,h);
@@ -6042,6 +6055,9 @@ const App={
   renderStarMap(){
     const canvas=document.getElementById('starCanvas');
     if(!canvas)return;
+    if(this._starRAF){cancelAnimationFrame(this._starRAF);this._starRAF=null;}
+    const starBox=canvas.closest('.widget-box');
+    if(starBox&&starBox.classList.contains('hidden'))return; // 组件关闭：不画也不排帧
     const ctx=canvas.getContext('2d');
     const dpr=window.devicePixelRatio||1;
     // 组件模式窄卡：按小画布逻辑尺寸重绘并收紧星距；列表模式按容器宽度出图，窄屏不溢出
@@ -6052,7 +6068,6 @@ const App={
     canvas.width=w*dpr;canvas.height=h*dpr;
     canvas.style.width=w+'px';canvas.style.height=h+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(this._starRAF)cancelAnimationFrame(this._starRAF);
     const records=this.getRecords();
     const now=new Date();
     const m=mstr(now);
@@ -6111,9 +6126,20 @@ const App={
         if(s.r>4*sk&&!compact){ctx.fillStyle='rgba(205,214,240,.85)';ctx.font=Math.max(8,Math.round(10*sk))+'px sans-serif';ctx.textAlign='center';ctx.fillText(s.cat,s.x,s.y-s.r-6);}
       });
       frame++;
-      this._starRAF=requestAnimationFrame(render);
     };
     render();
+    // 门控 + 降频：只有统计页在前台且星图未被隐藏时才跑 rAF，约 30fps；
+    // 低端机（perf-low）或「减少动态效果」偏好只画一帧静态星图，回到可见时由 restartStatsAnims 重启
+    const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(document.body.classList.contains('perf-low')||reduce)return;
+    let last=0;
+    const loop=(ts)=>{
+      this._starRAF=null;
+      if(document.hidden||this.curPage!=='stats'||document.body.classList.contains('modal-open')||(starBox&&starBox.classList.contains('hidden')))return;
+      if(ts-last>=33){last=ts;render();}
+      this._starRAF=requestAnimationFrame(loop);
+    };
+    this._starRAF=requestAnimationFrame(loop);
     const meta=document.getElementById('starMeta');
     if(meta){const names=entries.slice(0,3).map(e=>this.getCatData(e[0]).n).join('·');meta.textContent='本月共'+entries.length+'颗星 · 主星：'+names;}
   },
