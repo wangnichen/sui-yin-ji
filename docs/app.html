@@ -636,21 +636,21 @@ body.dk #statsWidgets.grid-view .widget-box{
 #statsWidgets.grid-view .widget-box .poem-meta{display:none}
 #statsWidgets.grid-view .widget-box .poem-refresh{white-space:nowrap;flex-shrink:0}
 
-/* 网格日历：窄卡里隐藏金额与提示，标题单行、翻月按钮收小，日期格保持可读可点 */
-#statsWidgets.grid-view .widget-box[data-widget="calendar"] .card{padding:8px 8px 6px}
-#statsWidgets.grid-view .widget-box .calendar-header{margin-bottom:4px;gap:4px}
-#statsWidgets.grid-view .widget-box .cal-title{font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#statsWidgets.grid-view .widget-box .cal-nav{gap:2px;flex-shrink:0}
-#statsWidgets.grid-view .widget-box .cal-nav button{width:24px;height:24px;font-size:10px;padding:0}
-#statsWidgets.grid-view .widget-box .calendar-weeks{font-size:9px;margin-bottom:2px;padding:0}
-#statsWidgets.grid-view .widget-box .calendar-grid{gap:2px}
-#statsWidgets.grid-view .widget-box .calendar-cell{font-size:10px;border-radius:8px;padding:0}
+/* 网格日历：横跨两列整行——7 列日期格挤在窄卡里只有 17–20px，手指点不准；
+   全宽后单格 ≥37px、翻月按钮 30px，保持可读可点；卡内金额与提示仍隐藏，画面更干净 */
+#statsWidgets.grid-view .widget-box[data-widget="calendar"]{grid-column:1/-1}
+#statsWidgets.grid-view .widget-box[data-widget="calendar"] .card{padding:10px 10px 8px}
+#statsWidgets.grid-view .widget-box .calendar-header{margin-bottom:4px;gap:6px}
+#statsWidgets.grid-view .widget-box .cal-title{font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statsWidgets.grid-view .widget-box .cal-nav{gap:4px;flex-shrink:0}
+#statsWidgets.grid-view .widget-box .cal-nav button{width:30px;height:30px;font-size:12px;padding:0}
+#statsWidgets.grid-view .widget-box .calendar-weeks{font-size:10px;margin-bottom:2px;padding:0}
+#statsWidgets.grid-view .widget-box .calendar-grid{gap:3px}
+#statsWidgets.grid-view .widget-box .calendar-cell{font-size:11px;border-radius:10px;padding:0}
 #statsWidgets.grid-view .widget-box .calendar-cell.today{border-width:1.5px}
 #statsWidgets.grid-view .widget-box .calendar-cell .cal-amt{display:none}
 #statsWidgets.grid-view .widget-box .cal-hint{display:none}
 @media(max-width:359px){
-  #statsWidgets.grid-view .widget-box[data-widget="calendar"] .card{padding:6px}
-  #statsWidgets.grid-view .widget-box .cal-nav button:nth-child(2){display:none}
   #statsWidgets.grid-view .widget-box .mini-sub{display:none}
 }
 
@@ -5049,14 +5049,12 @@ const App={
   ],
   getEnabledWidgets(){
     const s=this.getSettings();
-    const view=s.statsView||'list';
+    const view=s.statsView||'grid';
     // 列表模式与组件模式各自独立的组件列表
     const key=view==='grid'?'statsWidgetsGrid':'statsWidgetsList';
     if(!s[key]){
-      // 组件模式默认空白，让用户自行添加；列表模式默认展示常用组件
-      // 碎银诗歌默认启用（用户反馈「碎银诗歌倒是不错要默认启用」）
-      if(view==='grid')return [];
-      return ['insights','budget','poem','pie','calendar','trend','ranking','monthcompare'];
+      // 首次使用默认全开：两种视图都展示全部 10 个组件（默认进入组件瀑布流）
+      return this.STATS_WIDGETS.map(w=>w.id);
     }
     // 一次性迁移：起碎银诗歌默认启用，老用户保存过的组件列表也补上它
     //（只迁移这一次，之后用户手动关掉不会再被打开）
@@ -5072,9 +5070,9 @@ const App={
       const id=box.dataset.widget;
       box.classList.toggle('hidden',!enabled.includes(id));
     });
-    // 应用视图模式
+    // 应用视图模式（默认组件模式）
     const s=this.getSettings();
-    const view=s.statsView||'list';
+    const view=s.statsView||'grid';
     const container=document.getElementById('statsWidgets');
     if(container){
       container.classList.toggle('grid-view',view==='grid');
@@ -5098,7 +5096,7 @@ const App={
     }
     // 网格视图下显示为紧凑方块，列表视图下显示为横向条
     const s=this.getSettings();
-    const view=s.statsView||'list';
+    const view=s.statsView||'grid';
     // CSS 会根据 #statsWidgets.grid-view 自动适配样式
   },
   setStatsView(view){
@@ -5142,7 +5140,7 @@ const App={
   },
   toggleWidget(id){
     const s=this.getSettings();
-    const view=s.statsView||'list';
+    const view=s.statsView||'grid';
     const key=view==='grid'?'statsWidgetsGrid':'statsWidgetsList';
     // 以当前视图模式已启用的组件为基础
     let enabled=this.getEnabledWidgets().slice();

@@ -45,7 +45,7 @@
 - **主动洞察**：异常消费提醒（>2.5σ 且 ≥50 元）、固定支出自动发现、拿铁因子、财务体检（0–100 分五项）、月度战报、年度账单
 - **家庭与固定开销**：预算管家（月末外推 + 今日安全可花）、订阅管家、借还记录、AA 分账、心愿单（Steam 式，「买」即记账）
 - **数据安全**：本地自动快照（7/5/3 份滚动 + 恢复前快照）、JSON 文件备份 / 系统分享（含七类扩展数据）、CSV 导入导出
-- **统计可视化**：饼图 / 趋势 / 排行 / 日历 / 星图 / 心跳 / 月度对比，列表与组件双视图；星图动画只在统计页前台且可见时运行（约 30fps，后台 / 弹窗 / 低端机自动暂停或降为静态）
+- **统计可视化**：饼图 / 趋势 / 排行 / 日历 / 星图 / 心跳 / 月度对比；**默认进入组件瀑布流且 10 个组件全开**，可一键切回列表或在「管理组件」里逐项开关；星图动画只在统计页前台且可见时运行（约 30fps，后台 / 弹窗 / 低端机自动暂停或降为静态）
 - **液态玻璃 UI**：SDF 折射 + 菲涅尔高光 + 色散，lg / lg-lite / perf-low 三档自动降级；深色模式与定时切换
 - **交互细节**：果冻 Dock 滑块、横滑方向锁定、19 条功能提示轮播（5 种动画）、时间胶囊、自定义分类、认人记账（商户分类记忆）
 
@@ -88,7 +88,7 @@ adb install suiyinji.apk
 ```bash
 curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v5.0/SuiYinJi_v5.0.apk
 apksigner verify --print-certs SuiYinJi_v5.0.apk
-aapt2 dump badging SuiYinJi_v5.0.apk | head -2        # 应显示 versionCode='92'
+aapt2 dump badging SuiYinJi_v5.0.apk | head -2        # 应显示 versionCode='93'
 unzip -p SuiYinJi_v5.0.apk assets/index.html | md5sum
 md5sum index.html                                     # 两行应一致（包内页面 = 仓库页面）
 ```
@@ -156,17 +156,17 @@ export KS_PASS=你的keystore密码            # 自行 keytool 生成，不入�
 | AI 协同对话记录（18 个迭代，含 3 条完整 Prompt 链） | [`docs/06-ai-log.md`](docs/06-ai-log.md) |
 | 复现性声明 / 评分对照 / 演示脚本 / 性能适配 | [`07-reproduce.md`](docs/07-reproduce.md) · [`00-guide.md`](docs/00-guide.md) · [`05-script.md`](docs/05-script.md) · [`performance.md`](docs/performance.md) |
 | 截图（23 张 390×844） | [`screenshots/`](screenshots/) |
-| 演进记录（152 次提交 / 92 个构建版本） | [`CHANGELOG.md`](CHANGELOG.md) |
+| 演进记录（153 次提交 / 93 个构建版本） | [`CHANGELOG.md`](CHANGELOG.md) |
 
 ## 过程与演进
 
-2026-07-19 22:09 第一个 commit（同日上线 734KB 的 v1.4），之后五个月长到 **152 次细粒度提交 / 92 个构建版本 / 18 个 AI 协作迭代**。每一次改动都写清现象、根因、方案与实测，每次 AI 协作都留存原始 Prompt、AI 输出、人工纠偏与验证证据——见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/06-ai-log.md`](docs/06-ai-log.md)。
+2026-07-19 22:09 第一个 commit（同日上线 734KB 的 v1.4），之后五个月长到 **153 次细粒度提交 / 93 个构建版本 / 18 个 AI 协作迭代**。每一次改动都写清现象、根因、方案与实测，每次 AI 协作都留存原始 Prompt、AI 输出、人工纠偏与验证证据——见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/06-ai-log.md`](docs/06-ai-log.md)。
 
 ## 技术架构
 
 ```
 Android WebView 壳（com.xiaozhangben.app）    手写构建链 aapt2 → javac → d8 → apksigner，壳层仅 3 个 Java 文件
-  └─ 单文件前端 index.html（约 660KB、11,202 行）  零框架 / 零构建 / 零外部请求；localStorage + 渲染版本缓存
+  └─ 单文件前端 index.html（约 660KB、11,200 行）  零框架 / 零构建 / 零外部请求；localStorage + 渲染版本缓存
        └─ 端侧 AI 运行时（assets/offline-ai/ 单 ESM）  PP-OCR + ONNX Runtime Web + wllama，本地 http + COOP/COEP，零网络请求
 ```
 

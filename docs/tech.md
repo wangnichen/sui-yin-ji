@@ -20,7 +20,7 @@
 | Android 应用 | WebView + 原生壳 | 模型随 APK 分发，首次启动释放到私有目录；原生层把页面托管在本地 http 源，满足 WebAssembly 与多线程的隔离要求 |
 | 网页版 | 单个 `index.html` | 记账、统计、预算、快照等核心功能完整可用；端侧模型需同目录 `offline-ai/` 资产与 http 源 |
 
-主程序为单文件 `index.html`（11,202 行、676,073 字节，约 660KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
+主程序为单文件 `index.html`（11,200 行、675,965 字节，约 660KB），不使用任何前端框架、构建器或 CDN，运行时零网络请求。端侧 AI 运行时（`offline-ai.mjs`、wllama WASM、ONNX Runtime、OCR 模型、LLM 权重）作为独立资产按需加载，因此「单文件」指的是业务与界面层没有拆分、没有打包产物，而不是把 470MB 模型塞进 HTML。
 
 ### 2.2 分层
 
@@ -278,7 +278,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 | --- | --- | --- |
 | v3.0（versionCode 38） | 旧证书 `CB6BB4B1…` | 旧证书，无轮换 |
 | v4.0（versionCode 59） | 新证书 `ED44641C…` | 新证书，无轮换（历史包） |
-| v5.0（versionCode 92） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
+| v5.0（versionCode 93） | 旧证书 `CB6BB4B1…` | 新证书 `ED44641C…` + lineage |
 
 - v5.0 由 `apksigner` 以「旧 keystore 签 v1/v2 → 新 keystore 签 v3 + lineage」的方式轮换：Android 9+（API 28+）走 v3 并校验 `signing-lineage.bin` 的证明，Android 8 及以下走 v1/v2 的旧证书；
 - 因此 **v3.0 → v5.0 全部 Android 版本可直接覆盖**；**v4.0 → v5.0 在 Android 9+ 可直接覆盖，Android 8 及以下需备份后卸载重装**；**v3.0 → v4.0 的历史包会提示签名不一致**（v4.0 未带轮换证明），应直接从 v3.0 升级到 v5.0；
@@ -294,7 +294,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ### 4.22 动画可见性门控与提交校验收口（versionCode 92 修正）
 
-统计页的消费星图此前是没有停止条件的 `requestAnimationFrame` 循环：离开统计页、星图组件未开启、切到后台、弹窗遮挡或 `perf-low` 低端档时，仍以约 60fps 重绘 40 个背景点与每颗星的径向渐变，是常驻的隐性耗电与掉帧来源。v92 改为可见性门控：只在「统计页前台 + 星图可见 + 无弹窗 + 页面未隐藏」时排帧并降频到约 30fps；`perf-low` 或「减少动态效果」只画一帧静态图；`visibilitychange`、`closeModal()`、切页返回由 `restartStatsAnims()` 按动画分别恢复。心跳图在组件关闭时直接跳过；碎银时钟对日期 / 副标题 / 诗句按值缓存，只有变化才写 DOM；记账 400ms 防连点只节流成功提交，四舍五入到分后小于 ¥0.01（如 `0.001`）明确拒绝。实测：记账页空闲 0 次 rAF/2s、统计页默认 0 次、开启星图约 30fps、切页与弹窗遮挡 0 次、`perf-low` 0 次，36/36 规则回归与全部交互脚本通过。
+统计页的消费星图此前是没有停止条件的 `requestAnimationFrame` 循环：离开统计页、星图组件未开启、切到后台、弹窗遮挡或 `perf-low` 低端档时，仍以约 60fps 重绘 40 个背景点与每颗星的径向渐变，是常驻的隐性耗电与掉帧来源。v92 改为可见性门控：只在「统计页前台 + 星图可见 + 无弹窗 + 页面未隐藏」时排帧并降频到约 30fps；`perf-low` 或「减少动态效果」只画一帧静态图；`visibilitychange`、`closeModal()`、切页返回由 `restartStatsAnims()` 按动画分别恢复。心跳图在组件关闭时直接跳过；碎银时钟对日期 / 副标题 / 诗句按值缓存，只有变化才写 DOM；记账 400ms 防连点只节流成功提交，四舍五入到分后小于 ¥0.01（如 `0.001`）明确拒绝。v93 起统计页默认进入组件瀑布流，10 个组件默认全部开启（列表模式同样默认全开），仍可随时切回列表或逐项管理。实测：记账页空闲 0 次 rAF/2s、统计页开启星图约 30fps（关星图 0 次）、切页与弹窗遮挡 0 次、`perf-low` 0 次，36/36 规则回归与全部交互脚本通过。
 
 ## 5. Prompt 与 AI 协同过程
 
@@ -364,7 +364,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='92'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='93'
 unzip -p suiyinji.apk assets/offline-ai/llm/model.gguf | sha256sum   # 619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
@@ -378,7 +378,7 @@ md5sum index.html                                       # 两行一致
 | 0–1 | `git clone` 仓库 | 源码、文档、截图、字幕齐全 |
 | 1–3 | `python3 -m http.server 8080`，打开 `app.html` | 载入演示账本，四页可横滑 |
 | 3–5 | 打开 `09-intro.html` | 首屏三图直接显示、作品速览、23 张画廊 |
-| 5–7 | 安装 Release APK | versionCode 92，模型体检可自检 |
+| 5–7 | 安装 Release APK | versionCode 93，模型体检可自检 |
 | 7–10 | 校验包内页面与模型 SHA-256 | 与仓库/MD5 文档一致 |
 
 ## 7. 工程化考量
